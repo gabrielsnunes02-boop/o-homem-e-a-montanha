@@ -13,6 +13,7 @@ enum class VelocityCurve(val label: String, val exponent: Float) {
 enum class Instrument(val label: String) {
     PIANO("Piano de cauda"),
     RHODES("Rhodes"),
+    PIANO_FULL("Piano completo"), // ordinal 2 = id no motor nativo
 }
 
 data class Settings(

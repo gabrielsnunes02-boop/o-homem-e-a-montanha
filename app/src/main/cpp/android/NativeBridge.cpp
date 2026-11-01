@@ -21,6 +21,7 @@
 
 #include "../engine/MidiParser.h"
 #include "../engine/PianoEngine.h"
+#include "../engine/Prefetcher.h"
 
 #define LOG_TAG "PianoMidi"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
@@ -341,9 +342,14 @@ struct App {
     std::unique_ptr<SampleBank> bank;
     std::thread loader;
     std::atomic<float> loadProgress{0.f};
-    std::atomic<int> loadState{0};  // 0 ocioso, 1 carregando, 2 pronto, 3 erro
+    // 0 ocioso, 1 carregando, 2 pronto, 3 erro, 4 preparando cache, 5 sem espaco
+    std::atomic<int> loadState{0};
     std::atomic<bool> cancelLoad{false};
     std::atomic<long long> bankBytes{0};
+    std::atomic<int> loadedInstrument{-1};
+
+    std::string storageDir;      // pasta interna do app (cache do piano completo)
+    Prefetcher prefetcher{engine};
 };
 
 App* gApp = nullptr;
@@ -360,7 +366,9 @@ bool readAsset(const std::string& name, std::vector<uint8_t>& out) {
 
 void unloadBank(App& app) {
     app.engine.setBank(nullptr);
-    if (app.engine.bankInUse() != nullptr) app.audio.waitForCallbacks();
+    app.audio.waitForCallbacks();  // callback seguinte zera tambem o estado do streaming
+    app.prefetcher.stop();
+    app.loadedInstrument = -1;
     std::lock_guard<std::mutex> lock(app.bankMutex);
     app.bank.reset();
     app.bankBytes = 0;
@@ -406,7 +414,26 @@ JNIEXPORT void JNICALL JNI_FN(nativeSetLightMode)(JNIEnv*, jobject, jboolean lig
     if (gApp) gApp->engine.lightMode = light;
 }
 
-// instrument: 0 = piano (Salamander, 4 ou 8 camadas), 1 = Rhodes (jRhodes3c).
+JNIEXPORT void JNICALL JNI_FN(nativeSetStorageDir)(JNIEnv* env, jobject, jstring dir) {
+    if (!gApp) return;
+    const char* c = env->GetStringUTFChars(dir, nullptr);
+    gApp->storageDir = c;
+    env->ReleaseStringUTFChars(dir, c);
+}
+
+JNIEXPORT jboolean JNICALL JNI_FN(nativeFullPianoCacheReady)(JNIEnv*, jobject) {
+    return gApp && fullPianoCacheReady(gApp->storageDir) ? JNI_TRUE : JNI_FALSE;
+}
+
+// Apaga o cache (~1,2 GB) se o piano completo nao estiver em uso.
+JNIEXPORT jboolean JNICALL JNI_FN(nativeDeleteFullPianoCache)(JNIEnv*, jobject) {
+    if (!gApp || gApp->loadedInstrument == 2 || gApp->loadState == 1 || gApp->loadState == 4) return JNI_FALSE;
+    deleteFullPianoCache(gApp->storageDir);
+    return JNI_TRUE;
+}
+
+// instrument: 0 = piano (Salamander, 4 ou 8 camadas), 1 = Rhodes (jRhodes3c),
+// 2 = piano completo (16 camadas por streaming).
 // So o instrumento ativo fica na memoria.
 JNIEXPORT void JNICALL JNI_FN(nativeLoadInstrument)(JNIEnv*, jobject, jint instrument, jint layers) {
     if (!gApp) return;
@@ -420,9 +447,25 @@ JNIEXPORT void JNICALL JNI_FN(nativeLoadInstrument)(JNIEnv*, jobject, jint instr
         // Libera o banco atual antes, para nao ter os dois na memoria ao mesmo tempo.
         unloadBank(app);
         std::string err;
-        auto bank = instrument == 1
-                        ? loadZoneBank("rhodes", 1.4f, readAsset, &app.loadProgress, &app.cancelLoad, &err)
-                        : loadSampleBank(layers, readAsset, &app.loadProgress, &app.cancelLoad, &err);
+        if (instrument == 2 && !fullPianoCacheReady(app.storageDir)) {
+            // Primeira vez: descompacta os samples num cache no armazenamento.
+            app.loadState = 4;
+            if (!buildFullPianoCache(app.storageDir, readAsset, &app.loadProgress, &app.cancelLoad, &err)) {
+                if (!app.cancelLoad) LOGE("%s", err.c_str());
+                app.loadState = app.cancelLoad ? 0 : (err == "espaco insuficiente" ? 5 : 3);
+                return;
+            }
+            app.loadState = 1;
+            app.loadProgress = 0.f;
+        }
+        std::unique_ptr<SampleBank> bank;
+        if (instrument == 1) {
+            bank = loadZoneBank("rhodes", 1.4f, readAsset, &app.loadProgress, &app.cancelLoad, &err);
+        } else if (instrument == 2) {
+            bank = loadFullPianoBank(app.storageDir, readAsset, &app.loadProgress, &app.cancelLoad, &err);
+        } else {
+            bank = loadSampleBank(layers, readAsset, &app.loadProgress, &app.cancelLoad, &err);
+        }
         if (!bank) {
             if (!app.cancelLoad) LOGE("%s", err.c_str());
             app.loadState = app.cancelLoad ? 0 : 3;
@@ -432,6 +475,8 @@ JNIEXPORT void JNICALL JNI_FN(nativeLoadInstrument)(JNIEnv*, jobject, jint instr
         app.bank = std::move(bank);
         app.bankBytes = static_cast<long long>(app.bank->bytes());
         app.engine.setBank(app.bank.get());
+        if (app.bank->mapping) app.prefetcher.start(48000.f);
+        app.loadedInstrument = instrument;
         app.loadState = 2;
         LOGI("instrumento %d carregado: %.1f MB", instrument, app.bankBytes / 1e6);
     });

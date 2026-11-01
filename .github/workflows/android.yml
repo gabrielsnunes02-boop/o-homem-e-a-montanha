@@ -21,7 +21,8 @@ jobs:
         run: |
           cmake -S engine-tests -B build-host -DCMAKE_BUILD_TYPE=Release
           cmake --build build-host -j
-          ./build-host/host_test app/src/main/assets
+          mkdir -p /tmp/piano-full-cache
+          ./build-host/host_test app/src/main/assets "" 4 /tmp/piano-full-cache
 
       - uses: actions/setup-java@v4
         with:

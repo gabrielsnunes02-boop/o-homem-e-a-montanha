@@ -61,6 +61,7 @@ class PianoApplication : Application() {
             assets, deviceAudio.nativeSampleRate, deviceAudio.nativeBurst,
             s.audioRoute.coerceAtLeast(0), s.bufferBursts,
         )
+        NativeEngine.nativeSetStorageDir(filesDir.absolutePath)
         NativeEngine.nativeSetLightMode(s.lightMode)
         applyParams(s)
         NativeEngine.nativeLoadInstrument(s.instrument.ordinal, s.layers)

@@ -105,7 +105,16 @@ private fun PianoScreen(app: PianoApplication) {
 
         Section("Timbre") {
             ChipRow(Instrument.entries.map { it.label }, settings.instrument.ordinal, columns = 2) { i ->
-                if (stats.loadState != 1) app.update { it.copy(instrument = Instrument.entries[i]) }
+                if (stats.loadState != 1 && stats.loadState != 4) {
+                    app.update { it.copy(instrument = Instrument.entries[i]) }
+                }
+            }
+            if (settings.instrument == Instrument.PIANO_FULL) {
+                Text(
+                    "16 camadas de velocity, caudas inteiras e som dos abafadores. Lido do armazenamento " +
+                        "em tempo real: usa ~40 MB de RAM e ~1,2 GB de espaço (preparado na primeira vez).",
+                    color = Color.Gray, fontSize = 12.sp,
+                )
             }
         }
 
@@ -168,6 +177,14 @@ private fun PianoScreen(app: PianoApplication) {
                 OutlinedButton({ NativeEngine.nativeSendMidi(0xB0, 120, 0) }) { Text("Soltar notas") }
                 OutlinedButton({ app.restartAudio(); app.midi.rescan() }) { Text("Reiniciar") }
             }
+            if (settings.instrument != Instrument.PIANO_FULL && stats.loadState != 4) {
+                var cacheReady by remember { mutableStateOf(NativeEngine.nativeFullPianoCacheReady()) }
+                if (cacheReady) {
+                    OutlinedButton({ if (NativeEngine.nativeDeleteFullPianoCache()) cacheReady = false }) {
+                        Text("Apagar dados do piano completo (~1,2 GB)")
+                    }
+                }
+            }
         }
 
         Text(
@@ -198,8 +215,16 @@ private fun StatusCard(app: PianoApplication, devices: List<String>, s: EngineSt
                 Text("Carregando timbre… ${(s.loadProgress * 100).toInt()}%", color = Color.White)
                 LinearProgressIndicator(progress = { s.loadProgress }, modifier = Modifier.fillMaxWidth())
             }
-            2 -> StatusLine(true, "Timbre carregado (${s.bankMb} MB)")
+            2 -> StatusLine(true, "Timbre carregado (${s.bankMb} MB de RAM)")
             3 -> StatusLine(false, "Erro ao carregar o timbre")
+            4 -> {
+                Text(
+                    "Preparando o piano completo (só na primeira vez)… ${(s.loadProgress * 100).toInt()}%",
+                    color = Color.White,
+                )
+                LinearProgressIndicator(progress = { s.loadProgress }, modifier = Modifier.fillMaxWidth())
+            }
+            5 -> StatusLine(false, "Espaço insuficiente: o piano completo precisa de ~1,3 GB livres")
         }
         if (!app.audioOk && s.sampleRate == 0) {
             StatusLine(false, "Falha ao abrir a saída de áudio")

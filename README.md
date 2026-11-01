@@ -39,8 +39,15 @@ entre callbacks ("bloco real"), a latência de saída estimada e os underruns.
 
 ## Recursos
 
-- Timbres: **piano de cauda** e **Rhodes** (só o timbre ativo fica na memória;
-  o Rhodes usa ~33 MB de RAM e 4 MB no APK, graças aos samples com loop)
+- Timbres: **piano de cauda**, **Rhodes** e **piano completo** (só o timbre
+  ativo fica na memória; o Rhodes usa ~33 MB de RAM e 4 MB no APK, graças aos
+  samples com loop)
+- **Piano completo**: as 16 camadas de velocity do Salamander, caudas de até
+  20 s e o som dos abafadores ao soltar as teclas. Na primeira vez os samples
+  são descompactados num cache de ~1,2 GB no armazenamento interno; depois
+  ele é lido por *streaming* (arquivo mapeado com `mmap`, só os primeiros
+  0,3 s de cada nota em RAM, e uma thread de prefetch carrega o próximo
+  segundo de cada voz antes da thread de áudio precisar). Usa ~35 MB de RAM.
 
 - Piano Salamander Grand (Yamaha C5), 4 ou 8 camadas de velocity, 30 notas
   amostradas (interpolação cúbica entre elas)
@@ -57,8 +64,9 @@ app/src/main/cpp/android/    Oboe + AMidi + JNI
 app/src/main/java/...        UI (Jetpack Compose), conexão MIDI, serviço
 app/src/main/assets/samples  piano (Ogg Vorbis já processado)
 app/src/main/assets/rhodes   Rhodes (Ogg + regions.txt com loops)
+app/src/main/assets/piano_full  piano completo (16 camadas + soltura, para streaming)
 engine-tests/                testes do motor que rodam no PC
-tools/prepare_samples.py     gera os samples a partir dos FLACs originais
+tools/prepare_samples.py     gera os samples a partir dos FLACs originais (--full: piano completo)
 ```
 
 ## Compilar

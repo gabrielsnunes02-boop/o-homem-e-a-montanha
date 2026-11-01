@@ -169,13 +169,39 @@ void PianoEngine::noteOn(int key, int velocity) {
                       ? std::pow(s->sustainLevel, 1.f / (s->decaySec * sampleRate_))
                       : 1.f;
     v->age = ++ageCounter_;
+    v->isRelease = false;
+    v->velocity = vel / 127.f;
+    v->startFrame = frameCounter_;
+}
+
+void PianoEngine::triggerReleaseNoise(const Voice& src) {
+    const Sample* s = bank_ ? bank_->releaseNoise[src.soundKey] : nullptr;
+    if (!s || src.isRelease || src.soundKey >= 89) return;  // agudos sem abafador nao tem soltura
+    // SFZ original: volume -37 dB, amp_veltrack 82%, e perde 2 dB por segundo de nota segurada.
+    const float heldSec = static_cast<float>(frameCounter_ - src.startFrame) / sampleRate_;
+    const float db = -37.f - 2.f * heldSec;
+    if (db < -70.f) return;
+    const float gain = std::pow(10.f, db / 20.f) * std::pow(std::max(src.velocity, 0.01f), 1.64f);
+    Voice* v = allocateVoice();
+    if (!v || v == &src) return;
+    *v = Voice{};
+    v->state = State::Playing;
+    v->isRelease = true;
+    v->midiKey = src.midiKey;
+    v->soundKey = src.soundKey;
+    v->sample = s;
+    v->inc = s->sampleRate / sampleRate_;
+    v->gain = gain * (1.f / 32768.f);
+    v->holdFrames = -1;
+    v->age = ++ageCounter_;
+    v->startFrame = frameCounter_;
 }
 
 void PianoEngine::noteOff(int key) {
     for (auto& v : voices_) {
         if (v.state == State::Playing && v.held && v.midiKey == key) {
             v.held = false;
-            if (!sustain_) release(v);
+            if (!sustain_) release(v, true);
         }
     }
 }
@@ -185,7 +211,7 @@ void PianoEngine::setSustain(bool down) {
     sustainDown.store(down, std::memory_order_relaxed);
     if (!down) {
         for (auto& v : voices_)
-            if (v.state == State::Playing && !v.held) release(v);
+            if (v.state == State::Playing && !v.held && !v.isRelease) release(v, true);
     }
 }
 
@@ -199,7 +225,8 @@ void PianoEngine::allNotesOff(bool hard) {
     }
 }
 
-void PianoEngine::release(Voice& v) {
+void PianoEngine::release(Voice& v, bool withNoise) {
+    if (withNoise) triggerReleaseNoise(v);
     v.state = State::Releasing;
     const float rel = v.sample && v.sample->releaseSec > 0.f ? v.sample->releaseSec : releaseSeconds(v.soundKey);
     v.coef = decayCoef(rel);
@@ -216,6 +243,9 @@ template <bool kCubic>
 void PianoEngine::renderVoice(Voice& v, float* l, float* r, int n) {
     const Sample& s = *v.sample;
     const int16_t* data = s.data;
+    const int16_t* head = s.head;
+    // Inicio da nota vem da copia em RAM; o resto do arquivo mapeado (streaming).
+    const uint32_t headLimit = s.headFrames > 3 ? s.headFrames - 3 : 0;
     const uint32_t last = s.frames > 3 ? s.frames - 3 : 0;
     const uint32_t loopEnd = s.loopEnd;
     const double loopLen = static_cast<double>(s.loopEnd) - s.loopStart;
@@ -230,7 +260,7 @@ void PianoEngine::renderVoice(Voice& v, float* l, float* r, int n) {
         const uint32_t idx = static_cast<uint32_t>(pos);
         if (idx >= last) { v.state = State::Idle; break; }
         const float f = static_cast<float>(pos - idx);
-        const int16_t* p = data + 2 * idx;
+        const int16_t* p = (idx < headLimit ? head : data) + 2 * idx;
         const int16_t* pm = idx ? p - 2 : p;
         (void)pm;
         const float g = env * gain;
@@ -292,8 +322,15 @@ void PianoEngine::render(float* out, int frames) {
         }
     }
 
+    frameCounter_ += static_cast<uint64_t>(frames);
     int count = 0;
-    for (const auto& v : voices_) count += v.state != State::Idle;
+    for (int i = 0; i < kPoolVoices; ++i) {
+        const Voice& v = voices_[i];
+        const bool streaming = v.state != State::Idle && v.sample && !v.sample->ownsData;
+        streamFrame_[i].store(static_cast<uint32_t>(v.pos), std::memory_order_relaxed);
+        streamSample_[i].store(streaming ? v.sample : nullptr, std::memory_order_release);
+        count += v.state != State::Idle;
+    }
     activeVoices.store(count, std::memory_order_relaxed);
     renderCount_.fetch_add(1, std::memory_order_release);
 }

@@ -18,6 +18,7 @@
 
 #include "../app/src/main/cpp/engine/MidiParser.h"
 #include "../app/src/main/cpp/engine/PianoEngine.h"
+#include "../app/src/main/cpp/engine/Prefetcher.h"
 
 static int failures = 0;
 #define CHECK(cond) do { if (!(cond)) { std::printf("FALHOU: %s (linha %d)\n", #cond, __LINE__); ++failures; } } while (0)
@@ -55,6 +56,7 @@ int main(int argc, char** argv) {
     const std::string assets = argc > 1 ? argv[1] : "app/src/main/assets";
     const std::string wavOut = argc > 2 ? argv[2] : "";
     const int layers = argc > 3 ? std::atoi(argv[3]) : 4;
+    const std::string fullCacheDir = argc > 4 ? argv[4] : "";  // vazio: pula o piano completo
     testParser();
 
     FileReader reader = [&](const std::string& name, std::vector<uint8_t>& out) {
@@ -253,6 +255,91 @@ int main(int argc, char** argv) {
         }
         engine->setBank(nullptr);
         engine->render(buf.data(), 64);
+    }
+
+    // ---- Piano completo (16 camadas, streaming de um cache mapeado) ----
+    if (!fullCacheDir.empty()) {
+        std::atomic<float> prog{0.f};
+        t0 = std::chrono::steady_clock::now();
+        const bool built = buildFullPianoCache(fullCacheDir, reader, &prog, nullptr, &err);
+        const double bs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        CHECK(built);
+        if (!built) { std::printf("erro: %s\n", err.c_str()); return 1; }
+        CHECK(fullPianoCacheReady(fullCacheDir));
+        t0 = std::chrono::steady_clock::now();
+        auto full = loadFullPianoBank(fullCacheDir, reader, &prog, nullptr, &err);
+        const double ls = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        CHECK(full != nullptr);
+        if (!full) { std::printf("erro: %s\n", err.c_str()); return 1; }
+        std::printf("piano completo: cache %.0f MB criado em %.1f s; carregado em %.2f s, RAM %.1f MB, %zu camadas\n",
+                    full->mappingSize / 1e6, bs, ls, full->bytes() / 1e6, full->layers.size());
+        CHECK(full->layers.size() == 16);
+        CHECK(full->bytes() < 80u * 1000 * 1000);
+        int rel = 0;
+        for (const Sample* r : full->releaseNoise) rel += r != nullptr;
+        CHECK(rel == 88);
+
+        engine->setBank(full.get());
+        engine->render(buf.data(), 64);
+        Prefetcher prefetcher(*engine);
+        prefetcher.start(static_cast<float>(sr));
+
+        // Grave segurado com pedal por 14 s: a cauda longa vem do streaming.
+        engine->handleMidi(0xB0, 64, 127);
+        engine->handleMidi(0x90, 36, 100);
+        engine->handleMidi(0x80, 36, 0);
+        float rmsAt12 = 0.f;
+        bool finite = true;
+        for (int b = 0; b < 14 * sr / 480; ++b) {
+            engine->render(buf.data(), 480);
+            for (int i = 0; i < 960; ++i) finite &= std::isfinite(buf[i]);
+            if (b == 12 * sr / 480) {
+                for (int i = 0; i < 960; ++i) rmsAt12 += buf[i] * buf[i];
+                rmsAt12 = std::sqrt(rmsAt12 / 960);
+            }
+        }
+        std::printf("  C2 com pedal: rms aos 12 s %.5f (o piano em RAM corta em 10 s), paginas pre-carregadas %llu\n",
+                    rmsAt12, static_cast<unsigned long long>(prefetcher.pagesTouched()));
+        CHECK(finite);
+        CHECK(rmsAt12 > 1e-5f);
+        CHECK(prefetcher.pagesTouched() > 0);
+        engine->handleMidi(0xB0, 64, 0);
+        for (int b = 0; b < sr / 480; ++b) engine->render(buf.data(), 480);
+
+        // Soltar a tecla sem pedal dispara o som do abafador.
+        engine->handleMidi(0xB0, 123, 0);
+        for (int b = 0; b < 4 * sr / 480; ++b) engine->render(buf.data(), 480);
+        engine->handleMidi(0x90, 60, 90);
+        engine->render(buf.data(), 480);
+        engine->handleMidi(0x80, 60, 0);
+        engine->render(buf.data(), 64);
+        std::printf("  vozes logo apos soltar C4 (nota + soltura): %d\n", engine->activeVoices.load());
+        CHECK(engine->activeVoices.load() == 2);
+
+        if (!wavOut.empty()) {
+            std::vector<float> out;
+            struct Ev { double t; uint8_t s, a, b; };
+            std::vector<Ev> evs;
+            for (int i = 0; i < 16; ++i) { evs.push_back({i * 0.3, 0x90, 60, (uint8_t)(8 * i + 7)}); evs.push_back({i * 0.3 + 0.25, 0x80, 60, 0}); }
+            evs.push_back({5.0, 0xB0, 64, 127});
+            for (int k : {28, 40, 47, 52, 56, 59, 64}) evs.push_back({5.1 + (k - 28) * 0.01, 0x90, (uint8_t)k, 95});
+            for (int k : {28, 40, 47, 52, 56, 59, 64}) evs.push_back({5.8, 0x80, (uint8_t)k, 0});
+            evs.push_back({17.0, 0xB0, 64, 0});
+            std::sort(evs.begin(), evs.end(), [](const Ev& a, const Ev& b) { return a.t < b.t; });
+            size_t e = 0;
+            for (int f = 0; f < sr * 18; f += 96) {
+                while (e < evs.size() && evs[e].t * sr <= f) { engine->handleMidi(evs[e].s, evs[e].a, evs[e].b); ++e; }
+                engine->render(buf.data(), 96);
+                out.insert(out.end(), buf.begin(), buf.begin() + 192);
+            }
+            const std::string path = wavOut.substr(0, wavOut.size() - 4) + "-completo.wav";
+            writeWav(path, out, sr);
+            std::printf("demo piano completo gravada em %s\n", path.c_str());
+        }
+        engine->setBank(nullptr);
+        engine->render(buf.data(), 64);
+        prefetcher.stop();
+        deleteFullPianoCache(fullCacheDir);
     }
 
     std::printf(failures ? "\n%d FALHA(S)\n" : "\nTODOS OS TESTES PASSARAM\n", failures);

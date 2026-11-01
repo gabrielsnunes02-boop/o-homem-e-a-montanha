@@ -46,6 +46,12 @@ public:
     std::atomic<uint32_t> midiEvents{0};
     std::atomic<bool> sustainDown{false};
 
+    // Para o prefetch do streaming: sample e posicao de cada voz (atualizado a cada bloco).
+    const Sample* streamState(int voice, uint32_t* frame) const {
+        *frame = streamFrame_[voice].load(std::memory_order_relaxed);
+        return streamSample_[voice].load(std::memory_order_acquire);
+    }
+
 private:
     enum class State : uint8_t { Idle, Playing, Releasing, Fading };
 
@@ -63,13 +69,17 @@ private:
         float playCoef = 1.f;     // decaimento com a tecla presa (apos o hold)
         int32_t holdFrames = 0;
         uint32_t age = 0;
+        bool isRelease = false;   // som de soltura da tecla (toca uma vez e termina)
+        float velocity = 0.f;     // 0..1, para o volume do som de soltura
+        uint64_t startFrame = 0;
     };
 
     void noteOn(int key, int velocity);
     void noteOff(int key);
     void setSustain(bool down);
     void allNotesOff(bool hard);
-    void release(Voice& v);
+    void release(Voice& v, bool withNoise = false);
+    void triggerReleaseNoise(const Voice& v);
     void fade(Voice& v, float seconds);
     Voice* allocateVoice();
     float decayCoef(float seconds) const;
@@ -81,6 +91,9 @@ private:
     float sampleRate_ = 48000.f;
     Voice voices_[kPoolVoices];
     uint32_t ageCounter_ = 0;
+    uint64_t frameCounter_ = 0;
+    std::atomic<const Sample*> streamSample_[kPoolVoices] = {};
+    std::atomic<uint32_t> streamFrame_[kPoolVoices] = {};
     bool sustain_ = false;
     bool softPedal_ = false;
     float channelVolume_ = 1.f;
