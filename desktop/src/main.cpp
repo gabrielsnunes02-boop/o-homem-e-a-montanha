@@ -190,11 +190,33 @@ static LRESULT WINAPI wndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 // Autoteste sem interface (usado no CI num Windows real): abre o audio, procura
 // teclados MIDI, carrega os tres timbres e confere se cada um gera som.
 // Resultado em selftest.log ao lado do .exe; codigo de saida 0 = tudo certo.
+static FILE* gSelfTestLog = nullptr;
+
+// Em caso de crash no autoteste, registra o endereco (relativo ao .exe) para o CI traduzir com addr2line.
+static LONG WINAPI selfTestCrash(EXCEPTION_POINTERS* e) {
+    if (gSelfTestLog) {
+        const auto base = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
+        const auto addr = reinterpret_cast<uintptr_t>(e->ExceptionRecord->ExceptionAddress);
+        std::fprintf(gSelfTestLog, "CRASH codigo=0x%08lx endereco=0x%llx (0x%llx relativo ao exe)\n",
+                     static_cast<unsigned long>(e->ExceptionRecord->ExceptionCode),
+                     static_cast<unsigned long long>(addr), static_cast<unsigned long long>(addr - base));
+        if (e->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION)
+            std::fprintf(gSelfTestLog, "acesso invalido (%s) em 0x%llx\n",
+                         e->ExceptionRecord->ExceptionInformation[0] ? "escrita" : "leitura",
+                         static_cast<unsigned long long>(e->ExceptionRecord->ExceptionInformation[1]));
+    }
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+
 static int runSelfTest(const std::string& assets, const std::wstring& dir) {
     FILE* log = _wfopen((dir + L"\\selftest.log").c_str(), L"w");
     if (!log) return 2;
+    setvbuf(log, nullptr, _IONBF, 0);  // cada linha vai direto para o disco
+    gSelfTestLog = log;
+    SetUnhandledExceptionFilter(selfTestCrash);
     int failures = 0;
     PianoHost host(assets);
+    std::fprintf(log, "assets: %s\n", assets.c_str());
 
     const auto devices = host.outputDevices();
     const bool audioOk = host.startAudio("", false, 5);
@@ -213,6 +235,7 @@ static int runSelfTest(const std::string& assets, const std::wstring& dir) {
     std::vector<float> buf(2 * 480);
     for (int inst = 0; inst < 3; ++inst) {
         const DWORD t0 = GetTickCount();
+        std::fprintf(log, "carregando %s...\n", names[inst]);
         host.loadInstrument(static_cast<PianoHost::Instrument>(inst), 4);
         while (host.loadState() == 1 && GetTickCount() - t0 < 180000) Sleep(50);
         if (host.loadState() != 2) {
@@ -221,6 +244,7 @@ static int runSelfTest(const std::string& assets, const std::wstring& dir) {
             continue;
         }
         const double secs = (GetTickCount() - t0) / 1000.0;
+        std::fprintf(log, "tocando %s...\n", names[inst]);
         for (int n : {36, 60, 64, 67, 84}) host.engine.handleMidi(0x90, n, 100);
         float peak = 0.f;
         bool finite = true;
@@ -235,8 +259,15 @@ static int runSelfTest(const std::string& assets, const std::wstring& dir) {
                      names[inst], host.bankMb(), secs, peak);
         failures += !ok;
     }
-    std::fprintf(log, "RESULTADO: %s\n", failures ? "FALHOU" : "OK");
-    std::fclose(log);
+    std::fprintf(log, "encerrando...\n");
+    return failures;  // o resultado final e escrito depois que o host e destruido
+}
+
+static int runSelfTestMain(const std::string& assets, const std::wstring& dir) {
+    const int failures = runSelfTest(assets, dir);
+    if (failures == 2 && !gSelfTestLog) return 2;
+    std::fprintf(gSelfTestLog, "RESULTADO: %s\n", failures ? "FALHOU" : "OK");
+    std::fclose(gSelfTestLog);
     return failures ? 1 : 0;
 }
 
@@ -248,7 +279,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     dir = dir.substr(0, dir.find_last_of(L"\\/"));
     char assets[MAX_PATH * 3];
     WideCharToMultiByte(CP_UTF8, 0, (dir + L"\\assets").c_str(), -1, assets, sizeof(assets), nullptr, nullptr);
-    if (wcsstr(GetCommandLineW(), L"--selftest")) return runSelfTest(assets, dir);
+    if (wcsstr(GetCommandLineW(), L"--selftest")) return runSelfTestMain(assets, dir);
 
     timeBeginPeriod(1);
     ImGui_ImplWin32_EnableDpiAwareness();

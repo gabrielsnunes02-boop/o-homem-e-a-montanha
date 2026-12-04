@@ -14,8 +14,8 @@ WINDRES=x86_64-w64-mingw32-windres
 OUT=build-win
 mkdir -p "$OUT"
 
-CXXFLAGS="-O2 -std=c++17 -DNDEBUG -DUNICODE -D_UNICODE -D_WIN32_WINNT=0x0A00 -Wall -Wno-unused-parameter"
-ENGINEFLAGS="-O3 -std=c++17 -DNDEBUG -Wall"
+CXXFLAGS="-g -O2 -std=c++17 -DNDEBUG -DUNICODE -D_UNICODE -D_WIN32_WINNT=0x0A00 -Wall -Wno-unused-parameter"
+ENGINEFLAGS="-g -O3 -std=c++17 -DNDEBUG -Wall"
 
 objs=()
 compile() {  # compile <compilador> <flags> <fonte>; recompila so o que mudou
@@ -37,8 +37,10 @@ done
 $WINDRES -i res/app.rc -o "$OUT/app_res.o" --include-dir res
 objs+=( "$OUT/app_res.o" )
 
-$CXX -o "$OUT/PianoMIDI.exe" "${objs[@]}" -static -static-libgcc -static-libstdc++ -mwindows -municode \
+$CXX -g -o "$OUT/PianoMIDI.exe" "${objs[@]}" -static -static-libgcc -static-libstdc++ -mwindows -municode \
   -ld3d11 -ldxgi -ld3dcompiler -ldwmapi -lwinmm -lole32 -lgdi32 -luuid -lshell32 -limm32
+# Copia com simbolos (para traduzir enderecos de crash com addr2line) e versao enxuta.
+cp "$OUT/PianoMIDI.exe" "$OUT/PianoMIDI-debug.exe"
 x86_64-w64-mingw32-strip "$OUT/PianoMIDI.exe"
 
 # Pacote: exe + assets + leia-me.

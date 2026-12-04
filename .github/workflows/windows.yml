@@ -28,6 +28,11 @@ jobs:
           name: PianoMIDI-Windows
           path: desktop/dist/PianoMIDI-Windows.zip
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PianoMIDI-debug
+          path: desktop/build-win/PianoMIDI-debug.exe
+
   test:
     needs: build
     runs-on: windows-latest
@@ -35,6 +40,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: PianoMIDI-Windows
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: PianoMIDI-debug
 
       - name: Extrair
         shell: pwsh
@@ -45,6 +54,15 @@ jobs:
         run: |
           $p = Start-Process .\PianoMIDI\PianoMIDI.exe -ArgumentList '--selftest' -Wait -PassThru
           Get-Content .\PianoMIDI\selftest.log
+          $crash = Select-String -Path .\PianoMIDI\selftest.log -Pattern 'relativo ao exe' | Select-Object -First 1
+          if ($crash -and $crash.Line -match '\(0x([0-9a-f]+) relativo') {
+            # Traduz o endereco do crash para funcao/linha com a copia do .exe que tem simbolos.
+            $a2l = (Get-Command addr2line -ErrorAction SilentlyContinue).Source
+            if (-not $a2l) { $a2l = Get-ChildItem C:\mingw64, C:\msys64, C:\ProgramData\mingw64 -Recurse -Filter addr2line.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName }
+            $va = '0x{0:x}' -f (0x140000000 + [Convert]::ToInt64($Matches[1], 16))
+            "addr2line ($a2l) $va :" | Tee-Object -Append .\PianoMIDI\selftest.log
+            & $a2l -f -C -i -e .\PianoMIDI-debug.exe $va | Tee-Object -Append .\PianoMIDI\selftest.log
+          }
           if ($p.ExitCode -ne 0) { throw "autoteste falhou (codigo $($p.ExitCode))" }
 
       - name: Abrir a janela e capturar a tela
@@ -69,6 +87,18 @@ jobs:
           path: |
             PianoMIDI/selftest.log
             screenshot.png
+
+      - name: Publicar log e captura na release "pc-ci"
+        if: always()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view pc-ci *> $null
+          if ($LASTEXITCODE -ne 0) { gh release create pc-ci --prerelease --title "Testes do PC (CI)" --notes "Log do autoteste e captura de tela do ultimo build Windows." --target $env:GITHUB_SHA }
+          $files = @('PianoMIDI/selftest.log', 'screenshot.png') | Where-Object { Test-Path $_ }
+          if ($files) { gh release upload pc-ci @files --clobber }
 
   release:
     needs: test
