@@ -182,6 +182,169 @@ int main(int argc, char** argv) {
         std::printf("demo gravada em %s\n", wavOut.c_str());
     }
 
+    // ---- Nota repetida (self-mask): uma repeticao fraca nao corta a nota forte ----
+    {
+        engine->setBank(bank.get());
+        engine->render(buf.data(), 64);
+        engine->handleMidi(0xB0, 123, 0);
+        for (int i = 0; i < 4 * sr / 480; ++i) engine->render(buf.data(), 480);
+        auto rms = [&](int blocks) {
+            double acc = 0;
+            for (int b = 0; b < blocks; ++b) {
+                engine->render(buf.data(), 480);
+                for (int i = 0; i < 960; ++i) acc += buf[i] * buf[i];
+            }
+            return std::sqrt(acc / (blocks * 960.0));
+        };
+        // Mesmo trecho com e sem uma repeticao bem fraca aos 0,7 s: o nivel aos 1,2-1,4 s deve ser igual.
+        auto run = [&](bool restrike) {
+            engine->handleMidi(0xB0, 123, 0);
+            for (int i = 0; i < 8 * sr / 480; ++i) engine->render(buf.data(), 480);
+            engine->handleMidi(0xB0, 64, 127);
+            engine->handleMidi(0x90, 60, 120);
+            engine->handleMidi(0x80, 60, 0);
+            rms(70);
+            if (restrike) { engine->handleMidi(0x90, 60, 15); engine->handleMidi(0x80, 60, 0); }
+            rms(50);
+            return rms(20);
+        };
+        const double before = run(false);
+        const double after = run(true);
+        std::printf("  repeticao fraca com pedal: nivel sem %.4f, com %.4f, vozes %d\n", before, after, engine->activeVoices.load());
+        CHECK(after > before * 0.8);              // antes da correcao a nota forte sumia em 0,35 s
+        CHECK(engine->activeVoices.load() == 2);
+        engine->handleMidi(0x90, 60, 127);        // repeticao mais forte: as anteriores somem devagar
+        engine->handleMidi(0x80, 60, 0);
+        for (int i = 0; i < 2 * sr / 480; ++i) engine->render(buf.data(), 480);
+        std::printf("  repeticao forte: %d voz(es) depois de 2 s\n", engine->activeVoices.load());
+        CHECK(engine->activeVoices.load() == 1);
+        engine->handleMidi(0xB0, 64, 0);
+        engine->handleMidi(0xB0, 123, 0);
+        for (int i = 0; i < 6 * sr / 480; ++i) engine->render(buf.data(), 480);
+    }
+
+    // ---- Reverb FDN: tempo de decaimento medido x configurado; shimmer estavel ----
+    {
+        const char* names[] = {"Sala", "Hall", "Catedral", "Plate", "Worship Ambient", "Shimmer"};
+        for (int p = 0; p < AmbienceReverb::kNumPresets; ++p) {
+            AmbienceReverb rv;
+            rv.setSampleRate(static_cast<float>(sr));
+            const auto prm = AmbienceReverb::preset(p);
+            rv.setParams(prm);
+            const int total = static_cast<int>(std::min(prm.decaySec * 1.2f, 14.f) * sr);
+            std::vector<float> inL(480, 0.f), inR(480, 0.f), oL(480), oR(480), energy;
+            float peak = 0.f;
+            bool finite = true;
+            for (int f = 0; f < total; f += 480) {
+                std::fill(inL.begin(), inL.end(), 0.f);
+                if (f < sr / 10)  // rajada de ruido de 100 ms
+                    for (int i = 0; i < 480; ++i) inL[i] = inR[i] = ((std::rand() % 2001) - 1000) / 1000.f * 0.5f;
+                else std::fill(inR.begin(), inR.end(), 0.f);
+                std::fill(oL.begin(), oL.end(), 0.f);
+                std::fill(oR.begin(), oR.end(), 0.f);
+                rv.process(inL.data(), inR.data(), oL.data(), oR.data(), 480);
+                double e = 0;
+                for (int i = 0; i < 480; ++i) { e += oL[i] * oL[i] + oR[i] * oR[i]; finite &= std::isfinite(oL[i]); peak = std::fmax(peak, std::fabs(oL[i])); }
+                energy.push_back(static_cast<float>(e));
+            }
+            // T60 pela inclinacao entre -5 dB e -25 dB do pico de energia (por bloco de 10 ms).
+            const float maxE = *std::max_element(energy.begin(), energy.end());
+            int i5 = -1, i25 = -1;
+            const int imax = static_cast<int>(std::max_element(energy.begin(), energy.end()) - energy.begin());
+            for (int i = imax; i < static_cast<int>(energy.size()); ++i) {
+                const float db = 10.f * std::log10(energy[i] / maxE + 1e-30f);
+                if (i5 < 0 && db < -5.f) i5 = i;
+                if (i25 < 0 && db < -25.f) { i25 = i; break; }
+            }
+            const float t60 = (i5 >= 0 && i25 > i5) ? (i25 - i5) * 0.01f * 3.f : -1.f;
+            std::printf("  reverb %-16s T60 medido %.1f s (configurado %.1f s), pico %.2f\n", names[p], t60, prm.decaySec, peak);
+            CHECK(finite);
+            CHECK(peak < 2.f);
+            if (p != AmbienceReverb::Shimmer) CHECK(t60 > prm.decaySec * 0.6f && t60 < prm.decaySec * 1.5f);
+        }
+        // Delay: o eco sai no tempo configurado.
+        StereoDelay dl;
+        dl.setSampleRate(static_cast<float>(sr));
+        dl.setParams({250.f, 0.3f, 1.f});
+        std::vector<float> in(sr, 0.f), z(sr, 0.f), oL(sr, 0.f), oR(sr, 0.f);
+        in[0] = 1.f;
+        dl.process(in.data(), z.data(), oL.data(), oR.data(), sr);
+        const int echo = static_cast<int>(std::max_element(oL.begin(), oL.end()) - oL.begin());
+        std::printf("  delay 250 ms: primeiro eco em %.1f ms\n", echo * 1000.0 / sr);
+        CHECK(std::abs(echo - sr / 4) < 4);
+    }
+
+    // ---- Camada de pad ----
+    {
+        engine->padEnabled = true;
+        for (int pr = 0; pr < PadSynth::kNumPresets; ++pr) {
+            engine->setPadParams(PadSynth::preset(pr));
+            engine->render(buf.data(), 64);
+            for (int k : {48, 55, 60, 64}) engine->handleMidi(0x90, k, 90);
+            float peak = 0.f;
+            bool finite = true;
+            for (int b = 0; b < 3 * sr / 480; ++b) {
+                engine->render(buf.data(), 480);
+                for (int i = 0; i < 960; ++i) { finite &= std::isfinite(buf[i]); peak = std::fmax(peak, std::fabs(buf[i])); }
+            }
+            const int padv = engine->padVoices.load();
+            for (int k : {48, 55, 60, 64}) engine->handleMidi(0x80, k, 0);
+            for (int b = 0; b < 7 * sr / 480; ++b) engine->render(buf.data(), 480);
+            std::printf("  pad %d: %d vozes, pico %.3f, vozes apos release %d\n", pr, padv, peak, engine->padVoices.load());
+            CHECK(finite);
+            CHECK(padv == 4);
+            CHECK(peak > 0.05f && peak <= 1.f);
+            CHECK(engine->padVoices.load() == 0);
+        }
+        engine->padEnabled = false;
+        engine->render(buf.data(), 64);
+    }
+
+    // Demo "worship": piano + Warm Pad + Worship Ambient + delay.
+    if (!wavOut.empty()) {
+        engine->setBank(bank.get());
+        engine->padEnabled = true;
+        auto pp = PadSynth::preset(PadSynth::WarmPad);
+        pp.level = 0.55f;
+        engine->setPadParams(pp);
+        engine->setReverbParams(AmbienceReverb::preset(AmbienceReverb::WorshipAmbient));
+        engine->setDelayParams({375.f, 0.35f, 0.45f});
+        engine->reverbMix = 0.35f;
+        engine->padReverb = 0.7f;
+        engine->delayPiano = 0.15f;
+        engine->delayPad = 0.2f;
+        engine->render(buf.data(), 64);
+        struct Ev { double t; uint8_t s, a, b; };
+        std::vector<Ev> evs;
+        const int chords[4][4] = {{43, 59, 62, 67}, {40, 55, 59, 64}, {36, 55, 60, 64}, {38, 54, 57, 62}};  // G Em C D
+        evs.push_back({0.0, 0xB0, 64, 127});
+        for (int c = 0; c < 4; ++c) {
+            const double t = c * 3.0;
+            for (int k : chords[c]) { evs.push_back({t, 0x90, (uint8_t)k, 70}); evs.push_back({t + 2.8, 0x80, (uint8_t)k, 0}); }
+            const int mel[3] = {chords[c][3] + 12, chords[c][2] + 12, chords[c][3] + 12};
+            for (int m = 0; m < 3; ++m) { evs.push_back({t + 0.75 + m * 0.75, 0x90, (uint8_t)mel[m], 55}); evs.push_back({t + 1.4 + m * 0.75, 0x80, (uint8_t)mel[m], 0}); }
+            evs.push_back({t + 2.95, 0xB0, 64, 0}); evs.push_back({t + 3.0, 0xB0, 64, 127});
+        }
+        evs.push_back({12.0, 0xB0, 64, 0});
+        std::sort(evs.begin(), evs.end(), [](const Ev& a, const Ev& b) { return a.t < b.t; });
+        std::vector<float> out;
+        size_t e = 0;
+        for (int f = 0; f < sr * 17; f += 96) {
+            while (e < evs.size() && evs[e].t * sr <= f) { engine->handleMidi(evs[e].s, evs[e].a, evs[e].b); ++e; }
+            engine->render(buf.data(), 96);
+            out.insert(out.end(), buf.begin(), buf.begin() + 192);
+        }
+        const std::string path = wavOut.substr(0, wavOut.size() - 4) + "-worship.wav";
+        writeWav(path, out, sr);
+        std::printf("demo worship gravada em %s\n", path.c_str());
+        engine->padEnabled = false;
+        engine->setReverbParams(AmbienceReverb::preset(AmbienceReverb::Hall));
+        engine->delayPiano = 0.f;
+        engine->reverbMix = 0.2f;
+        engine->handleMidi(0xB0, 123, 0);
+        for (int i = 0; i < 8 * sr / 480; ++i) engine->render(buf.data(), 480);
+    }
+
     // ---- Rhodes (instrumento por zonas com loop) ----
     {
         t0 = std::chrono::steady_clock::now();

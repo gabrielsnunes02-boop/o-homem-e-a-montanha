@@ -43,7 +43,22 @@ struct Settings {
     int bufferMs = 5;
     bool lightMode = false;
     bool pcKeyboard = true;
+
+    // Camada 2: pad
+    bool padEnabled = false;
+    PadSynth::Params pad = PadSynth::preset(PadSynth::WarmPad);
+    float padReverb = 0.6f;
+    float padDelay = 0.25f;
+
+    // Efeitos (s.reverb acima e o envio de reverb do piano)
+    int reverbType = AmbienceReverb::Hall;
+    AmbienceReverb::Params rev = AmbienceReverb::preset(AmbienceReverb::Hall);
+    float delayPiano = 0.f;
+    StereoDelay::Params dly;
 };
+
+const char* const kReverbNames[] = {"Sala", "Hall", "Catedral", "Plate", "Worship Ambient", "Shimmer"};
+const char* const kPadNames[] = {"Warm Pad", "Ambient Pad", "Soft Pad"};
 
 std::wstring configPath() {
     wchar_t base[MAX_PATH] = {0};
@@ -76,6 +91,35 @@ Settings loadSettings() {
     getI("bufferMs", s.bufferMs);
     getB("lightMode", s.lightMode);
     getB("pcKeyboard", s.pcKeyboard);
+    getB("padEnabled", s.padEnabled);
+    getI("padPreset", s.pad.preset);
+    getF("padLevel", s.pad.level);
+    getF("padAttack", s.pad.attack);
+    getF("padRelease", s.pad.release);
+    getF("padBrightness", s.pad.brightness);
+    getF("padResonance", s.pad.resonance);
+    getF("padDetune", s.pad.detune);
+    getF("padSub", s.pad.sub);
+    getI("padOctave", s.pad.octave);
+    getF("padMovement", s.pad.movement);
+    getF("padVelocity", s.pad.velocitySens);
+    getF("padReverb", s.padReverb);
+    getF("padDelay", s.padDelay);
+    getI("reverbType", s.reverbType);
+    getF("revDecay", s.rev.decaySec);
+    getF("revPreDelay", s.rev.preDelayMs);
+    getF("revSize", s.rev.size);
+    getF("revDamping", s.rev.damping);
+    getF("revModulation", s.rev.modulation);
+    getF("revShimmer", s.rev.shimmer);
+    getF("revLowCut", s.rev.lowCutHz);
+    getF("delayPiano", s.delayPiano);
+    getF("delayMs", s.dly.timeMs);
+    getF("delayFeedback", s.dly.feedback);
+    getF("delayTone", s.dly.tone);
+    s.pad.preset = std::clamp(s.pad.preset, 0, PadSynth::kNumPresets - 1);
+    s.pad.octave = std::clamp(s.pad.octave, -1, 1);
+    s.reverbType = std::clamp(s.reverbType, 0, AmbienceReverb::kNumPresets - 1);
     s.instrument = std::clamp(s.instrument, 0, 2);
     s.curve = std::clamp(s.curve, 0, 4);
     s.layers = s.layers >= 8 ? 8 : 4;
@@ -88,7 +132,16 @@ void saveSettings(const Settings& s) {
       << "\nreverb=" << s.reverb << "\ncurve=" << s.curve << "\ntranspose=" << s.transpose
       << "\ntuneHz=" << s.tuneHz << "\ndevice=" << s.device << "\nexclusive=" << (s.exclusive ? 1 : 0)
       << "\nbufferMs=" << s.bufferMs << "\nlightMode=" << (s.lightMode ? 1 : 0)
-      << "\npcKeyboard=" << (s.pcKeyboard ? 1 : 0) << "\n";
+      << "\npcKeyboard=" << (s.pcKeyboard ? 1 : 0) << "\npadEnabled=" << (s.padEnabled ? 1 : 0)
+      << "\npadPreset=" << s.pad.preset << "\npadLevel=" << s.pad.level << "\npadAttack=" << s.pad.attack
+      << "\npadRelease=" << s.pad.release << "\npadBrightness=" << s.pad.brightness
+      << "\npadResonance=" << s.pad.resonance << "\npadDetune=" << s.pad.detune << "\npadSub=" << s.pad.sub
+      << "\npadOctave=" << s.pad.octave << "\npadMovement=" << s.pad.movement
+      << "\npadVelocity=" << s.pad.velocitySens << "\npadReverb=" << s.padReverb << "\npadDelay=" << s.padDelay
+      << "\nreverbType=" << s.reverbType << "\nrevDecay=" << s.rev.decaySec << "\nrevPreDelay=" << s.rev.preDelayMs
+      << "\nrevSize=" << s.rev.size << "\nrevDamping=" << s.rev.damping << "\nrevModulation=" << s.rev.modulation
+      << "\nrevShimmer=" << s.rev.shimmer << "\nrevLowCut=" << s.rev.lowCutHz << "\ndelayPiano=" << s.delayPiano
+      << "\ndelayMs=" << s.dly.timeMs << "\ndelayFeedback=" << s.dly.feedback << "\ndelayTone=" << s.dly.tone << "\n";
 }
 
 void applyParams(PianoHost& host, const Settings& s) {
@@ -99,6 +152,13 @@ void applyParams(PianoHost& host, const Settings& s) {
     e.transpose = s.transpose;
     e.tuneHz = s.tuneHz;
     e.lightMode = s.lightMode;
+    e.padEnabled = s.padEnabled;
+    e.padReverb = s.padReverb;
+    e.delayPiano = s.delayPiano;
+    e.delayPad = s.padDelay;
+    e.setPadParams(s.pad);
+    e.setReverbParams(s.rev);
+    e.setDelayParams(s.dly);
 }
 
 std::string noteName(int n) {
@@ -261,6 +321,27 @@ static int runSelfTest(const std::string& assets, const std::wstring& dir) {
                      names[inst], host.bankMb(), secs, peak);
         failures += !ok;
     }
+    // Camada de pad + reverb Shimmer + delay (o ultimo timbre carregado continua ativo).
+    {
+        std::fprintf(log, "tocando piano + pad + shimmer + delay...\n");
+        host.engine.padEnabled = true;
+        host.engine.setPadParams(PadSynth::preset(PadSynth::AmbientPad));
+        host.engine.setReverbParams(AmbienceReverb::preset(AmbienceReverb::Shimmer));
+        host.engine.setDelayParams(StereoDelay::Params{});
+        host.engine.delayPiano = 0.3f;
+        host.engine.render(buf.data(), 480);
+        for (int n : {48, 60, 64, 67}) host.engine.handleMidi(0x90, n, 90);
+        float peak = 0.f;
+        bool finite = true;
+        for (int b = 0; b < 400; ++b) {  // 4 s
+            host.engine.render(buf.data(), 480);
+            for (float x : buf) { finite &= std::isfinite(x); peak = std::max(peak, std::fabs(x)); }
+        }
+        const int padVoices = host.engine.padVoices.load();
+        const bool ok = finite && peak > 0.01f && peak <= 1.f && padVoices == 4;
+        std::fprintf(log, "%s: pad + efeitos | %d vozes de pad, pico %.3f\n", ok ? "OK" : "FALHOU", padVoices, peak);
+        failures += !ok;
+    }
     std::fprintf(log, "encerrando...\n");
     return failures;  // o resultado final e escrito depois que o host e destruido
 }
@@ -291,7 +372,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
                    LoadCursorW(nullptr, IDC_ARROW), nullptr, nullptr, L"PianoMIDI", nullptr};
     RegisterClassExW(&wc);
     HWND hwnd = CreateWindowW(wc.lpszClassName, L"Piano MIDI", WS_OVERLAPPEDWINDOW, 100, 60,
-                              static_cast<int>(560 * dpi), static_cast<int>(820 * dpi), nullptr, nullptr, inst, nullptr);
+                              static_cast<int>(600 * dpi), static_cast<int>(900 * dpi), nullptr, nullptr, inst, nullptr);
     if (!createDevice(hwnd)) {
         releaseDevice();
         MessageBoxW(nullptr, L"Não foi possível iniciar o Direct3D 11.", L"Piano MIDI", MB_ICONERROR);
@@ -407,8 +488,9 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
         ImGui::SameLine(0, 30 * dpi);
         ImGui::BeginGroup();
         ImGui::TextColored(gray, "velocity %d", host.engine.lastVelocity.load());
-        ImGui::TextColored(host.engine.sustainDown.load() ? amber : gray, "pedal %s  |  %d vozes",
-                           host.engine.sustainDown.load() ? "ON" : "off", host.engine.activeVoices.load());
+        ImGui::TextColored(host.engine.sustainDown.load() ? amber : gray, "pedal %s  |  %d vozes  |  pad %d",
+                           host.engine.sustainDown.load() ? "ON" : "off", host.engine.activeVoices.load(),
+                           host.engine.padVoices.load());
         ImGui::EndGroup();
 
         // ---- Timbre ----
@@ -439,17 +521,83 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
 
         // ---- Som ----
         ImGui::SeparatorText("Som");
-        ImGui::SetNextItemWidth(-90 * dpi);
-        if (ImGui::SliderFloat("Volume", &s.volume, 0.f, 1.5f, "%.2f")) dirty = true;
-        ImGui::SetNextItemWidth(-90 * dpi);
-        if (ImGui::SliderFloat("Reverb", &s.reverb, 0.f, 1.f, "%.2f")) dirty = true;
-        ImGui::SetNextItemWidth(-90 * dpi);
+        const float labelW = -130 * dpi;
+        auto slider = [&](const char* label, float* v, float lo, float hi, const char* fmt) {
+            ImGui::SetNextItemWidth(labelW);
+            if (ImGui::SliderFloat(label, v, lo, hi, fmt)) dirty = true;
+        };
+        slider("Volume geral", &s.volume, 0.f, 1.5f, "%.2f");
+        ImGui::SetNextItemWidth(labelW);
         if (ImGui::Combo("Toque", &s.curve, [](void*, int i) { return kCurves[i].label; }, nullptr, 5)) dirty = true;
-        ImGui::SetNextItemWidth(-90 * dpi);
+        ImGui::SetNextItemWidth(labelW);
         if (ImGui::SliderInt("Transpor", &s.transpose, -12, 12, "%+d st")) dirty = true;
-        ImGui::SetNextItemWidth(-90 * dpi);
-        if (ImGui::SliderFloat("Afinação A4", &s.tuneHz, 415.f, 466.f, "%.1f Hz")) dirty = true;
+        slider("Afinação A4", &s.tuneHz, 415.f, 466.f, "%.1f Hz");
         if (ImGui::Button("Zerar transposição e afinação")) { s.transpose = 0; s.tuneHz = 440.f; dirty = true; }
+
+        // ---- Camada 2: pad ----
+        ImGui::Spacing();
+        if (ImGui::CollapsingHeader("Camada 2: Pad", ImGuiTreeNodeFlags_DefaultOpen)) {
+            if (ImGui::Checkbox("Tocar o pad junto com o piano", &s.padEnabled)) dirty = true;
+            ImGui::SetNextItemWidth(labelW);
+            int preset = s.pad.preset;
+            if (ImGui::Combo("Tipo de pad", &preset, kPadNames, PadSynth::kNumPresets)) {
+                const float level = s.pad.level;
+                const int octave = s.pad.octave;
+                s.pad = PadSynth::preset(preset);  // carrega os valores do tipo, mantendo volume e oitava
+                s.pad.level = level;
+                s.pad.octave = octave;
+                dirty = true;
+            }
+            slider("Volume do pad", &s.pad.level, 0.f, 1.5f, "%.2f");
+            slider("Ataque", &s.pad.attack, 0.01f, 6.f, "%.2f s");
+            slider("Release", &s.pad.release, 0.1f, 10.f, "%.1f s");
+            slider("Brilho", &s.pad.brightness, 0.f, 1.f, "%.2f");
+            slider("Ressonância", &s.pad.resonance, 0.f, 1.f, "%.2f");
+            slider("Largura (detune)", &s.pad.detune, 0.f, 1.f, "%.2f");
+            slider("Sub (oitava abaixo)", &s.pad.sub, 0.f, 1.f, "%.2f");
+            slider("Movimento", &s.pad.movement, 0.f, 1.f, "%.2f");
+            slider("Sensib. ao toque", &s.pad.velocitySens, 0.f, 1.f, "%.2f");
+            ImGui::SetNextItemWidth(labelW);
+            if (ImGui::SliderInt("Oitava", &s.pad.octave, -1, 1, "%+d")) dirty = true;
+            slider("Reverb do pad", &s.padReverb, 0.f, 1.f, "%.2f");
+            slider("Delay do pad", &s.padDelay, 0.f, 1.f, "%.2f");
+        }
+
+        // ---- Reverb ----
+        if (ImGui::CollapsingHeader("Reverb", ImGuiTreeNodeFlags_DefaultOpen)) {
+            ImGui::SetNextItemWidth(labelW);
+            if (ImGui::Combo("Tipo", &s.reverbType, kReverbNames, AmbienceReverb::kNumPresets)) {
+                s.rev = AmbienceReverb::preset(s.reverbType);
+                dirty = true;
+            }
+            slider("Reverb do piano", &s.reverb, 0.f, 1.f, "%.2f");
+            slider("Duração", &s.rev.decaySec, 0.3f, 20.f, "%.1f s");
+            slider("Pré-delay", &s.rev.preDelayMs, 0.f, 200.f, "%.0f ms");
+            slider("Tamanho", &s.rev.size, 0.4f, 2.4f, "%.2f");
+            float bright = 1.f - s.rev.damping;
+            ImGui::SetNextItemWidth(labelW);
+            if (ImGui::SliderFloat("Brilho da cauda", &bright, 0.f, 1.f, "%.2f")) { s.rev.damping = 1.f - bright; dirty = true; }
+            slider("Modulação", &s.rev.modulation, 0.f, 1.f, "%.2f");
+            slider("Shimmer (8va)", &s.rev.shimmer, 0.f, 1.f, "%.2f");
+            slider("Corte de graves", &s.rev.lowCutHz, 20.f, 600.f, "%.0f Hz");
+            ImGui::TextColored(gray, "Worship Ambient e Shimmer: caudas longas e moduladas, para pad e piano em ambiência.");
+        }
+
+        // ---- Delay ----
+        if (ImGui::CollapsingHeader("Delay")) {
+            slider("Delay do piano", &s.delayPiano, 0.f, 1.f, "%.2f");
+            slider("Tempo", &s.dly.timeMs, 50.f, 1000.f, "%.0f ms");
+            static int bpm = 72;
+            ImGui::SetNextItemWidth(labelW);
+            ImGui::SliderInt("BPM da música", &bpm, 40, 200);
+            if (ImGui::Button("1/4")) { s.dly.timeMs = 60000.f / bpm; dirty = true; }
+            ImGui::SameLine();
+            if (ImGui::Button("1/8 pontuada")) { s.dly.timeMs = 60000.f / bpm * 0.75f; dirty = true; }
+            ImGui::SameLine();
+            if (ImGui::Button("1/8")) { s.dly.timeMs = 60000.f / bpm * 0.5f; dirty = true; }
+            slider("Repetições", &s.dly.feedback, 0.f, 0.9f, "%.2f");
+            slider("Brilho do delay", &s.dly.tone, 0.f, 1.f, "%.2f");
+        }
 
         // ---- Audio ----
         ImGui::SeparatorText("Saída de áudio");

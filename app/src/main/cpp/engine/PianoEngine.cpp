@@ -42,6 +42,8 @@ float releaseSeconds(int key) {
 void PianoEngine::prepare(float sampleRate) {
     sampleRate_ = sampleRate > 0.f ? sampleRate : 48000.f;
     reverb_.setSampleRate(sampleRate_);
+    delay_.setSampleRate(sampleRate_);
+    pad_.prepare(sampleRate_);
     limiterGain_ = 1.f;
     limiterRelease_ = decayCoef(1.f);  // recupera 90% do ganho em ~0,3 s
     for (auto& v : voices_) v = Voice{};
@@ -84,14 +86,23 @@ void PianoEngine::handleMidi(uint8_t status, uint8_t d1, uint8_t d2) {
     const uint8_t type = status & 0xF0;
     switch (type) {
         case 0x90:
-            if (d2 > 0) { noteOn(d1, d2); break; }
+            if (d2 > 0) {
+                noteOn(d1, d2);
+                if (padEnabled.load(std::memory_order_relaxed)) {
+                    const int key = std::clamp(d1 + transpose.load(std::memory_order_relaxed), 0, 127);
+                    const float curve = std::clamp(velocityCurve.load(std::memory_order_relaxed), 0.2f, 4.f);
+                    pad_.noteOn(key, std::pow((d2 - 1) / 126.f, curve), d1);
+                }
+                break;
+            }
             [[fallthrough]];
         case 0x80:
             noteOff(d1);
+            pad_.noteOff(d1);
             break;
         case 0xB0:
             switch (d1) {
-                case 64: setSustain(d2 >= 64); break;
+                case 64: setSustain(d2 >= 64); pad_.setSustain(d2 >= 64); break;
                 case 67: softPedal_ = d2 >= 64; break;
                 case 7: channelVolume_ = (d2 / 127.f) * (d2 / 127.f); break;
                 case 120: allNotesOff(true); break;
@@ -145,10 +156,21 @@ void PianoEngine::noteOn(int key, int velocity) {
     const Sample* s = bank_->find(soundKey, vel, &layerGain);
     if (!s || !s->data) return;
 
-    // Corda golpeada de novo: a voz anterior da mesma nota se dissolve.
+    // Corda golpeada de novo (como o note_selfmask do SFZ): uma repeticao mais forte abafa
+    // a nota anterior devagar; uma mais fraca deixa a anterior soando. No maximo 3 vozes por tecla.
+    const float newVelocity = vel / 127.f;
+    int stillRinging = 0;
+    Voice* oldestSameKey = nullptr;
     for (auto& v : voices_) {
-        if (v.state != State::Idle && v.state != State::Fading && v.soundKey == soundKey) fade(v, 0.35f);
+        if (v.state == State::Idle || v.state == State::Fading || v.isRelease || v.soundKey != soundKey) continue;
+        if (newVelocity >= v.velocity) {
+            fade(v, 1.2f);
+        } else {
+            ++stillRinging;
+            if (!oldestSameKey || v.age < oldestSameKey->age) oldestSameKey = &v;
+        }
     }
+    if (stillRinging >= 3 && oldestSameKey) fade(*oldestSameKey, 0.3f);
 
     Voice* v = allocateVoice();
     if (!v) return;
@@ -216,6 +238,7 @@ void PianoEngine::setSustain(bool down) {
 }
 
 void PianoEngine::allNotesOff(bool hard) {
+    pad_.allOff(hard);
     sustain_ = false;
     sustainDown.store(false, std::memory_order_relaxed);
     for (auto& v : voices_) {
@@ -287,12 +310,30 @@ void PianoEngine::renderVoice(Voice& v, float* l, float* r, int n) {
     if (env < 1e-4f) v.state = State::Idle;
 }
 
+void PianoEngine::syncParams() {
+    PadSynth::Params pp;
+    if (padParams_.fetch(pp, padSeen_)) pad_.setParams(pp);
+    AmbienceReverb::Params rp;
+    if (reverbParams_.fetch(rp, reverbSeen_)) reverb_.setParams(rp);
+    StereoDelay::Params dp;
+    if (delayParams_.fetch(dp, delaySeen_)) delay_.setParams(dp);
+}
+
 void PianoEngine::render(float* out, int frames) {
     enableFlushToZero();
     syncBank();
     drainQueue();
 
-    const float wet = std::clamp(reverbMix.load(std::memory_order_relaxed), 0.f, 1.f);
+    syncParams();
+    const float revPiano = std::clamp(reverbMix.load(std::memory_order_relaxed), 0.f, 1.f);
+    const float revPad = std::clamp(padReverb.load(std::memory_order_relaxed), 0.f, 1.f);
+    const float dlyPiano = std::clamp(delayPiano.load(std::memory_order_relaxed), 0.f, 1.f);
+    const float dlyPad = std::clamp(delayPad.load(std::memory_order_relaxed), 0.f, 1.f);
+    const bool padOn = padEnabled.load(std::memory_order_relaxed);
+    if (padWasEnabled_ && !padOn) pad_.allOff(false);  // desligou a camada: o pad some no release
+    padWasEnabled_ = padOn;
+    const bool padActive = padOn || pad_.activeVoices() > 0;
+    const float tuneRatio = tuneHz.load(std::memory_order_relaxed) / 440.f;
     const float master = std::clamp(volume.load(std::memory_order_relaxed), 0.f, 1.5f) * 0.6f * channelVolume_;
 
     for (int offset = 0; offset < frames; offset += kBlock) {
@@ -309,7 +350,33 @@ void PianoEngine::render(float* out, int frames) {
             if (light) renderVoice<false>(v, mixL_, mixR_, n);
             else renderVoice<true>(v, mixL_, mixR_, n);
         }
-        if (wet > 0.001f) reverb_.process(mixL_, mixR_, mixL_, mixR_, n, wet);
+        if (padActive) {
+            std::fill(padL_, padL_ + n, 0.f);
+            std::fill(padR_, padR_ + n, 0.f);
+            pad_.render(padL_, padR_, n, tuneRatio);
+        }
+
+        // Envios: cada camada tem o seu nivel de delay e de reverb; o delay tambem
+        // alimenta o reverb (cadeia classica de ambiencia).
+        for (int i = 0; i < n; ++i) {
+            delL_[i] = mixL_[i] * dlyPiano + (padActive ? padL_[i] * dlyPad : 0.f);
+            delR_[i] = mixR_[i] * dlyPiano + (padActive ? padR_[i] * dlyPad : 0.f);
+            sendL_[i] = mixL_[i] * revPiano + (padActive ? padL_[i] * revPad : 0.f);
+            sendR_[i] = mixR_[i] * revPiano + (padActive ? padR_[i] * revPad : 0.f);
+            if (padActive) { mixL_[i] += padL_[i]; mixR_[i] += padR_[i]; }
+        }
+        if (dlyPiano > 0.001f || (padActive && dlyPad > 0.001f)) {
+            std::fill(padL_, padL_ + n, 0.f);  // reaproveita como saida do delay
+            std::fill(padR_, padR_ + n, 0.f);
+            delay_.process(delL_, delR_, padL_, padR_, n);
+            for (int i = 0; i < n; ++i) {
+                mixL_[i] += padL_[i];
+                mixR_[i] += padR_[i];
+                sendL_[i] += padL_[i] * 0.4f;
+                sendR_[i] += padR_[i] * 0.4f;
+            }
+        }
+        reverb_.process(sendL_, sendR_, mixL_, mixR_, n);
         float* o = out + 2 * offset;
         for (int i = 0; i < n; ++i) {
             float l = mixL_[i] * master, r = mixR_[i] * master;
@@ -322,6 +389,7 @@ void PianoEngine::render(float* out, int frames) {
         }
     }
 
+    padVoices.store(pad_.activeVoices(), std::memory_order_relaxed);
     frameCounter_ += static_cast<uint64_t>(frames);
     int count = 0;
     for (int i = 0; i < kPoolVoices; ++i) {

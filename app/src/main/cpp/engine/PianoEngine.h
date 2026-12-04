@@ -2,12 +2,40 @@
 
 #include <atomic>
 #include <cstdint>
+#include <mutex>
 
-#include "Reverb.h"
+#include "Effects.h"
+#include "PadSynth.h"
 #include "SampleBank.h"
 
+// Parametros compostos trocados entre a UI e a thread de audio: a UI grava com
+// lock; a thread de audio so copia se conseguir o lock na hora (nunca espera).
+template <typename T>
+class ParamBox {
+public:
+    void set(const T& v) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        value_ = v;
+        version_.fetch_add(1, std::memory_order_release);
+    }
+    bool fetch(T& out, uint32_t& seen) {
+        const uint32_t v = version_.load(std::memory_order_acquire);
+        if (v == seen) return false;
+        std::unique_lock<std::mutex> lock(mutex_, std::try_to_lock);
+        if (!lock.owns_lock()) return false;
+        out = value_;
+        seen = v;
+        return true;
+    }
+
+private:
+    std::mutex mutex_;
+    T value_{};
+    std::atomic<uint32_t> version_{1};
+};
+
 // Motor do piano. render() e handleMidi() rodam na thread de audio e nao
-// alocam memoria nem usam locks. Os demais metodos podem ser chamados de
+// alocam memoria nem esperam por locks. Os demais metodos podem ser chamados de
 // qualquer thread.
 class PianoEngine {
 public:
@@ -39,8 +67,18 @@ public:
     std::atomic<int> transpose{0};          // semitons
     std::atomic<bool> lightMode{false};     // CPU fraca: interpolacao linear e menos vozes
 
+    // Camada de pad (toca junto com o piano) e efeitos. reverbMix e o envio do piano.
+    std::atomic<bool> padEnabled{false};
+    std::atomic<float> padReverb{0.6f};     // envio de reverb do pad
+    std::atomic<float> delayPiano{0.f};     // envio de delay do piano
+    std::atomic<float> delayPad{0.25f};     // envio de delay do pad
+    void setPadParams(const PadSynth::Params& p) { padParams_.set(p); }
+    void setReverbParams(const AmbienceReverb::Params& p) { reverbParams_.set(p); }
+    void setDelayParams(const StereoDelay::Params& p) { delayParams_.set(p); }
+
     // Estatisticas (leitura pela UI).
     std::atomic<int> activeVoices{0};
+    std::atomic<int> padVoices{0};
     std::atomic<int> lastNote{-1};
     std::atomic<int> lastVelocity{0};
     std::atomic<uint32_t> midiEvents{0};
@@ -103,7 +141,19 @@ private:
     std::atomic<const SampleBank*> bankInUse_{nullptr};
     std::atomic<uint64_t> renderCount_{0};
 
-    Reverb reverb_;
+    void syncParams();
+
+    AmbienceReverb reverb_;
+    StereoDelay delay_;
+    PadSynth pad_;
+    ParamBox<PadSynth::Params> padParams_;
+    ParamBox<AmbienceReverb::Params> reverbParams_;
+    ParamBox<StereoDelay::Params> delayParams_;
+    uint32_t padSeen_ = 0, reverbSeen_ = 0, delaySeen_ = 0;
+    bool padWasEnabled_ = false;
+    float padL_[kBlock], padR_[kBlock];
+    float sendL_[kBlock], sendR_[kBlock];
+    float delL_[kBlock], delR_[kBlock];
     float limiterGain_ = 1.f;
     float limiterRelease_ = 0.9999f;
     float mixL_[kBlock];

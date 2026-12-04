@@ -53,7 +53,10 @@ entre callbacks ("bloco real"), a latência de saída estimada e os underruns.
   amostradas (interpolação cúbica entre elas)
 - Pedal de sustain (CC64), una corda (CC67), volume (CC7), all notes off
 - Abafadores realistas (agudos a partir de F6 sem abafador)
-- Reverb, curva de velocity (5 níveis), transposição ±12, afinação A4 415–466 Hz
+- Reverb de ambiência (rede de 8 linhas realimentadas com modulação), curva de velocity (5 níveis),
+  transposição ±12, afinação A4 415–466 Hz
+- Nota repetida como num piano de verdade: uma repetição mais fraca não abafa a nota que já está
+  soando (só uma mais forte faz a anterior sumir, devagar)
 - Continua tocando em segundo plano (serviço em primeiro plano), opcional
 
 ## Versão para PC (Windows)
@@ -65,6 +68,11 @@ entre callbacks ("bloco real"), a latência de saída estimada e os underruns.
 - entrada MIDI pelo **winmm** (todas as entradas abertas automaticamente, detecta teclado conectado depois);
 - os três timbres; no PC o **piano completo** fica inteiro em RAM (~1,2 GB), sem o cache do Android;
 - interface em [Dear ImGui](https://github.com/ocornut/imgui) (Direct3D 11) e opção de tocar pelo teclado do computador;
+- **camada 2: pad** sintetizado (Warm, Ambient, Soft) tocando junto com o piano, com ataque, release, brilho,
+  ressonância, largura, sub, oitava, movimento e sensibilidade ao toque;
+- **reverbs** Sala, Hall, Catedral, Plate, **Worship Ambient** e **Shimmer** (oitava acima realimentada),
+  com duração, pré-delay, tamanho, brilho, modulação e corte de graves; **delay** ping-pong com
+  tempo por BPM (1/4, 1/8 pontuada, 1/8); envios de reverb e delay separados para piano e pad;
 - configurações em `%APPDATA%\PianoMIDI\config.ini`.
 
 Compilar (Linux, com MinGW-w64): `./desktop/build-windows.sh` gera `desktop/dist/PianoMIDI-Windows.zip`.
@@ -111,6 +119,5 @@ versionada de propósito, para que cada build instale por cima do anterior).
   seguem a mesma licença. Gerados com `tools/prepare_rhodes.py`.
 - [Oboe](https://github.com/google/oboe), Apache 2.0.
 - [stb_vorbis](https://github.com/nothings/stb), domínio público / MIT.
-- Reverb baseado no Freeverb (Jezar at Dreampoint), domínio público.
 - Versão PC: [miniaudio](https://github.com/mackron/miniaudio) (domínio público / MIT-0) e
   [Dear ImGui](https://github.com/ocornut/imgui) (MIT).
