@@ -8,3 +8,5 @@ local.properties
 captures/
 .DS_Store
 *.apk
+desktop/build-win/
+desktop/dist/

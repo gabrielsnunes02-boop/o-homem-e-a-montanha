@@ -1,0 +1,30 @@
+PIANO MIDI - versao para Windows
+================================
+
+Como usar
+1. Extraia o .zip inteiro numa pasta (por exemplo, Documentos\PianoMIDI).
+   O PianoMIDI.exe precisa da pasta "assets" ao lado dele.
+2. Conecte o teclado MIDI no USB e abra o PianoMIDI.exe.
+   O teclado e detectado sozinho (tambem se for conectado depois).
+3. Escolha o timbre: Piano de cauda, Rhodes ou Piano completo.
+
+Latencia
+- Comece com Buffer 5 ms. Se estalar, aumente; se estiver limpo, diminua.
+- "Modo exclusivo (WASAPI)" da a menor latencia (2 a 3 ms de buffer),
+  mas enquanto o Piano MIDI estiver aberto os outros programas ficam mudos
+  naquela saida de audio.
+- Fones Bluetooth sempre somam bastante atraso: prefira fone com fio.
+
+Sem teclado MIDI? Marque "Tocar pelo teclado do computador":
+A S D F G H J K = do C4 ao C5, W E T Y U = teclas pretas.
+
+O Windows SmartScreen pode avisar que o programa nao e reconhecido
+(ele nao tem assinatura digital paga). Clique em "Mais informacoes" e
+"Executar assim mesmo".
+
+As configuracoes ficam em %APPDATA%\PianoMIDI\config.ini.
+
+Creditos
+- Piano: Salamander Grand Piano V3, por Alexander Holm (CC-BY 3.0).
+- Rhodes: jRhodes3c, por Jeff Learman (CC BY-NC-SA 4.0, uso nao comercial).
+- miniaudio (dominio publico / MIT-0), Dear ImGui (MIT), stb_vorbis (dominio publico).

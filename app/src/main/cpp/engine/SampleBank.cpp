@@ -10,11 +10,13 @@
 #include <sstream>
 #include <thread>
 
+#ifndef _WIN32
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/statvfs.h>
 #include <unistd.h>
+#endif
 
 #define STB_VORBIS_HEADER_ONLY
 #include "../third_party/stb_vorbis.c"
@@ -39,7 +41,9 @@ float measureLoudnessDb(const Sample& s) {
 
 SampleBank::~SampleBank() {
     layers.clear();  // os samples apontam para o mapeamento: libera antes
+#ifndef _WIN32
     if (mapping) munmap(mapping, mappingSize);
+#endif
 }
 
 Sample::~Sample() {
@@ -117,10 +121,38 @@ size_t SampleBank::bytes() const {
     return total;
 }
 
+namespace {
+
+// Sons de soltura das teclas (piano_full/relN.ogg, N = 1..88 para as teclas 21..108).
+// Sao curtos e ficam inteiros em RAM.
+void loadReleaseNoise(SampleBank& bank, const FileReader& reader) {
+    std::vector<uint8_t> bytes;
+    for (int n = 1; n <= 88; ++n) {
+        const std::string name = "piano_full/rel" + std::to_string(n) + ".ogg";
+        int ch = 0, rate = 0;
+        short* pcm = nullptr;
+        const int frames = reader(name, bytes)
+                               ? stb_vorbis_decode_memory(bytes.data(), static_cast<int>(bytes.size()), &ch, &rate, &pcm)
+                               : -1;
+        if (frames <= 0 || ch != 2) { std::free(pcm); continue; }
+        auto s = std::make_unique<Sample>();
+        s->data = pcm;
+        s->frames = static_cast<uint32_t>(frames);
+        s->sampleRate = static_cast<float>(rate);
+        s->rootKey = 20 + n;
+        bank.releaseNoise[20 + n] = s.get();
+        bank.releaseSamples.push_back(std::move(s));
+    }
+}
+
+}  // namespace
+
 std::unique_ptr<SampleBank> loadSampleBank(int numLayers, const FileReader& reader,
                                            std::atomic<float>* progress,
                                            const std::atomic<bool>* cancel,
                                            std::string* error) {
+    // 16 camadas = piano completo (caudas longas), todo em RAM (usado no PC).
+    const char* dir = numLayers >= 16 ? "piano_full" : "samples";
     auto bank = std::make_unique<SampleBank>();
     struct Job { Sample* sample; int region; int source; };
     std::vector<Job> jobs;
@@ -144,7 +176,7 @@ std::unique_ptr<SampleBank> loadSampleBank(int numLayers, const FileReader& read
             const size_t idx = next.fetch_add(1);
             if (idx >= jobs.size() || failed.load() || (cancel && cancel->load())) return;
             const Job& job = jobs[idx];
-            const std::string name = SampleBank::fileName(job.region, job.source);
+            const std::string name = SampleBank::fileName(job.region, job.source, dir);
             bool ok;
             {
                 std::lock_guard<std::mutex> lock(readMutex);
@@ -173,12 +205,13 @@ std::unique_ptr<SampleBank> loadSampleBank(int numLayers, const FileReader& read
         }
     };
 
-    const unsigned n = std::clamp(std::thread::hardware_concurrency(), 1u, 4u);
+    const unsigned n = std::clamp(std::thread::hardware_concurrency(), 1u, 8u);
     std::vector<std::thread> threads;
     for (unsigned i = 0; i < n; ++i) threads.emplace_back(worker);
     for (auto& t : threads) t.join();
 
     if (failed.load() || (cancel && cancel->load())) return nullptr;
+    if (numLayers >= 16) loadReleaseNoise(*bank, reader);
     return bank;
 }
 
@@ -256,6 +289,7 @@ std::unique_ptr<SampleBank> loadZoneBank(const std::string& dir, float gain, con
     return bank;
 }
 
+#ifndef _WIN32
 // ---------------------------------------------------------------------------
 // Piano completo por streaming
 // ---------------------------------------------------------------------------
@@ -464,24 +498,24 @@ std::unique_ptr<SampleBank> loadFullPianoBank(const std::string& cacheDir, const
         if (progress) progress->store(0.9f * ++done / entries.size());
     }
 
-    // Soltura das teclas: curtos, ficam inteiros em RAM. relN corresponde a tecla 20+N.
-    std::vector<uint8_t> bytes;
-    for (int n = 1; n <= 88; ++n) {
-        const std::string name = std::string(kFullDir) + "/rel" + std::to_string(n) + ".ogg";
-        int ch = 0, rate = 0;
-        short* pcm = nullptr;
-        const int frames = reader(name, bytes)
-                               ? stb_vorbis_decode_memory(bytes.data(), static_cast<int>(bytes.size()), &ch, &rate, &pcm)
-                               : -1;
-        if (frames <= 0 || ch != 2) { std::free(pcm); continue; }
-        auto s = std::make_unique<Sample>();
-        s->data = pcm;
-        s->frames = static_cast<uint32_t>(frames);
-        s->sampleRate = static_cast<float>(rate);
-        s->rootKey = 20 + n;
-        bank->releaseNoise[20 + n] = s.get();
-        bank->releaseSamples.push_back(std::move(s));
-        if (progress) progress->store(0.9f + 0.1f * n / 88);
-    }
+    loadReleaseNoise(*bank, reader);
+    if (progress) progress->store(1.f);
     return bank;
 }
+#else
+// No Windows (versao PC) o piano completo e carregado inteiro em RAM com
+// loadSampleBank(16, ...); o cache por streaming nao e usado.
+bool fullPianoCacheReady(const std::string&) { return false; }
+uint64_t fullPianoCacheBytes(const FileReader&) { return 0; }
+bool buildFullPianoCache(const std::string&, const FileReader&, std::atomic<float>*,
+                         const std::atomic<bool>*, std::string* error) {
+    if (error) *error = "streaming nao suportado nesta plataforma";
+    return false;
+}
+std::unique_ptr<SampleBank> loadFullPianoBank(const std::string&, const FileReader&, std::atomic<float>*,
+                                              const std::atomic<bool>*, std::string* error) {
+    if (error) *error = "streaming nao suportado nesta plataforma";
+    return nullptr;
+}
+void deleteFullPianoCache(const std::string&) {}
+#endif

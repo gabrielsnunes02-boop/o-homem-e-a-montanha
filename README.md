@@ -56,6 +56,21 @@ entre callbacks ("bloco real"), a latência de saída estimada e os underruns.
 - Reverb, curva de velocity (5 níveis), transposição ±12, afinação A4 415–466 Hz
 - Continua tocando em segundo plano (serviço em primeiro plano), opcional
 
+## Versão para PC (Windows)
+
+`desktop/` tem a versão para Windows, com o mesmo motor de áudio do app:
+
+- saída de áudio por **WASAPI** ([miniaudio](https://github.com/mackron/miniaudio)), compartilhado ou **exclusivo**
+  (menor latência), buffer de 2 a 20 ms e escolha do dispositivo de saída;
+- entrada MIDI pelo **winmm** (todas as entradas abertas automaticamente, detecta teclado conectado depois);
+- os três timbres; no PC o **piano completo** fica inteiro em RAM (~1,2 GB), sem o cache do Android;
+- interface em [Dear ImGui](https://github.com/ocornut/imgui) (Direct3D 11) e opção de tocar pelo teclado do computador;
+- configurações em `%APPDATA%\PianoMIDI\config.ini`.
+
+Compilar (Linux, com MinGW-w64): `./desktop/build-windows.sh` gera `desktop/dist/PianoMIDI-Windows.zip`.
+O workflow `.github/workflows/windows.yml` compila, roda `PianoMIDI.exe --selftest` num Windows real,
+captura a tela e publica o zip na release **pc-latest**.
+
 ## Estrutura
 
 ```
@@ -65,6 +80,7 @@ app/src/main/java/...        UI (Jetpack Compose), conexão MIDI, serviço
 app/src/main/assets/samples  piano (Ogg Vorbis já processado)
 app/src/main/assets/rhodes   Rhodes (Ogg + regions.txt com loops)
 app/src/main/assets/piano_full  piano completo (16 camadas + soltura, para streaming)
+desktop/                     versão para Windows (WASAPI + winmm + Dear ImGui)
 engine-tests/                testes do motor que rodam no PC
 tools/prepare_samples.py     gera os samples a partir dos FLACs originais (--full: piano completo)
 ```
@@ -96,3 +112,5 @@ versionada de propósito, para que cada build instale por cima do anterior).
 - [Oboe](https://github.com/google/oboe), Apache 2.0.
 - [stb_vorbis](https://github.com/nothings/stb), domínio público / MIT.
 - Reverb baseado no Freeverb (Jezar at Dreampoint), domínio público.
+- Versão PC: [miniaudio](https://github.com/mackron/miniaudio) (domínio público / MIT-0) e
+  [Dear ImGui](https://github.com/ocornut/imgui) (MIT).

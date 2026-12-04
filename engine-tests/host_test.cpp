@@ -257,6 +257,22 @@ int main(int argc, char** argv) {
         engine->render(buf.data(), 64);
     }
 
+    // ---- Piano completo inteiro em RAM (modo usado na versao PC) ----
+    if (!fullCacheDir.empty()) {
+        t0 = std::chrono::steady_clock::now();
+        auto ram16 = loadSampleBank(16, reader, &progress, nullptr, &err);
+        const double rs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        CHECK(ram16 != nullptr);
+        if (ram16) {
+            int rel = 0;
+            for (const Sample* r : ram16->releaseNoise) rel += r != nullptr;
+            std::printf("piano completo em RAM: %zu camadas, %.0f MB, %d sons de soltura, carregado em %.1f s\n",
+                        ram16->layers.size(), ram16->bytes() / 1e6, rel, rs);
+            CHECK(ram16->layers.size() == 16);
+            CHECK(rel == 88);
+        }
+    }
+
     // ---- Piano completo (16 camadas, streaming de um cache mapeado) ----
     if (!fullCacheDir.empty()) {
         std::atomic<float> prog{0.f};
