@@ -245,6 +245,8 @@ static int runSelfTest(const std::string& assets, const std::wstring& dir) {
         }
         const double secs = (GetTickCount() - t0) / 1000.0;
         std::fprintf(log, "tocando %s...\n", names[inst]);
+        // O motor so adota o timbre novo no inicio de um bloco de audio (como no callback real).
+        host.engine.render(buf.data(), 480);
         for (int n : {36, 60, 64, 67, 84}) host.engine.handleMidi(0x90, n, 100);
         float peak = 0.f;
         bool finite = true;
