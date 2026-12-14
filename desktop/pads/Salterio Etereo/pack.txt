@@ -1,0 +1,2 @@
+nome=Saltério Etéreo
+creditos=Samples CC0 do VCSL (orgao: Simon Dalzell / Ivy Audio). Renderizado por tools/render_pads.py.

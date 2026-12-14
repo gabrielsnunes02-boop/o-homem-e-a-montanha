@@ -107,6 +107,10 @@ std::unique_ptr<SampleBank> loadFullPianoBank(const std::string& cacheDir, const
                                               std::string* error);
 void deleteFullPianoCache(const std::string& cacheDir);
 
+struct DroneBuffer;
+// Decodifica um Ogg Vorbis (pacotes de pad embutidos) num DroneBuffer estereo.
+bool decodeOggDrone(const std::vector<uint8_t>& bytes, DroneBuffer& out);
+
 // Carrega um instrumento por zonas a partir de '<dir>/regions.txt'.
 std::unique_ptr<SampleBank> loadZoneBank(const std::string& dir, float gain, const FileReader& reader,
                                          std::atomic<float>* progress,

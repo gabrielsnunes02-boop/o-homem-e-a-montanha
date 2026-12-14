@@ -5,7 +5,7 @@
 #include <mutex>
 
 #include "Effects.h"
-#include "PadSynth.h"
+#include "DronePad.h"
 #include "SampleBank.h"
 
 // Parametros compostos trocados entre a UI e a thread de audio: a UI grava com
@@ -67,18 +67,24 @@ public:
     std::atomic<int> transpose{0};          // semitons
     std::atomic<bool> lightMode{false};     // CPU fraca: interpolacao linear e menos vozes
 
-    // Camada de pad (toca junto com o piano) e efeitos. reverbMix e o envio do piano.
-    std::atomic<bool> padEnabled{false};
-    std::atomic<float> padReverb{0.6f};     // envio de reverb do pad
+    // Camada de pad (drone por tom, toca junto com o piano) e efeitos. reverbMix e o envio do piano.
+    std::atomic<float> pianoLevel{1.f};     // volume da camada de piano (0..1,5)
+    std::atomic<float> padReverb{0.4f};     // envio de reverb do pad
     std::atomic<float> delayPiano{0.f};     // envio de delay do piano
-    std::atomic<float> delayPad{0.25f};     // envio de delay do pad
-    void setPadParams(const PadSynth::Params& p) { padParams_.set(p); }
+    std::atomic<float> delayPad{0.f};       // envio de delay do pad
+    DronePad& pad() { return pad_; }        // play/stop, tom, pacote, seguir o baixo (atomicos)
+    void setPadParams(const DronePad::Params& p) { padParams_.set(p); }
     void setReverbParams(const AmbienceReverb::Params& p) { reverbParams_.set(p); }
     void setDelayParams(const StereoDelay::Params& p) { delayParams_.set(p); }
 
     // Estatisticas (leitura pela UI).
     std::atomic<int> activeVoices{0};
-    std::atomic<int> padVoices{0};
+    std::atomic<float> outputPeak{0.f};     // pico da saida no ultimo bloco (medidor)
+
+    // Teclas pressionadas (para o teclado na tela).
+    bool keyHeld(int key) const {
+        return (heldKeys_[key >> 6].load(std::memory_order_relaxed) >> (key & 63)) & 1u;
+    }
     std::atomic<int> lastNote{-1};
     std::atomic<int> lastVelocity{0};
     std::atomic<uint32_t> midiEvents{0};
@@ -145,12 +151,12 @@ private:
 
     AmbienceReverb reverb_;
     StereoDelay delay_;
-    PadSynth pad_;
-    ParamBox<PadSynth::Params> padParams_;
+    DronePad pad_;
+    ParamBox<DronePad::Params> padParams_;
+    std::atomic<uint64_t> heldKeys_[2] = {};
     ParamBox<AmbienceReverb::Params> reverbParams_;
     ParamBox<StereoDelay::Params> delayParams_;
     uint32_t padSeen_ = 0, reverbSeen_ = 0, delaySeen_ = 0;
-    bool padWasEnabled_ = false;
     float padL_[kBlock], padR_[kBlock];
     float sendL_[kBlock], sendR_[kBlock];
     float delL_[kBlock], delR_[kBlock];

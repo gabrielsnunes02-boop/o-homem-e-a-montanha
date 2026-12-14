@@ -18,9 +18,9 @@ CXXFLAGS="-g -O2 -std=c++17 -DNDEBUG -DUNICODE -D_UNICODE -D_WIN32_WINNT=0x0A00 
 ENGINEFLAGS="-g -O3 -std=c++17 -DNDEBUG -Wall"
 
 objs=()
-compile() {  # compile <compilador> <flags> <fonte>; recompila so o que mudou
+compile() {  # compile <compilador> <flags> <fonte>; sempre recompila (os headers mudam junto)
   local obj="$OUT/$(basename "${3%.*}").o"
-  if [ ! -f "$obj" ] || [ "$3" -nt "$obj" ]; then $1 $2 -c "$3" -o "$obj"; fi
+  $1 $2 -c "$3" -o "$obj"
   objs+=( "$obj" )
 }
 
@@ -29,6 +29,8 @@ compile "$CXX" "$ENGINEFLAGS" "$ENGINE/engine/SampleBank.cpp"
 compile "$CC" "-O3 -w" "$ENGINE/third_party/stb_vorbis.c"
 compile "$CC" "-O2 -w" "src/miniaudio_impl.c"
 compile "$CXX" "$CXXFLAGS" "src/PianoHost.cpp"
+compile "$CXX" "$CXXFLAGS" "src/Settings.cpp"
+compile "$CXX" "$CXXFLAGS" "src/Widgets.cpp"
 compile "$CXX" "$CXXFLAGS" "src/main.cpp"
 for f in third_party/imgui/imgui.cpp third_party/imgui/imgui_draw.cpp third_party/imgui/imgui_tables.cpp \
          third_party/imgui/imgui_widgets.cpp third_party/imgui/imgui_impl_win32.cpp third_party/imgui/imgui_impl_dx11.cpp; do
@@ -48,6 +50,7 @@ DIST=dist/PianoMIDI
 rm -rf dist && mkdir -p "$DIST/assets"
 cp "$OUT/PianoMIDI.exe" "$DIST/"
 cp -r "$ROOT/app/src/main/assets/samples" "$ROOT/app/src/main/assets/rhodes" "$ROOT/app/src/main/assets/piano_full" "$DIST/assets/"
+cp -r pads "$DIST/assets/pads"
 cp LEIA-ME.txt "$DIST/"
 (cd dist && zip -qr PianoMIDI-Windows.zip PianoMIDI)
 ls -la dist/PianoMIDI-Windows.zip "$DIST/PianoMIDI.exe"

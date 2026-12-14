@@ -68,11 +68,15 @@ entre callbacks ("bloco real"), a latência de saída estimada e os underruns.
 - entrada MIDI pelo **winmm** (todas as entradas abertas automaticamente, detecta teclado conectado depois);
 - os três timbres; no PC o **piano completo** fica inteiro em RAM (~1,2 GB), sem o cache do Android;
 - interface em [Dear ImGui](https://github.com/ocornut/imgui) (Direct3D 11) e opção de tocar pelo teclado do computador;
-- **camada 2: pad** sintetizado (Warm, Ambient, Soft) tocando junto com o piano, com ataque, release, brilho,
-  ressonância, largura, sub, oitava, movimento e sensibilidade ao toque;
-- **reverbs** Sala, Hall, Catedral, Plate, **Worship Ambient** e **Shimmer** (oitava acima realimentada),
+- interface no estilo de plugin: knobs, painéis (Piano, Pad, Efeitos), navegador de **presets** (de fábrica e
+  do usuário), medidor de saída e teclado na tela;
+- **pad de worship (drone por tom)**: 12 tons com troca suave (crossfade de potência constante), play/stop com
+  fade, opção de **seguir o baixo** (mão esquerda), brilho, corte de graves e envios de reverb/delay;
+  3 pacotes embutidos (Órgão Ambiente, Shimmer Cristal, Saltério Etéreo) e **importação de qualquer pacote**
+  (pasta com um WAV/MP3/FLAC/OGG por tom; o tom é lido do nome do arquivo, ex. `Pad C#.wav`, `Warm Pad in Bb.mp3`);
+- **reverbs** Sala, Hall, Catedral, Plate, **Worship** e **Shimmer** (oitava acima realimentada),
   com duração, pré-delay, tamanho, brilho, modulação e corte de graves; **delay** ping-pong com
-  tempo por BPM (1/4, 1/8 pontuada, 1/8); envios de reverb e delay separados para piano e pad;
+  tempo por BPM (1/4, 1/8 pontuada, 1/8);
 - configurações em `%APPDATA%\PianoMIDI\config.ini`.
 
 Compilar (Linux, com MinGW-w64): `./desktop/build-windows.sh` gera `desktop/dist/PianoMIDI-Windows.zip`.
@@ -119,5 +123,8 @@ versionada de propósito, para que cada build instale por cima do anterior).
   seguem a mesma licença. Gerados com `tools/prepare_rhodes.py`.
 - [Oboe](https://github.com/google/oboe), Apache 2.0.
 - [stb_vorbis](https://github.com/nothings/stb), domínio público / MIT.
+- Pads da versão PC: renderizados por `tools/render_pads.py` a partir de samples **CC0** do
+  [VCSL](https://github.com/sgossner/VCSL) (órgão de tubos gravado por Simon Dalzell / Ivy Audio,
+  taças de cristal e saltério de arco).
 - Versão PC: [miniaudio](https://github.com/mackron/miniaudio) (domínio público / MIT-0) e
   [Dear ImGui](https://github.com/ocornut/imgui) (MIT).

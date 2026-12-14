@@ -88,21 +88,18 @@ void PianoEngine::handleMidi(uint8_t status, uint8_t d1, uint8_t d2) {
         case 0x90:
             if (d2 > 0) {
                 noteOn(d1, d2);
-                if (padEnabled.load(std::memory_order_relaxed)) {
-                    const int key = std::clamp(d1 + transpose.load(std::memory_order_relaxed), 0, 127);
-                    const float curve = std::clamp(velocityCurve.load(std::memory_order_relaxed), 0.2f, 4.f);
-                    pad_.noteOn(key, std::pow((d2 - 1) / 126.f, curve), d1);
-                }
+                pad_.onNote(std::clamp(d1 + transpose.load(std::memory_order_relaxed), 0, 127));
+                heldKeys_[d1 >> 6].fetch_or(1ull << (d1 & 63), std::memory_order_relaxed);
                 break;
             }
             [[fallthrough]];
         case 0x80:
             noteOff(d1);
-            pad_.noteOff(d1);
+            heldKeys_[d1 >> 6].fetch_and(~(1ull << (d1 & 63)), std::memory_order_relaxed);
             break;
         case 0xB0:
             switch (d1) {
-                case 64: setSustain(d2 >= 64); pad_.setSustain(d2 >= 64); break;
+                case 64: setSustain(d2 >= 64); break;
                 case 67: softPedal_ = d2 >= 64; break;
                 case 7: channelVolume_ = (d2 / 127.f) * (d2 / 127.f); break;
                 case 120: allNotesOff(true); break;
@@ -238,7 +235,8 @@ void PianoEngine::setSustain(bool down) {
 }
 
 void PianoEngine::allNotesOff(bool hard) {
-    pad_.allOff(hard);
+    heldKeys_[0] = 0;
+    heldKeys_[1] = 0;
     sustain_ = false;
     sustainDown.store(false, std::memory_order_relaxed);
     for (auto& v : voices_) {
@@ -311,7 +309,7 @@ void PianoEngine::renderVoice(Voice& v, float* l, float* r, int n) {
 }
 
 void PianoEngine::syncParams() {
-    PadSynth::Params pp;
+    DronePad::Params pp;
     if (padParams_.fetch(pp, padSeen_)) pad_.setParams(pp);
     AmbienceReverb::Params rp;
     if (reverbParams_.fetch(rp, reverbSeen_)) reverb_.setParams(rp);
@@ -329,10 +327,9 @@ void PianoEngine::render(float* out, int frames) {
     const float revPad = std::clamp(padReverb.load(std::memory_order_relaxed), 0.f, 1.f);
     const float dlyPiano = std::clamp(delayPiano.load(std::memory_order_relaxed), 0.f, 1.f);
     const float dlyPad = std::clamp(delayPad.load(std::memory_order_relaxed), 0.f, 1.f);
-    const bool padOn = padEnabled.load(std::memory_order_relaxed);
-    if (padWasEnabled_ && !padOn) pad_.allOff(false);  // desligou a camada: o pad some no release
-    padWasEnabled_ = padOn;
-    const bool padActive = padOn || pad_.activeVoices() > 0;
+    const bool padActive = pad_.playing.load(std::memory_order_relaxed) || pad_.active();
+    const float pianoGain = std::clamp(pianoLevel.load(std::memory_order_relaxed), 0.f, 1.5f);
+    float blockPeak = 0.f;
     const float tuneRatio = tuneHz.load(std::memory_order_relaxed) / 440.f;
     const float master = std::clamp(volume.load(std::memory_order_relaxed), 0.f, 1.5f) * 0.6f * channelVolume_;
 
@@ -350,6 +347,8 @@ void PianoEngine::render(float* out, int frames) {
             if (light) renderVoice<false>(v, mixL_, mixR_, n);
             else renderVoice<true>(v, mixL_, mixR_, n);
         }
+        if (pianoGain != 1.f)
+            for (int i = 0; i < n; ++i) { mixL_[i] *= pianoGain; mixR_[i] *= pianoGain; }
         if (padActive) {
             std::fill(padL_, padL_ + n, 0.f);
             std::fill(padR_, padR_ + n, 0.f);
@@ -386,10 +385,10 @@ void PianoEngine::render(float* out, int frames) {
             else limiterGain_ = 1.f - (1.f - limiterGain_) * limiterRelease_;
             o[2 * i] = softClip(l * limiterGain_);
             o[2 * i + 1] = softClip(r * limiterGain_);
+            blockPeak = std::fmax(blockPeak, std::fmax(std::fabs(o[2 * i]), std::fabs(o[2 * i + 1])));
         }
     }
-
-    padVoices.store(pad_.activeVoices(), std::memory_order_relaxed);
+    outputPeak.store(blockPeak, std::memory_order_relaxed);
     frameCounter_ += static_cast<uint64_t>(frames);
     int count = 0;
     for (int i = 0; i < kPoolVoices; ++i) {

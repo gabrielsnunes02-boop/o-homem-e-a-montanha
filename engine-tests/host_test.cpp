@@ -274,75 +274,142 @@ int main(int argc, char** argv) {
         CHECK(std::abs(echo - sr / 4) < 4);
     }
 
-    // ---- Camada de pad ----
+    // ---- Pad de worship (drone por tom) ----
     {
-        engine->padEnabled = true;
-        for (int pr = 0; pr < PadSynth::kNumPresets; ++pr) {
-            engine->setPadParams(PadSynth::preset(pr));
-            engine->render(buf.data(), 64);
-            for (int k : {48, 55, 60, 64}) engine->handleMidi(0x90, k, 90);
-            float peak = 0.f;
-            bool finite = true;
-            for (int b = 0; b < 3 * sr / 480; ++b) {
-                engine->render(buf.data(), 480);
-                for (int i = 0; i < 960; ++i) { finite &= std::isfinite(buf[i]); peak = std::fmax(peak, std::fabs(buf[i])); }
-            }
-            const int padv = engine->padVoices.load();
-            for (int k : {48, 55, 60, 64}) engine->handleMidi(0x80, k, 0);
-            for (int b = 0; b < 7 * sr / 480; ++b) engine->render(buf.data(), 480);
-            std::printf("  pad %d: %d vozes, pico %.3f, vozes apos release %d\n", pr, padv, peak, engine->padVoices.load());
-            CHECK(finite);
-            CHECK(padv == 4);
-            CHECK(peak > 0.05f && peak <= 1.f);
-            CHECK(engine->padVoices.load() == 0);
+        // Tom pelo nome do arquivo (pacotes de varias marcas).
+        const std::pair<const char*, int> names[] = {
+            {"Pad - C#.wav", 1}, {"Warm Pad in Bb.mp3", 10}, {"Ambient_Fs.ogg", 6}, {"G#m.wav", 8},
+            {"pads/Foundations/Eb Major.wav", 3}, {"Pad 3 - D.mp3", 2}, {"Bass Pad A.wav", 9},
+            {"Shimmer Pad Csharp.wav", 1}, {"Ambient Pad.wav", -1}, {"F\xE2\x99\xAF.wav", 6}, {"b.flac", 11}};
+        int wrong = 0;
+        for (const auto& [n, k] : names) {
+            const int got = keyFromFileName(n);
+            if (got != k) { std::printf("  tom do arquivo '%s': %d (esperado %d)\n", n, got, k); ++wrong; }
         }
-        engine->padEnabled = false;
-        engine->render(buf.data(), 64);
-    }
+        std::printf("  tom pelo nome do arquivo: %d de %zu certos\n", static_cast<int>(std::size(names)) - wrong, std::size(names));
+        CHECK(wrong == 0);
 
-    // Demo "worship": piano + Warm Pad + Worship Ambient + delay.
-    if (!wavOut.empty()) {
-        engine->setBank(bank.get());
-        engine->padEnabled = true;
-        auto pp = PadSynth::preset(PadSynth::WarmPad);
-        pp.level = 0.55f;
-        engine->setPadParams(pp);
-        engine->setReverbParams(AmbienceReverb::preset(AmbienceReverb::WorshipAmbient));
-        engine->setDelayParams({375.f, 0.35f, 0.45f});
-        engine->reverbMix = 0.35f;
-        engine->padReverb = 0.7f;
-        engine->delayPiano = 0.15f;
-        engine->delayPad = 0.2f;
+        // Loop sem emenda: um seno de 1 s (numero nao inteiro de ciclos) tocado por 3 s.
+        DroneBuffer sine;
+        sine.frames = static_cast<uint32_t>(sr);
+        sine.sampleRate = static_cast<float>(sr);
+        sine.data.resize(2 * sine.frames);
+        for (uint32_t i = 0; i < sine.frames; ++i)
+            sine.data[2 * i] = sine.data[2 * i + 1] = static_cast<int16_t>(16000 * std::sin(6.2831853 * 220.37 * i / sr));
+        DronePack sinePack;
+        for (auto& k : sinePack.keys) k = &sine;
+        DronePad loopTest;
+        loopTest.prepare(static_cast<float>(sr));
+        loopTest.setParams({1.f, 0.01f, 0.01f, 1.f, 10.f});
+        loopTest.pack = &sinePack;
+        loopTest.requestedKey = 0;
+        loopTest.playing = true;
+        std::vector<float> l(sr * 3, 0.f), r(sr * 3, 0.f);
+        loopTest.render(l.data(), r.data(), sr * 3, 1.f);
+        float maxStep = 0.f;
+        for (int i = sr / 10; i < sr * 3; ++i) maxStep = std::fmax(maxStep, std::fabs(l[i] - l[i - 1]));
+        std::printf("  loop do pad: maior salto entre amostras %.4f (o seno varia ate %.4f)\n", maxStep, 0.49f * 6.2831853f * 220.37f / sr);
+        CHECK(maxStep < 0.03f);
+
+        // Pacote embutido: fade de entrada, troca de tom sem buraco, seguir o baixo e stop.
+        const std::string padsDir = assets + "/../../../../desktop/pads/Orgao Ambiente/";
+        DronePack organ;
+        const char* keyFiles[12] = {"C", "Cs", "D", "Ds", "E", "F", "Fs", "G", "Gs", "A", "As", "B"};
+        int loaded = 0;
+        for (int k = 0; k < 12; ++k) {
+            std::vector<uint8_t> bytes;
+            std::ifstream f(padsDir + keyFiles[k] + ".ogg", std::ios::binary);
+            if (!f) continue;
+            bytes.assign(std::istreambuf_iterator<char>(f), {});
+            organ.owned[k] = std::make_unique<DroneBuffer>();
+            if (decodeOggDrone(bytes, *organ.owned[k])) { organ.keys[k] = organ.owned[k].get(); ++loaded; }
+        }
+        std::printf("  pacote 'Orgao Ambiente': %d de 12 tons\n", loaded);
+        CHECK(loaded == 12);
+        if (loaded == 12) {
+            engine->setBank(nullptr);
+            engine->render(buf.data(), 64);
+            engine->setPadParams({0.8f, 3.f, 4.f, 1.f, 80.f});
+            DronePad& pad = engine->pad();
+            pad.pack = &organ;
+            pad.requestedKey = 7;  // G
+            pad.playing = true;
+            auto blockRms = [&]() {
+                engine->render(buf.data(), 480);
+                double acc = 0;
+                for (int i = 0; i < 960; ++i) acc += buf[i] * buf[i];
+                return std::sqrt(acc / 960);
+            };
+            std::vector<double> lv;
+            for (int b = 0; b < 6 * sr / 480; ++b) lv.push_back(blockRms());
+            const double early = lv[50], late = lv[lv.size() - 1];
+            std::printf("  pad G: nivel aos 0,5 s %.4f -> aos 6 s %.4f (fade de entrada), tom soando %d\n", early, late, pad.soundingKey.load());
+            CHECK(early < late * 0.5);
+            CHECK(pad.soundingKey.load() == 7);
+            pad.requestedKey = 2;  // D: crossfade de 3 s
+            double minDuring = 1e9;
+            for (int b = 0; b < 4 * sr / 480; ++b) minDuring = std::min(minDuring, blockRms());
+            std::printf("  troca G -> D: menor nivel durante o crossfade %.4f (antes %.4f), tom soando %d\n", minDuring, late, pad.soundingKey.load());
+            CHECK(minDuring > late * 0.4);
+            CHECK(pad.soundingKey.load() == 2);
+            pad.followBass = true;
+            engine->handleMidi(0x90, 40, 80);  // E2 abaixo do ponto de divisao
+            engine->handleMidi(0x80, 40, 0);
+            std::printf("  seguir o baixo: E2 -> tom pedido %d\n", pad.requestedKey.load());
+            CHECK(pad.requestedKey.load() == 4);
+            pad.followBass = false;
+            pad.playing = false;
+            for (int b = 0; b < 6 * sr / 480; ++b) blockRms();
+            const double after = blockRms();
+            std::printf("  stop: nivel depois do fade %.6f, pad ativo %d\n", after, pad.active());
+            CHECK(!pad.active());
+            CHECK(after < 1e-3);
+            engine->setBank(bank.get());
+            engine->render(buf.data(), 64);
+        }
+
+        // Demo "worship": piano + pad de orgao seguindo o baixo + Worship Ambient.
+        if (!wavOut.empty() && loaded == 12) {
+            DronePad& pad = engine->pad();
+            engine->setPadParams({0.9f, 3.f, 3.f, 0.85f, 90.f});
+            engine->setReverbParams(AmbienceReverb::preset(AmbienceReverb::WorshipAmbient));
+            engine->reverbMix = 0.35f;
+            engine->padReverb = 0.3f;
+            pad.followBass = true;
+            pad.requestedKey = 7;
+            pad.playing = true;
+            struct Ev { double t; uint8_t s, a, b; };
+            std::vector<Ev> evs;
+            const int chords[4][4] = {{43, 59, 62, 67}, {38, 57, 62, 66}, {40, 59, 64, 67}, {36, 55, 60, 64}};  // G D Em C
+            for (int c = 0; c < 4; ++c) {
+                const double t = 2.0 + c * 4.0;
+                evs.push_back({t - 0.05, 0xB0, 64, 0});
+                evs.push_back({t, 0xB0, 64, 127});
+                for (int k : chords[c]) { evs.push_back({t, 0x90, (uint8_t)k, 62}); evs.push_back({t + 3.7, 0x80, (uint8_t)k, 0}); }
+                const int mel[3] = {chords[c][3] + 12, chords[c][2] + 12, chords[c][1] + 12};
+                for (int m = 0; m < 3; ++m) { evs.push_back({t + 1.0 + m * 0.9, 0x90, (uint8_t)mel[m], 50}); evs.push_back({t + 1.8 + m * 0.9, 0x80, (uint8_t)mel[m], 0}); }
+            }
+            evs.push_back({18.0, 0xB0, 64, 0});
+            std::sort(evs.begin(), evs.end(), [](const Ev& a, const Ev& b) { return a.t < b.t; });
+            std::vector<float> out;
+            size_t e = 0;
+            for (int f = 0; f < sr * 24; f += 96) {
+                while (e < evs.size() && evs[e].t * sr <= f) { engine->handleMidi(evs[e].s, evs[e].a, evs[e].b); ++e; }
+                if (f == sr * 19) pad.playing = false;
+                engine->render(buf.data(), 96);
+                out.insert(out.end(), buf.begin(), buf.begin() + 192);
+            }
+            const std::string path = wavOut.substr(0, wavOut.size() - 4) + "-worship.wav";
+            writeWav(path, out, sr);
+            std::printf("demo worship gravada em %s\n", path.c_str());
+            pad.followBass = false;
+            engine->setReverbParams(AmbienceReverb::preset(AmbienceReverb::Hall));
+            engine->reverbMix = 0.2f;
+            engine->handleMidi(0xB0, 123, 0);
+            for (int i = 0; i < 8 * sr / 480; ++i) engine->render(buf.data(), 480);
+        }
+        engine->pad().pack = nullptr;  // o pacote local sai de escopo
         engine->render(buf.data(), 64);
-        struct Ev { double t; uint8_t s, a, b; };
-        std::vector<Ev> evs;
-        const int chords[4][4] = {{43, 59, 62, 67}, {40, 55, 59, 64}, {36, 55, 60, 64}, {38, 54, 57, 62}};  // G Em C D
-        evs.push_back({0.0, 0xB0, 64, 127});
-        for (int c = 0; c < 4; ++c) {
-            const double t = c * 3.0;
-            for (int k : chords[c]) { evs.push_back({t, 0x90, (uint8_t)k, 70}); evs.push_back({t + 2.8, 0x80, (uint8_t)k, 0}); }
-            const int mel[3] = {chords[c][3] + 12, chords[c][2] + 12, chords[c][3] + 12};
-            for (int m = 0; m < 3; ++m) { evs.push_back({t + 0.75 + m * 0.75, 0x90, (uint8_t)mel[m], 55}); evs.push_back({t + 1.4 + m * 0.75, 0x80, (uint8_t)mel[m], 0}); }
-            evs.push_back({t + 2.95, 0xB0, 64, 0}); evs.push_back({t + 3.0, 0xB0, 64, 127});
-        }
-        evs.push_back({12.0, 0xB0, 64, 0});
-        std::sort(evs.begin(), evs.end(), [](const Ev& a, const Ev& b) { return a.t < b.t; });
-        std::vector<float> out;
-        size_t e = 0;
-        for (int f = 0; f < sr * 17; f += 96) {
-            while (e < evs.size() && evs[e].t * sr <= f) { engine->handleMidi(evs[e].s, evs[e].a, evs[e].b); ++e; }
-            engine->render(buf.data(), 96);
-            out.insert(out.end(), buf.begin(), buf.begin() + 192);
-        }
-        const std::string path = wavOut.substr(0, wavOut.size() - 4) + "-worship.wav";
-        writeWav(path, out, sr);
-        std::printf("demo worship gravada em %s\n", path.c_str());
-        engine->padEnabled = false;
-        engine->setReverbParams(AmbienceReverb::preset(AmbienceReverb::Hall));
-        engine->delayPiano = 0.f;
-        engine->reverbMix = 0.2f;
-        engine->handleMidi(0xB0, 123, 0);
-        for (int i = 0; i < 8 * sr / 480; ++i) engine->render(buf.data(), 480);
     }
 
     // ---- Rhodes (instrumento por zonas com loop) ----

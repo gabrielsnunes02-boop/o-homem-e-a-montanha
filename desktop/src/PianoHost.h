@@ -9,9 +9,20 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <array>
 #include <vector>
 
 #include "../../app/src/main/cpp/engine/PianoEngine.h"
+
+// Um pacote de pad (embutido ou importado de uma pasta do usuario).
+struct PadPackInfo {
+    std::string id;    // nome da pasta (os presets guardam este)
+    std::string name;  // nome de exibicao
+    std::wstring folder;
+    bool bundled = false;
+    std::array<std::wstring, 12> files;  // vazio = tom nao encontrado
+    int keysFound = 0;
+};
 
 struct AudioStats {
     bool running = false;
@@ -54,6 +65,17 @@ public:
     float loadProgress() const { return loadProgress_.load(); }
     double bankMb() const { return bankBytes_.load() / 1e6; }
 
+    // Pacotes de pad: os embutidos (assets/pads) + pastas importadas.
+    void scanPadPacks(const std::vector<std::wstring>& importedFolders);
+    std::vector<PadPackInfo> padPacks();
+    // Le uma pasta de pads; retorna o indice do pacote ou -1 (message explica).
+    int importPadFolder(const std::wstring& folder, std::string* message);
+    // Carrega o pacote (o tom 'firstKey' primeiro) e o entrega ao motor.
+    void selectPadPack(int index, int firstKey);
+    int padPackIndex() const { return padIndex_.load(); }
+    int padKeysLoaded() const { return padKeysLoaded_.load(); }
+    void tick();  // libera pacotes antigos depois que o fade deles terminou
+
     // Usado pelo callback de audio (interno).
     void onAudio(float* out, uint32_t frames);
 
@@ -80,6 +102,15 @@ private:
     std::atomic<long long> bankBytes_{0};
     std::mutex bankMutex_;
     std::unique_ptr<SampleBank> bank_;
+
+    std::mutex padMutex_;
+    std::vector<PadPackInfo> packs_;
+    std::thread padLoader_;
+    std::atomic<bool> cancelPad_{false};
+    std::atomic<int> padIndex_{-1};
+    std::atomic<int> padKeysLoaded_{0};
+    std::unique_ptr<DronePack> pack_;
+    std::vector<std::pair<std::unique_ptr<DronePack>, unsigned long>> retiredPacks_;
 
     // Medicao do intervalo real entre callbacks.
     int64_t lastCallbackNs_ = 0;

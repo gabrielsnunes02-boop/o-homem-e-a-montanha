@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 
 #include "../third_party/miniaudio.h"
@@ -52,7 +53,10 @@ PianoHost::PianoHost(std::string assetsDir) : assetsDir_(std::move(assetsDir)), 
 
 PianoHost::~PianoHost() {
     cancelLoad_ = true;
+    cancelPad_ = true;
     if (loader_.joinable()) loader_.join();
+    if (padLoader_.joinable()) padLoader_.join();
+    engine.pad().pack = nullptr;
     closeMidi();
     stopAudio();
     if (audio_->contextOk) ma_context_uninit(&audio_->context);
@@ -274,4 +278,159 @@ void PianoHost::loadInstrument(Instrument instrument, int pianoLayers) {
         engine.setBank(bank_.get());
         loadState_ = 2;
     });
+}
+
+// ---------------------------------------------------------------------------
+// Pacotes de pad
+// ---------------------------------------------------------------------------
+
+namespace {
+
+namespace fs = std::filesystem;
+
+bool isAudioFile(const fs::path& p) {
+    std::wstring ext = p.extension().wstring();
+    for (auto& c : ext) c = static_cast<wchar_t>(towlower(c));
+    return ext == L".wav" || ext == L".mp3" || ext == L".flac" || ext == L".ogg";
+}
+
+PadPackInfo scanFolder(const fs::path& folder, bool bundled) {
+    PadPackInfo info;
+    info.folder = folder.wstring();
+    info.bundled = bundled;
+    info.id = narrow(folder.filename().wstring().c_str());
+    info.name = info.id;
+    std::error_code ec;
+    for (const auto& entry : fs::directory_iterator(folder, ec)) {
+        if (!entry.is_regular_file() || !isAudioFile(entry.path())) continue;
+        const int key = keyFromFileName(narrow(entry.path().filename().wstring().c_str()));
+        if (key >= 0 && info.files[key].empty()) info.files[key] = entry.path().wstring();
+    }
+    // Nome bonito do pacote embutido (pack.txt).
+    std::ifstream meta((folder / L"pack.txt").wstring().c_str());
+    for (std::string line; std::getline(meta, line);)
+        if (line.rfind("nome=", 0) == 0) info.name = line.substr(5);
+    for (const auto& f : info.files) info.keysFound += !f.empty();
+    return info;
+}
+
+// Decodifica um arquivo de pad (OGG pelo stb_vorbis; WAV/MP3/FLAC pelo miniaudio),
+// no maximo 150 s (pacotes comerciais costumam ter varios minutos por tom).
+bool decodePadFile(const std::wstring& path, DroneBuffer& out) {
+    std::wstring ext = fs::path(path).extension().wstring();
+    for (auto& c : ext) c = static_cast<wchar_t>(towlower(c));
+    if (ext == L".ogg") {
+        std::ifstream f(path.c_str(), std::ios::binary);
+        if (!f) return false;
+        std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(f)), {});
+        return decodeOggDrone(bytes, out);
+    }
+    ma_decoder_config cfg = ma_decoder_config_init(ma_format_s16, 2, 0);
+    ma_decoder dec;
+    if (ma_decoder_init_file_w(path.c_str(), &cfg, &dec) != MA_SUCCESS) return false;
+    out.sampleRate = static_cast<float>(dec.outputSampleRate);
+    const ma_uint64 maxFrames = static_cast<ma_uint64>(150.0 * dec.outputSampleRate);
+    out.data.clear();
+    std::vector<int16_t> chunk(2 * 16384);
+    ma_uint64 total = 0;
+    while (total < maxFrames) {
+        ma_uint64 got = 0;
+        if (ma_decoder_read_pcm_frames(&dec, chunk.data(), 16384, &got) != MA_SUCCESS || got == 0) break;
+        out.data.insert(out.data.end(), chunk.begin(), chunk.begin() + static_cast<long>(2 * got));
+        total += got;
+    }
+    ma_decoder_uninit(&dec);
+    out.frames = static_cast<uint32_t>(total);
+    return out.frames > out.sampleRate;  // pelo menos 1 s
+}
+
+}  // namespace
+
+void PianoHost::scanPadPacks(const std::vector<std::wstring>& importedFolders) {
+    std::vector<PadPackInfo> list;
+    std::error_code ec;
+    std::vector<fs::path> bundled;
+    for (const auto& entry : fs::directory_iterator(fs::u8path(assetsDir_) / "pads", ec))
+        if (entry.is_directory()) bundled.push_back(entry.path());
+    std::sort(bundled.begin(), bundled.end());
+    for (const auto& p : bundled) {
+        PadPackInfo info = scanFolder(p, true);
+        if (info.keysFound > 0) list.push_back(std::move(info));
+    }
+    for (const auto& folder : importedFolders) {
+        PadPackInfo info = scanFolder(fs::path(folder), false);
+        if (info.keysFound > 0) list.push_back(std::move(info));
+    }
+    std::lock_guard<std::mutex> lock(padMutex_);
+    packs_ = std::move(list);
+}
+
+std::vector<PadPackInfo> PianoHost::padPacks() {
+    std::lock_guard<std::mutex> lock(padMutex_);
+    return packs_;
+}
+
+int PianoHost::importPadFolder(const std::wstring& folder, std::string* message) {
+    PadPackInfo info = scanFolder(fs::path(folder), false);
+    if (info.keysFound == 0) {
+        if (message) *message = "Nenhum arquivo de pad com o tom no nome (ex.: \"Pad C#.wav\") nessa pasta.";
+        return -1;
+    }
+    std::string missing;
+    static const char* names[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    for (int k = 0; k < 12; ++k)
+        if (info.files[k].empty()) missing += std::string(missing.empty() ? "" : ", ") + names[k];
+    if (message)
+        *message = "Importado: " + info.name + " (" + std::to_string(info.keysFound) + " de 12 tons" +
+                   (missing.empty() ? ")" : "; faltam " + missing + ")");
+    std::lock_guard<std::mutex> lock(padMutex_);
+    for (size_t i = 0; i < packs_.size(); ++i)
+        if (packs_[i].folder == info.folder) { packs_[i] = info; return static_cast<int>(i); }
+    packs_.push_back(std::move(info));
+    return static_cast<int>(packs_.size()) - 1;
+}
+
+void PianoHost::selectPadPack(int index, int firstKey) {
+    PadPackInfo info;
+    {
+        std::lock_guard<std::mutex> lock(padMutex_);
+        if (index < 0 || index >= static_cast<int>(packs_.size())) return;
+        info = packs_[index];
+    }
+    cancelPad_ = true;
+    if (padLoader_.joinable()) padLoader_.join();
+    cancelPad_ = false;
+    padIndex_ = index;
+    padKeysLoaded_ = 0;
+    auto pack = std::make_unique<DronePack>();
+    pack->name = info.name;
+    DronePack* raw = pack.get();
+    {
+        std::lock_guard<std::mutex> lock(padMutex_);
+        // O pacote anterior continua vivo ate o fade dele terminar (ver tick()).
+        if (pack_) retiredPacks_.emplace_back(std::move(pack_), GetTickCount());
+        pack_ = std::move(pack);
+    }
+    engine.pad().pack.store(raw, std::memory_order_release);
+    padLoader_ = std::thread([this, raw, info, firstKey] {
+        const int start = (firstKey >= 0 && firstKey < 12) ? firstKey : 0;
+        for (int n = 0; n < 12 && !cancelPad_; ++n) {
+            const int k = (start + n) % 12;  // o tom atual primeiro: ja toca enquanto o resto carrega
+            if (info.files[k].empty()) continue;
+            auto buf = std::make_unique<DroneBuffer>();
+            if (!decodePadFile(info.files[k], *buf)) continue;
+            raw->owned[k] = std::move(buf);
+            raw->keys[k].store(raw->owned[k].get(), std::memory_order_release);
+            ++padKeysLoaded_;
+        }
+    });
+}
+
+void PianoHost::tick() {
+    std::lock_guard<std::mutex> lock(padMutex_);
+    const unsigned long now = GetTickCount();
+    // 25 s > fade mais longo possivel: o motor ja nao toca nada desses pacotes.
+    retiredPacks_.erase(std::remove_if(retiredPacks_.begin(), retiredPacks_.end(),
+                                       [now](const auto& p) { return now - p.second > 25000; }),
+                        retiredPacks_.end());
 }

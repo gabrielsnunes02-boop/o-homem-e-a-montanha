@@ -1,15 +1,13 @@
-// Piano MIDI para Windows: mesma engine do app Android, interface em Dear ImGui (Direct3D 11).
+// Piano MIDI para Windows: mesmo motor do app Android, interface no estilo de
+// plugin (Dear ImGui sobre Direct3D 11).
 
 #include <windows.h>
 #include <d3d11.h>
-#include <shlobj.h>
+#include <shobjidl.h>
 
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
-#include <fstream>
-#include <map>
-#include <sstream>
 #include <string>
 #include <vector>
 
@@ -17,163 +15,10 @@
 #include "../third_party/imgui/imgui_impl_dx11.h"
 #include "../third_party/imgui/imgui_impl_win32.h"
 #include "PianoHost.h"
+#include "Settings.h"
+#include "Widgets.h"
 
 namespace {
-
-// ---------------------------------------------------------------------------
-// Configuracoes (salvas em %APPDATA%\PianoMIDI\config.ini)
-// ---------------------------------------------------------------------------
-
-struct VelocityCurve { const char* label; float exponent; };
-const VelocityCurve kCurves[] = {
-    {"Muito leve", 0.5f}, {"Leve", 0.75f}, {"Normal", 1.0f}, {"Pesado", 1.35f}, {"Muito pesado", 1.8f}};
-const char* const kInstruments[] = {"Piano de cauda", "Rhodes", "Piano completo"};
-const int kBufferMs[] = {2, 3, 5, 10, 20};
-
-struct Settings {
-    int instrument = 0;
-    int layers = 8;  // no PC sobra RAM: 8 camadas por padrao
-    float volume = 0.8f;
-    float reverb = 0.2f;
-    int curve = 2;
-    int transpose = 0;
-    float tuneHz = 440.f;
-    std::string device;
-    bool exclusive = false;
-    int bufferMs = 5;
-    bool lightMode = false;
-    bool pcKeyboard = true;
-
-    // Camada 2: pad
-    bool padEnabled = false;
-    PadSynth::Params pad = PadSynth::preset(PadSynth::WarmPad);
-    float padReverb = 0.6f;
-    float padDelay = 0.25f;
-
-    // Efeitos (s.reverb acima e o envio de reverb do piano)
-    int reverbType = AmbienceReverb::Hall;
-    AmbienceReverb::Params rev = AmbienceReverb::preset(AmbienceReverb::Hall);
-    float delayPiano = 0.f;
-    StereoDelay::Params dly;
-};
-
-const char* const kReverbNames[] = {"Sala", "Hall", "Catedral", "Plate", "Worship Ambient", "Shimmer"};
-const char* const kPadNames[] = {"Warm Pad", "Ambient Pad", "Soft Pad"};
-
-std::wstring configPath() {
-    wchar_t base[MAX_PATH] = {0};
-    if (FAILED(SHGetFolderPathW(nullptr, CSIDL_APPDATA, nullptr, 0, base))) return L"config.ini";
-    std::wstring dir = std::wstring(base) + L"\\PianoMIDI";
-    CreateDirectoryW(dir.c_str(), nullptr);
-    return dir + L"\\config.ini";
-}
-
-Settings loadSettings() {
-    Settings s;
-    std::ifstream f(configPath().c_str());
-    std::map<std::string, std::string> kv;
-    for (std::string line; std::getline(f, line);) {
-        const auto eq = line.find('=');
-        if (eq != std::string::npos) kv[line.substr(0, eq)] = line.substr(eq + 1);
-    }
-    auto getI = [&](const char* k, int& v) { if (kv.count(k)) v = std::atoi(kv[k].c_str()); };
-    auto getF = [&](const char* k, float& v) { if (kv.count(k)) v = static_cast<float>(std::atof(kv[k].c_str())); };
-    auto getB = [&](const char* k, bool& v) { if (kv.count(k)) v = kv[k] == "1"; };
-    getI("instrument", s.instrument);
-    getI("layers", s.layers);
-    getF("volume", s.volume);
-    getF("reverb", s.reverb);
-    getI("curve", s.curve);
-    getI("transpose", s.transpose);
-    getF("tuneHz", s.tuneHz);
-    if (kv.count("device")) s.device = kv["device"];
-    getB("exclusive", s.exclusive);
-    getI("bufferMs", s.bufferMs);
-    getB("lightMode", s.lightMode);
-    getB("pcKeyboard", s.pcKeyboard);
-    getB("padEnabled", s.padEnabled);
-    getI("padPreset", s.pad.preset);
-    getF("padLevel", s.pad.level);
-    getF("padAttack", s.pad.attack);
-    getF("padRelease", s.pad.release);
-    getF("padBrightness", s.pad.brightness);
-    getF("padResonance", s.pad.resonance);
-    getF("padDetune", s.pad.detune);
-    getF("padSub", s.pad.sub);
-    getI("padOctave", s.pad.octave);
-    getF("padMovement", s.pad.movement);
-    getF("padVelocity", s.pad.velocitySens);
-    getF("padReverb", s.padReverb);
-    getF("padDelay", s.padDelay);
-    getI("reverbType", s.reverbType);
-    getF("revDecay", s.rev.decaySec);
-    getF("revPreDelay", s.rev.preDelayMs);
-    getF("revSize", s.rev.size);
-    getF("revDamping", s.rev.damping);
-    getF("revModulation", s.rev.modulation);
-    getF("revShimmer", s.rev.shimmer);
-    getF("revLowCut", s.rev.lowCutHz);
-    getF("delayPiano", s.delayPiano);
-    getF("delayMs", s.dly.timeMs);
-    getF("delayFeedback", s.dly.feedback);
-    getF("delayTone", s.dly.tone);
-    s.pad.preset = std::clamp(s.pad.preset, 0, PadSynth::kNumPresets - 1);
-    s.pad.octave = std::clamp(s.pad.octave, -1, 1);
-    s.reverbType = std::clamp(s.reverbType, 0, AmbienceReverb::kNumPresets - 1);
-    s.instrument = std::clamp(s.instrument, 0, 2);
-    s.curve = std::clamp(s.curve, 0, 4);
-    s.layers = s.layers >= 8 ? 8 : 4;
-    return s;
-}
-
-void saveSettings(const Settings& s) {
-    std::ofstream f(configPath().c_str());
-    f << "instrument=" << s.instrument << "\nlayers=" << s.layers << "\nvolume=" << s.volume
-      << "\nreverb=" << s.reverb << "\ncurve=" << s.curve << "\ntranspose=" << s.transpose
-      << "\ntuneHz=" << s.tuneHz << "\ndevice=" << s.device << "\nexclusive=" << (s.exclusive ? 1 : 0)
-      << "\nbufferMs=" << s.bufferMs << "\nlightMode=" << (s.lightMode ? 1 : 0)
-      << "\npcKeyboard=" << (s.pcKeyboard ? 1 : 0) << "\npadEnabled=" << (s.padEnabled ? 1 : 0)
-      << "\npadPreset=" << s.pad.preset << "\npadLevel=" << s.pad.level << "\npadAttack=" << s.pad.attack
-      << "\npadRelease=" << s.pad.release << "\npadBrightness=" << s.pad.brightness
-      << "\npadResonance=" << s.pad.resonance << "\npadDetune=" << s.pad.detune << "\npadSub=" << s.pad.sub
-      << "\npadOctave=" << s.pad.octave << "\npadMovement=" << s.pad.movement
-      << "\npadVelocity=" << s.pad.velocitySens << "\npadReverb=" << s.padReverb << "\npadDelay=" << s.padDelay
-      << "\nreverbType=" << s.reverbType << "\nrevDecay=" << s.rev.decaySec << "\nrevPreDelay=" << s.rev.preDelayMs
-      << "\nrevSize=" << s.rev.size << "\nrevDamping=" << s.rev.damping << "\nrevModulation=" << s.rev.modulation
-      << "\nrevShimmer=" << s.rev.shimmer << "\nrevLowCut=" << s.rev.lowCutHz << "\ndelayPiano=" << s.delayPiano
-      << "\ndelayMs=" << s.dly.timeMs << "\ndelayFeedback=" << s.dly.feedback << "\ndelayTone=" << s.dly.tone << "\n";
-}
-
-void applyParams(PianoHost& host, const Settings& s) {
-    PianoEngine& e = host.engine;
-    e.volume = s.volume;
-    e.reverbMix = s.reverb;
-    e.velocityCurve = kCurves[s.curve].exponent;
-    e.transpose = s.transpose;
-    e.tuneHz = s.tuneHz;
-    e.lightMode = s.lightMode;
-    e.padEnabled = s.padEnabled;
-    e.padReverb = s.padReverb;
-    e.delayPiano = s.delayPiano;
-    e.delayPad = s.padDelay;
-    e.setPadParams(s.pad);
-    e.setReverbParams(s.rev);
-    e.setDelayParams(s.dly);
-}
-
-std::string noteName(int n) {
-    static const char* names[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
-    if (n < 0) return "-";
-    return std::string(names[n % 12]) + std::to_string(n / 12 - 1);
-}
-
-// Teclado do computador como piano: linha A S D F... = teclas brancas a partir de C4.
-struct KeyMap { ImGuiKey key; int note; };
-const KeyMap kPcKeys[] = {
-    {ImGuiKey_A, 60}, {ImGuiKey_W, 61}, {ImGuiKey_S, 62}, {ImGuiKey_E, 63}, {ImGuiKey_D, 64},
-    {ImGuiKey_F, 65}, {ImGuiKey_T, 66}, {ImGuiKey_G, 67}, {ImGuiKey_Y, 68}, {ImGuiKey_H, 69},
-    {ImGuiKey_U, 70}, {ImGuiKey_J, 71}, {ImGuiKey_K, 72}, {ImGuiKey_O, 73}, {ImGuiKey_L, 74},
-    {ImGuiKey_P, 75}, {ImGuiKey_Semicolon, 76}};
 
 // ---------------------------------------------------------------------------
 // Direct3D 11 (baseado no exemplo oficial do Dear ImGui)
@@ -227,86 +72,596 @@ void releaseDevice() {
     if (gDevice) gDevice->Release();
 }
 
-}  // namespace
+// ---------------------------------------------------------------------------
+// Utilidades
+// ---------------------------------------------------------------------------
 
-extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND, UINT, WPARAM, LPARAM);
-
-static LRESULT WINAPI wndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
-    if (ImGui_ImplWin32_WndProcHandler(hwnd, msg, wp, lp)) return true;
-    switch (msg) {
-        case WM_SIZE:
-            if (wp != SIZE_MINIMIZED) { gResizeW = LOWORD(lp); gResizeH = HIWORD(lp); }
-            return 0;
-        case WM_SYSCOMMAND:
-            if ((wp & 0xfff0) == SC_KEYMENU) return 0;
-            break;
-        case WM_DESTROY:
-            PostQuitMessage(0);
-            return 0;
-    }
-    return DefWindowProcW(hwnd, msg, wp, lp);
+std::string noteName(int n) {
+    if (n < 0) return "-";
+    return std::string(kKeyNames[n % 12]) + std::to_string(n / 12 - 1);
 }
 
-// Autoteste sem interface (usado no CI num Windows real): abre o audio, procura
-// teclados MIDI, carrega os tres timbres e confere se cada um gera som.
-// Resultado em selftest.log ao lado do .exe; codigo de saida 0 = tudo certo.
-static FILE* gSelfTestLog = nullptr;
+const char* curveText(int i) { return kCurves[std::clamp(i, 0, 4)].label; }
+const char* transposeText(int t) {
+    static char buf[16];
+    std::snprintf(buf, sizeof(buf), "%+d st", t);
+    return buf;
+}
+const char* splitText(int n) {
+    static char buf[16];
+    std::snprintf(buf, sizeof(buf), "%s", noteName(n).c_str());
+    return buf;
+}
 
-// Em caso de crash no autoteste, registra o endereco (relativo ao .exe) para o CI traduzir com addr2line.
-static LONG WINAPI selfTestCrash(EXCEPTION_POINTERS* e) {
+// Teclado do computador como piano: A S D F G H J K = C4..C5, W E T Y U = pretas.
+struct KeyMap { ImGuiKey key; int note; };
+const KeyMap kPcKeys[] = {
+    {ImGuiKey_A, 60}, {ImGuiKey_W, 61}, {ImGuiKey_S, 62}, {ImGuiKey_E, 63}, {ImGuiKey_D, 64},
+    {ImGuiKey_F, 65}, {ImGuiKey_T, 66}, {ImGuiKey_G, 67}, {ImGuiKey_Y, 68}, {ImGuiKey_H, 69},
+    {ImGuiKey_U, 70}, {ImGuiKey_J, 71}, {ImGuiKey_K, 72}, {ImGuiKey_O, 73}, {ImGuiKey_L, 74},
+    {ImGuiKey_P, 75}, {ImGuiKey_Semicolon, 76}};
+
+// Escolha de pasta (pacote de pads) pelo dialogo padrao do Windows.
+std::wstring pickFolder(HWND owner) {
+    std::wstring result;
+    IFileOpenDialog* dlg = nullptr;
+    if (FAILED(CoCreateInstance(CLSID_FileOpenDialog, nullptr, CLSCTX_ALL, IID_PPV_ARGS(&dlg)))) return result;
+    DWORD opts = 0;
+    dlg->GetOptions(&opts);
+    dlg->SetOptions(opts | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM);
+    dlg->SetTitle(L"Escolha a pasta do pacote de pads (um arquivo por tom)");
+    if (SUCCEEDED(dlg->Show(owner))) {
+        IShellItem* item = nullptr;
+        if (SUCCEEDED(dlg->GetResult(&item))) {
+            PWSTR path = nullptr;
+            if (SUCCEEDED(item->GetDisplayName(SIGDN_FILESYSPATH, &path))) {
+                result = path;
+                CoTaskMemFree(path);
+            }
+            item->Release();
+        }
+    }
+    dlg->Release();
+    return result;
+}
+
+// ---------------------------------------------------------------------------
+// Aplicacao
+// ---------------------------------------------------------------------------
+
+struct App {
+    explicit App(PianoHost& h) : host(h) {}
+
+    PianoHost& host;
+    HWND hwnd = nullptr;
+    Settings s;
+    std::vector<Preset> presets;
+    std::vector<PadPackInfo> packs;
+    std::vector<std::string> devices;
+    bool dirty = false;
+    bool saveNeeded = false;  // grava o config.ini quando nenhum controle esta sendo arrastado
+    int loadedInstrument = -1, loadedLayers = -1;
+    std::string loadedPack;
+    int mouseNote = -1;
+    bool pcKeyDown[sizeof(kPcKeys) / sizeof(kPcKeys[0])] = {};
+    std::string toast;
+    DWORD toastUntil = 0;
+    char presetNameBuf[64] = {};
+    ImFont* fontTitle = nullptr;
+    ImFont* fontBig = nullptr;
+
+    void say(const std::string& msg, DWORD ms = 4000) {
+        toast = msg;
+        toastUntil = GetTickCount() + ms;
+    }
+
+    int packIndex(const std::string& id) const {
+        for (size_t i = 0; i < packs.size(); ++i)
+            if (packs[i].id == id) return static_cast<int>(i);
+        return packs.empty() ? -1 : 0;
+    }
+
+    // Leva o estado atual para o motor (recarrega timbre/pacote so se mudaram).
+    void apply() {
+        Sound& d = s.sound;
+        PianoEngine& e = host.engine;
+        e.volume = s.volume;
+        e.pianoLevel = d.pianoLevel;
+        e.reverbMix = d.reverb;
+        e.delayPiano = d.delayPiano;
+        e.velocityCurve = kCurves[d.curve].exponent;
+        e.transpose = d.transpose;
+        e.tuneHz = d.tuneHz;
+        e.lightMode = s.lightMode;
+        e.padReverb = d.padReverb;
+        e.delayPad = d.padDelay;
+        e.setPadParams(d.pad);
+        e.setReverbParams(d.rev);
+        e.setDelayParams(d.dly);
+        DronePad& pad = e.pad();
+        pad.followBass = d.padFollow;
+        pad.splitNote = d.padSplit;
+        if (!d.padFollow || pad.requestedKey.load() < 0) pad.requestedKey = d.padKey;
+        if (d.instrument != loadedInstrument || (d.instrument == 0 && d.layers != loadedLayers)) {
+            host.loadInstrument(static_cast<PianoHost::Instrument>(d.instrument), d.layers);
+            loadedInstrument = d.instrument;
+            loadedLayers = d.layers;
+        }
+        const int pi = packIndex(d.padPack);
+        if (pi >= 0 && packs[pi].id != loadedPack) {
+            host.selectPadPack(pi, d.padKey);
+            loadedPack = packs[pi].id;
+            d.padPack = loadedPack;
+        }
+        saveNeeded = true;
+    }
+
+    void loadPreset(int index) {
+        if (index < 0 || index >= static_cast<int>(presets.size())) return;
+        s.sound = presets[index].sound;
+        s.presetName = presets[index].name;
+        dirty = true;
+    }
+
+    int currentPreset() const {
+        for (size_t i = 0; i < presets.size(); ++i)
+            if (presets[i].name == s.presetName) return static_cast<int>(i);
+        return -1;
+    }
+
+    void importPads() {
+        const std::wstring folder = pickFolder(hwnd);
+        if (folder.empty()) return;
+        std::string msg;
+        const int idx = host.importPadFolder(folder, &msg);
+        say(msg, 7000);
+        if (idx < 0) return;
+        if (std::find(s.padFolders.begin(), s.padFolders.end(), folder) == s.padFolders.end())
+            s.padFolders.push_back(folder);
+        packs = host.padPacks();
+        s.sound.padPack = packs[idx].id;
+        dirty = true;
+    }
+
+    void draw();
+    void drawHeader(float dpi);
+    void drawPiano(float dpi);
+    void drawPad(float dpi);
+    void drawFx(float dpi);
+    void drawAudioPopup(float dpi);
+    void handlePcKeyboard();
+};
+
+void App::drawHeader(float dpi) {
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const ImVec2 p = ImGui::GetCursorScreenPos();
+    const float h = 62.f * dpi;
+    const float w = ImGui::GetContentRegionAvail().x;
+    dl->AddRectFilledMultiColor(p, ImVec2(p.x + w, p.y + h), IM_COL32(38, 39, 45, 255), IM_COL32(38, 39, 45, 255),
+                                IM_COL32(24, 25, 29, 255), IM_COL32(24, 25, 29, 255));
+    dl->AddLine(ImVec2(p.x, p.y + h), ImVec2(p.x + w, p.y + h), ui::kAccentDim, 1.f);
+
+    // Logo
+    ImGui::SetCursorScreenPos(ImVec2(p.x + 14 * dpi, p.y + 8 * dpi));
+    ImGui::PushFont(fontBig);
+    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(ui::kAccent));
+    ImGui::TextUnformatted("PIANO MIDI");
+    ImGui::PopStyleColor();
+    ImGui::PopFont();
+    ImGui::SetCursorScreenPos(ImVec2(p.x + 15 * dpi, p.y + 40 * dpi));
+    ImGui::TextColored(ImVec4(0.55f, 0.56f, 0.6f, 1.f), "piano  ·  pad  ·  ambiência");
+
+    // Presets
+    const float presetW = 260 * dpi;
+    const float cx = p.x + w * 0.5f - presetW * 0.5f;
+    ImGui::SetCursorScreenPos(ImVec2(cx - 34 * dpi, p.y + 16 * dpi));
+    const int cur = currentPreset();
+    if (ImGui::ArrowButton("##prev", ImGuiDir_Left)) loadPreset(cur <= 0 ? static_cast<int>(presets.size()) - 1 : cur - 1);
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(presetW);
+    std::string label = s.presetName + (cur >= 0 && presets[cur].sound.instrument == s.sound.instrument ? "" : "");
+    if (ImGui::BeginCombo("##preset", label.c_str(), ImGuiComboFlags_HeightLarge)) {
+        for (size_t i = 0; i < presets.size(); ++i) {
+            if (i > 0 && !presets[i].factory && presets[i - 1].factory) ImGui::SeparatorText("Meus presets");
+            if (ImGui::Selectable(presets[i].name.c_str(), static_cast<int>(i) == cur)) loadPreset(static_cast<int>(i));
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine();
+    if (ImGui::ArrowButton("##next", ImGuiDir_Right)) loadPreset(cur + 1 >= static_cast<int>(presets.size()) ? 0 : cur + 1);
+    ImGui::SameLine();
+    if (ImGui::Button("Salvar")) {
+        std::snprintf(presetNameBuf, sizeof(presetNameBuf), "%s", (cur >= 0 && presets[cur].factory) ? "" : s.presetName.c_str());
+        ImGui::OpenPopup("Salvar preset");
+    }
+    if (cur >= 0 && !presets[cur].factory) {
+        ImGui::SameLine();
+        if (ImGui::Button("Excluir")) {
+            deleteUserPreset(presets[cur].name);
+            presets = listPresets();
+            say("Preset excluído.");
+            loadPreset(0);
+        }
+    }
+    if (ImGui::BeginPopupModal("Salvar preset", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+        ImGui::Text("Nome do preset:");
+        ImGui::SetNextItemWidth(260 * dpi);
+        if (ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere();
+        const bool enter = ImGui::InputText("##name", presetNameBuf, sizeof(presetNameBuf), ImGuiInputTextFlags_EnterReturnsTrue);
+        if ((ImGui::Button("Salvar", ImVec2(120 * dpi, 0)) || enter) && presetNameBuf[0]) {
+            saveUserPreset(presetNameBuf, s.sound);
+            s.presetName = presetNameBuf;
+            presets = listPresets();
+            say("Preset salvo: " + s.presetName);
+            dirty = true;
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Cancelar", ImVec2(120 * dpi, 0))) ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+    }
+
+    // Saida: volume master + medidor; botao de audio.
+    const float rx = p.x + w - 330 * dpi;
+    ImGui::SetCursorScreenPos(ImVec2(rx, p.y + 10 * dpi));
+    ImGui::TextColored(ImVec4(0.55f, 0.56f, 0.6f, 1.f), "MASTER");
+    ImGui::SameLine(rx - p.x + 62 * dpi);
+    ImGui::SetNextItemWidth(150 * dpi);
+    if (ImGui::SliderFloat("##master", &s.volume, 0.f, 1.5f, "%.2f")) dirty = true;
+    ImGui::SetCursorScreenPos(ImVec2(rx + 62 * dpi, p.y + 38 * dpi));
+    ui::Meter(host.engine.outputPeak.load(), 150 * dpi, 9 * dpi);
+    ImGui::SetCursorScreenPos(ImVec2(p.x + w - 100 * dpi, p.y + 16 * dpi));
+    if (ImGui::Button("Áudio...", ImVec2(86 * dpi, 0))) {
+        devices = host.outputDevices();
+        ImGui::OpenPopup("Configurações de áudio");
+    }
+    drawAudioPopup(dpi);
+    ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + h + 8 * dpi));
+}
+
+void App::drawAudioPopup(float dpi) {
+    if (!ImGui::BeginPopupModal("Configurações de áudio", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) return;
+    bool restart = false;
+    ImGui::SetNextItemWidth(360 * dpi);
+    if (ImGui::BeginCombo("Saída", s.device.empty() ? "Padrão do Windows" : s.device.c_str())) {
+        if (ImGui::Selectable("Padrão do Windows", s.device.empty())) { s.device.clear(); restart = true; }
+        for (const auto& d : devices)
+            if (ImGui::Selectable(d.c_str(), d == s.device)) { s.device = d; restart = true; }
+        ImGui::EndCombo();
+    }
+    ImGui::Text("Buffer:");
+    for (int ms : {2, 3, 5, 10, 20}) {
+        ImGui::SameLine();
+        char lbl[16];
+        std::snprintf(lbl, sizeof(lbl), "%d ms", ms);
+        if (ui::Toggle(lbl, s.bufferMs == ms)) { s.bufferMs = ms; restart = true; }
+    }
+    if (ImGui::Checkbox("Modo exclusivo (WASAPI): menor latência; outros apps ficam mudos nessa saída", &s.exclusive)) restart = true;
+    if (ImGui::Checkbox("Modo leve (CPU fraca)", &s.lightMode)) dirty = true;
+    if (ImGui::Checkbox("Tocar pelo teclado do computador (A S D F G H J K = C4 a C5)", &s.pcKeyboard)) dirty = true;
+    ImGui::TextColored(ImVec4(0.55f, 0.56f, 0.6f, 1.f), "Comece com 5 ms. Se estalar, aumente; com o modo exclusivo, tente 2 a 3 ms.");
+    if (restart) {
+        host.startAudio(s.device, s.exclusive, s.bufferMs);
+        dirty = true;
+    }
+    if (ImGui::Button("Reconectar áudio e MIDI")) {
+        host.startAudio(s.device, s.exclusive, s.bufferMs);
+        devices = host.outputDevices();
+        host.scanMidi();
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Fechar")) ImGui::CloseCurrentPopup();
+    ImGui::EndPopup();
+}
+
+void App::drawPiano(float dpi) {
+    ui::PanelTitle("PIANO", fontTitle);
+    Sound& d = s.sound;
+    const float bw = ImGui::GetContentRegionAvail().x;
+    const bool loading = host.loadState() == 1;
+    for (int i = 0; i < 3; ++i)
+        if (ui::Toggle(kInstruments[i], d.instrument == i, ImVec2(bw, 30 * dpi)) && !loading) { d.instrument = i; dirty = true; }
+    if (d.instrument == 0) {
+        ImGui::TextColored(ImVec4(0.55f, 0.56f, 0.6f, 1.f), "Camadas de velocity");
+        ImGui::SameLine();
+        if (ui::Toggle(" 4 ", d.layers == 4) && !loading) { d.layers = 4; dirty = true; }
+        ImGui::SameLine();
+        if (ui::Toggle(" 8 ", d.layers == 8) && !loading) { d.layers = 8; dirty = true; }
+    } else if (d.instrument == 2) {
+        ImGui::TextColored(ImVec4(0.55f, 0.56f, 0.6f, 1.f), "16 camadas, caudas longas (~1,2 GB de RAM)");
+    } else {
+        ImGui::TextColored(ImVec4(0.55f, 0.56f, 0.6f, 1.f), "Rhodes Mark I Stage 73 (1977)");
+    }
+    if (loading) ImGui::ProgressBar(host.loadProgress(), ImVec2(-1, 6 * dpi), "");
+    else if (host.loadState() == 3) ImGui::TextColored(ImVec4(0.9f, 0.45f, 0.45f, 1.f), "Erro ao carregar (pasta assets?)");
+    ImGui::Spacing();
+    if (ui::Knob("VOLUME", &d.pianoLevel, 0.f, 1.5f, 1.f, "%.0f%%", false, 100.f)) dirty = true;
+    ImGui::SameLine();
+    if (ui::Knob("REVERB", &d.reverb, 0.f, 1.f, 0.2f, "%.0f%%", false, 100.f)) dirty = true;
+    ImGui::SameLine();
+    if (ui::Knob("DELAY", &d.delayPiano, 0.f, 1.f, 0.f, "%.0f%%", false, 100.f)) dirty = true;
+    if (ui::KnobInt("TOQUE", &d.curve, 0, 4, 2, curveText)) dirty = true;
+    ImGui::SameLine();
+    if (ui::KnobInt("TRANSPOR", &d.transpose, -12, 12, 0, transposeText)) dirty = true;
+    ImGui::SameLine();
+    if (ui::Knob("AFINAÇÃO", &d.tuneHz, 415.f, 466.f, 440.f, "%.1f Hz")) dirty = true;
+}
+
+void App::drawPad(float dpi) {
+    ui::PanelTitle("PAD  ·  DRONE POR TOM", fontTitle);
+    Sound& d = s.sound;
+    DronePad& pad = host.engine.pad();
+
+    // Pacote
+    const int pi = packIndex(d.padPack);
+    ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - 96 * dpi);
+    if (ImGui::BeginCombo("##pack", pi >= 0 ? packs[pi].name.c_str() : "(nenhum pacote)")) {
+        for (size_t i = 0; i < packs.size(); ++i) {
+            std::string item = packs[i].name + (packs[i].bundled ? "" : "  (importado)");
+            if (packs[i].keysFound < 12) item += "  " + std::to_string(packs[i].keysFound) + "/12 tons";
+            if (ImGui::Selectable(item.c_str(), static_cast<int>(i) == pi)) { d.padPack = packs[i].id; dirty = true; }
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Importar...", ImVec2(88 * dpi, 0))) importPads();
+
+    // Play/stop + tom atual
+    ImGui::Spacing();
+    const bool playing = pad.playing.load();
+    const ImVec2 bp = ImGui::GetCursorScreenPos();
+    const float bs = 64 * dpi;
+    if (ImGui::InvisibleButton("##play", ImVec2(bs, bs))) pad.playing = !playing;
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const ImVec2 c(bp.x + bs * 0.5f, bp.y + bs * 0.5f);
+    if (playing) dl->AddCircleFilled(c, bs * 0.5f, IM_COL32(255, 179, 0, 50), 48);
+    dl->AddCircleFilled(c, bs * 0.42f, playing ? ui::kAccent : ui::kKnobBody, 48);
+    dl->AddCircle(c, bs * 0.42f, ImGui::IsItemHovered() ? ui::kAccent : IM_COL32(90, 92, 100, 255), 48, 2.f);
+    if (playing) {
+        const float q = bs * 0.13f;
+        dl->AddRectFilled(ImVec2(c.x - q, c.y - q), ImVec2(c.x + q, c.y + q), IM_COL32(20, 20, 22, 255), 2.f);
+    } else {
+        const float q = bs * 0.16f;
+        dl->AddTriangleFilled(ImVec2(c.x - q * 0.7f, c.y - q), ImVec2(c.x - q * 0.7f, c.y + q), ImVec2(c.x + q, c.y), ui::kText);
+    }
+    ImGui::SameLine();
+    ImGui::BeginGroup();
+    const int shownKey = d.padFollow ? pad.requestedKey.load() : d.padKey;
+    ImGui::PushFont(fontBig);
+    ImGui::TextColored(playing ? ImGui::ColorConvertU32ToFloat4(ui::kAccent) : ImVec4(0.7f, 0.7f, 0.74f, 1.f), "%s",
+                       shownKey >= 0 ? kKeyNames[shownKey] : "-");
+    ImGui::PopFont();
+    const int loaded = host.padKeysLoaded();
+    const int total = pi >= 0 ? packs[pi].keysFound : 0;
+    if (loaded < total) ImGui::TextColored(ImVec4(0.55f, 0.56f, 0.6f, 1.f), "carregando %d/%d tons...", loaded, total);
+    else ImGui::TextColored(ImVec4(0.55f, 0.56f, 0.6f, 1.f), playing ? "tocando" : "parado (clique no play)");
+    ImGui::EndGroup();
+
+    // Tons: pretas em cima, brancas embaixo (como no teclado).
+    ImGui::Spacing();
+    const float avail = ImGui::GetContentRegionAvail().x;
+    const float kw = avail / 7.f - ImGui::GetStyle().ItemSpacing.x;
+    const int whites[7] = {0, 2, 4, 5, 7, 9, 11};
+    const int blacks[7] = {1, 3, -1, 6, 8, 10, -1};
+    auto keyButton = [&](int k, float x) {
+        ImGui::SetCursorPosX(x);
+        const bool sounding = pad.soundingKey.load() == k;
+        char lbl[16];
+        std::snprintf(lbl, sizeof(lbl), "%s##k%d", kKeyNames[k], k);
+        if (ui::Toggle(lbl, shownKey == k || (sounding && playing), ImVec2(kw, 28 * dpi))) {
+            d.padKey = k;
+            d.padFollow = false;
+            pad.requestedKey = k;
+            dirty = true;
+        }
+    };
+    const float x0 = ImGui::GetCursorPosX();
+    const float step = kw + ImGui::GetStyle().ItemSpacing.x;
+    for (int i = 0; i < 7; ++i) {
+        if (blacks[i] < 0) continue;
+        if (i > 0) ImGui::SameLine();
+        keyButton(blacks[i], x0 + step * (i + 0.5f));
+    }
+    for (int i = 0; i < 7; ++i) {
+        if (i > 0) ImGui::SameLine();
+        keyButton(whites[i], x0 + step * i);
+    }
+    ImGui::Spacing();
+    if (ui::Toggle(d.padFollow ? "Seguindo o baixo (mão esquerda)" : "Seguir o baixo (mão esquerda)", d.padFollow,
+                   ImVec2(ImGui::GetContentRegionAvail().x, 26 * dpi))) {
+        d.padFollow = !d.padFollow;
+        dirty = true;
+    }
+
+    ImGui::Spacing();
+    if (ui::Knob("VOLUME", &d.pad.level, 0.f, 1.5f, 0.8f, "%.0f%%", false, 100.f)) dirty = true;
+    ImGui::SameLine();
+    if (ui::Knob("BRILHO", &d.pad.brightness, 0.f, 1.f, 1.f, "%.0f%%", false, 100.f)) dirty = true;
+    ImGui::SameLine();
+    if (ui::Knob("GRAVES", &d.pad.lowCutHz, 20.f, 500.f, 80.f, "%.0f Hz", true)) dirty = true;
+    ImGui::SameLine();
+    if (ui::Knob("REVERB", &d.padReverb, 0.f, 1.f, 0.3f, "%.0f%%", false, 100.f)) dirty = true;
+    if (ui::Knob("TROCA", &d.pad.crossfadeSec, 0.3f, 10.f, 3.f, "%.1f s", true)) dirty = true;
+    ImGui::SameLine();
+    if (ui::Knob("FADE", &d.pad.fadeSec, 0.3f, 12.f, 4.f, "%.1f s", true)) dirty = true;
+    ImGui::SameLine();
+    if (ui::Knob("DELAY", &d.padDelay, 0.f, 1.f, 0.f, "%.0f%%", false, 100.f)) dirty = true;
+    ImGui::SameLine();
+    if (ui::KnobInt("DIVISÃO", &d.padSplit, 36, 72, 55, splitText)) dirty = true;
+}
+
+void App::drawFx(float dpi) {
+    Sound& d = s.sound;
+    ui::PanelTitle("REVERB", fontTitle);
+    const float bw = ImGui::GetContentRegionAvail().x / 3.f - ImGui::GetStyle().ItemSpacing.x * 0.67f;
+    for (int i = 0; i < AmbienceReverb::kNumPresets; ++i) {
+        if (i % 3) ImGui::SameLine();
+        if (ui::Toggle(kReverbNames[i], d.reverbType == i, ImVec2(bw, 26 * dpi))) {
+            d.reverbType = i;
+            d.rev = AmbienceReverb::preset(i);
+            dirty = true;
+        }
+    }
+    ImGui::Spacing();
+    if (ui::Knob("DURAÇÃO", &d.rev.decaySec, 0.3f, 20.f, 2.8f, "%.1f s", true)) dirty = true;
+    ImGui::SameLine();
+    if (ui::Knob("PRÉ-DELAY", &d.rev.preDelayMs, 0.f, 200.f, 25.f, "%.0f ms")) dirty = true;
+    ImGui::SameLine();
+    if (ui::Knob("TAMANHO", &d.rev.size, 0.4f, 2.4f, 1.f, "%.2f")) dirty = true;
+    ImGui::SameLine();
+    float bright = 1.f - d.rev.damping;
+    if (ui::Knob("BRILHO", &bright, 0.f, 1.f, 0.6f, "%.0f%%", false, 100.f)) { d.rev.damping = 1.f - bright; dirty = true; }
+    if (ui::Knob("MODULAÇÃO", &d.rev.modulation, 0.f, 1.f, 0.3f, "%.0f%%", false, 100.f)) dirty = true;
+    ImGui::SameLine();
+    if (ui::Knob("SHIMMER", &d.rev.shimmer, 0.f, 1.f, 0.f, "%.0f%%", false, 100.f)) dirty = true;
+    ImGui::SameLine();
+    if (ui::Knob("CORTE", &d.rev.lowCutHz, 20.f, 600.f, 150.f, "%.0f Hz", true)) dirty = true;
+
+    ImGui::Spacing();
+    ui::PanelTitle("DELAY", fontTitle);
+    if (ui::Knob("TEMPO", &d.dly.timeMs, 50.f, 1000.f, 375.f, "%.0f ms", true)) dirty = true;
+    ImGui::SameLine();
+    if (ui::Knob("REPETIÇÕES", &d.dly.feedback, 0.f, 0.9f, 0.35f, "%.0f%%", false, 100.f)) dirty = true;
+    ImGui::SameLine();
+    if (ui::Knob("TOM", &d.dly.tone, 0.f, 1.f, 0.5f, "%.0f%%", false, 100.f)) dirty = true;
+    ImGui::SetNextItemWidth(80 * dpi);
+    if (ImGui::DragInt("BPM", &s.bpm, 0.5f, 40, 220)) dirty = true;
+    ImGui::SameLine();
+    if (ui::Toggle("1/4", false)) { d.dly.timeMs = 60000.f / s.bpm; dirty = true; }
+    ImGui::SameLine();
+    if (ui::Toggle("1/8 pont.", false)) { d.dly.timeMs = 45000.f / s.bpm; dirty = true; }
+    ImGui::SameLine();
+    if (ui::Toggle("1/8", false)) { d.dly.timeMs = 30000.f / s.bpm; dirty = true; }
+}
+
+void App::handlePcKeyboard() {
+    if (!s.pcKeyboard || ImGui::GetIO().WantTextInput) return;
+    for (size_t i = 0; i < sizeof(kPcKeys) / sizeof(kPcKeys[0]); ++i) {
+        const bool down = ImGui::IsKeyDown(kPcKeys[i].key);
+        if (down != pcKeyDown[i]) {
+            host.sendMidi(down ? 0x90 : 0x80, static_cast<uint8_t>(kPcKeys[i].note), down ? 90 : 0);
+            pcKeyDown[i] = down;
+        }
+    }
+}
+
+void App::draw() {
+    const float dpi = ui::scale();
+    ImGuiIO& io = ImGui::GetIO();
+    ImGui::SetNextWindowPos(ImVec2(0, 0));
+    ImGui::SetNextWindowSize(io.DisplaySize);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+    ImGui::Begin("##main", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
+                                        ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoScrollbar);
+    ImGui::PopStyleVar();
+    drawHeader(dpi);
+
+    // Paineis
+    const float pad = 10 * dpi;
+    const float footer = 120 * dpi;
+    const float bodyH = ImGui::GetContentRegionAvail().y - footer;
+    const float totalW = ImGui::GetContentRegionAvail().x - pad * 4;
+    const float widths[3] = {totalW * 0.27f, totalW * 0.40f, totalW * 0.33f};
+    ImGui::SetCursorPosX(pad);
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::ColorConvertU32ToFloat4(ui::kPanel));
+    ImGui::PushStyleColor(ImGuiCol_Border, ImGui::ColorConvertU32ToFloat4(ui::kPanelEdge));
+    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 8 * dpi);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12 * dpi, 10 * dpi));
+    const ImGuiChildFlags cf = ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding;
+    ImGui::BeginChild("piano", ImVec2(widths[0], bodyH), cf);
+    drawPiano(dpi);
+    ImGui::EndChild();
+    ImGui::SameLine(0, pad);
+    ImGui::BeginChild("pad", ImVec2(widths[1], bodyH), cf);
+    drawPad(dpi);
+    ImGui::EndChild();
+    ImGui::SameLine(0, pad);
+    ImGui::BeginChild("fx", ImVec2(widths[2], bodyH), cf);
+    drawFx(dpi);
+    ImGui::EndChild();
+    ImGui::PopStyleVar(2);
+    ImGui::PopStyleColor(2);
+
+    // Teclado na tela (clique para tocar) + barra de status.
+    ImGui::SetCursorPos(ImVec2(pad, ImGui::GetCursorPosY() + 8 * dpi));
+    ImGui::BeginChild("kbd", ImVec2(ImGui::GetContentRegionAvail().x - pad, 82 * dpi));
+    const int padKey = host.engine.pad().playing.load() ? host.engine.pad().soundingKey.load() : -1;
+    const int clicked = ui::Keyboard(36, 96, [](int n, void* u) { return static_cast<PianoEngine*>(u)->keyHeld(n); },
+                                     &host.engine, padKey, 80 * dpi);
+    if (clicked >= 0) {
+        mouseNote = clicked;
+        host.sendMidi(0x90, static_cast<uint8_t>(clicked), 90);
+    }
+    if (mouseNote >= 0 && !ImGui::IsMouseDown(0)) {
+        host.sendMidi(0x80, static_cast<uint8_t>(mouseNote), 0);
+        mouseNote = -1;
+    }
+    ImGui::EndChild();
+
+    const AudioStats a = host.audioStats();
+    const auto midi = host.midiInputs();
+    ImGui::SetCursorPosX(pad);
+    std::string midiText = midi.empty() ? "MIDI: nenhum teclado (conecte via USB)" : "MIDI: " + midi[0];
+    if (midi.size() > 1) midiText += " +" + std::to_string(midi.size() - 1);
+    ImGui::TextColored(midi.empty() ? ImVec4(0.9f, 0.45f, 0.45f, 1.f) : ImVec4(0.35f, 0.78f, 0.4f, 1.f), "%s", midiText.c_str());
+    ImGui::SameLine(0, 24 * dpi);
+    if (a.running) {
+        const float ms = a.sampleRate ? a.periodFrames * a.periods * 1000.f / a.sampleRate : 0.f;
+        ImGui::TextColored(ImVec4(0.6f, 0.62f, 0.66f, 1.f), "Áudio: %d Hz · buffer %.1f ms · %s%s", a.sampleRate, ms,
+                           a.backend.c_str(), a.exclusive ? " exclusivo" : "");
+    } else {
+        ImGui::TextColored(ImVec4(0.9f, 0.45f, 0.45f, 1.f), "Áudio: %s", a.error.empty() ? "desligado" : a.error.c_str());
+    }
+    ImGui::SameLine(0, 24 * dpi);
+    ImGui::TextColored(ImVec4(0.6f, 0.62f, 0.66f, 1.f), "%d vozes · pedal %s", host.engine.activeVoices.load(),
+                       host.engine.sustainDown.load() ? "ON" : "off");
+    if (!toast.empty() && GetTickCount() < toastUntil) {
+        ImGui::SameLine(0, 24 * dpi);
+        ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::kAccent), "%s", toast.c_str());
+    }
+    ImGui::End();
+    handlePcKeyboard();
+}
+
+// ---------------------------------------------------------------------------
+// Autoteste sem interface (CI num Windows real)
+// ---------------------------------------------------------------------------
+
+FILE* gSelfTestLog = nullptr;
+
+LONG WINAPI selfTestCrash(EXCEPTION_POINTERS* e) {
     if (gSelfTestLog) {
         const auto base = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
         const auto addr = reinterpret_cast<uintptr_t>(e->ExceptionRecord->ExceptionAddress);
         std::fprintf(gSelfTestLog, "CRASH codigo=0x%08lx endereco=0x%llx (0x%llx relativo ao exe)\n",
                      static_cast<unsigned long>(e->ExceptionRecord->ExceptionCode),
                      static_cast<unsigned long long>(addr), static_cast<unsigned long long>(addr - base));
-        if (e->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION)
-            std::fprintf(gSelfTestLog, "acesso invalido (%s) em 0x%llx\n",
-                         e->ExceptionRecord->ExceptionInformation[0] ? "escrita" : "leitura",
-                         static_cast<unsigned long long>(e->ExceptionRecord->ExceptionInformation[1]));
     }
     return EXCEPTION_EXECUTE_HANDLER;
 }
 
-static int runSelfTest(const std::string& assets, const std::wstring& dir) {
-    FILE* log = _wfopen((dir + L"\\selftest.log").c_str(), L"w");
-    if (!log) return 2;
-    setvbuf(log, nullptr, _IONBF, 0);  // cada linha vai direto para o disco
-    gSelfTestLog = log;
-    SetUnhandledExceptionFilter(selfTestCrash);
+int runSelfTest(const std::string& assets, FILE* log) {
     int failures = 0;
     PianoHost host(assets);
-    std::fprintf(log, "assets: %s\n", assets.c_str());
-
     const auto devices = host.outputDevices();
     const bool audioOk = host.startAudio("", false, 5);
     Sleep(500);
     const AudioStats a = host.audioStats();
-    std::fprintf(log, "dispositivos de saida: %zu\n", devices.size());
-    for (const auto& d : devices) std::fprintf(log, "  - %s\n", d.c_str());
-    std::fprintf(log, "audio: %s | %s %d Hz, periodo %d x %d, bloco real %.1f ms %s\n", audioOk ? "aberto" : "nao abriu",
-                 a.backend.c_str(), a.sampleRate, a.periodFrames, a.periods, a.callbackGapMs, a.error.c_str());
+    std::fprintf(log, "dispositivos de saida: %zu\naudio: %s %s\n", devices.size(), audioOk ? "aberto" : "nao abriu", a.error.c_str());
     host.scanMidi();
     std::fprintf(log, "entradas MIDI: %zu\n", host.midiInputs().size());
     host.stopAudio();  // daqui em diante o teste renderiza direto, sem placa de som
 
     host.engine.prepare(48000.f);
-    const char* names[] = {"Piano de cauda (4 camadas)", "Rhodes", "Piano completo (16 camadas)"};
     std::vector<float> buf(2 * 480);
+    const char* names[] = {"Piano de cauda (4 camadas)", "Rhodes", "Piano completo (16 camadas)"};
     for (int inst = 0; inst < 3; ++inst) {
         const DWORD t0 = GetTickCount();
         std::fprintf(log, "carregando %s...\n", names[inst]);
         host.loadInstrument(static_cast<PianoHost::Instrument>(inst), 4);
         while (host.loadState() == 1 && GetTickCount() - t0 < 180000) Sleep(50);
-        if (host.loadState() != 2) {
-            std::fprintf(log, "FALHOU: %s nao carregou\n", names[inst]);
-            ++failures;
-            continue;
-        }
-        const double secs = (GetTickCount() - t0) / 1000.0;
-        std::fprintf(log, "tocando %s...\n", names[inst]);
-        // O motor so adota o timbre novo no inicio de um bloco de audio (como no callback real).
-        host.engine.render(buf.data(), 480);
+        if (host.loadState() != 2) { std::fprintf(log, "FALHOU: %s nao carregou\n", names[inst]); ++failures; continue; }
+        host.engine.render(buf.data(), 480);  // o motor adota o timbre no inicio de um bloco
         for (int n : {36, 60, 64, 67, 84}) host.engine.handleMidi(0x90, n, 100);
         float peak = 0.f;
         bool finite = true;
@@ -317,41 +672,70 @@ static int runSelfTest(const std::string& assets, const std::wstring& dir) {
         host.engine.handleMidi(0xB0, 120, 0);
         for (int b = 0; b < 20; ++b) host.engine.render(buf.data(), 480);
         const bool ok = finite && peak > 0.01f && peak <= 1.f;
-        std::fprintf(log, "%s: %s | %.0f MB de RAM, carregado em %.1f s, pico %.3f\n", ok ? "OK" : "FALHOU",
-                     names[inst], host.bankMb(), secs, peak);
+        std::fprintf(log, "%s: %s | %.0f MB, carregado em %.1f s, pico %.3f\n", ok ? "OK" : "FALHOU", names[inst],
+                     host.bankMb(), (GetTickCount() - t0) / 1000.0, peak);
         failures += !ok;
     }
-    // Camada de pad + reverb Shimmer + delay (o ultimo timbre carregado continua ativo).
-    {
-        std::fprintf(log, "tocando piano + pad + shimmer + delay...\n");
-        host.engine.padEnabled = true;
-        host.engine.setPadParams(PadSynth::preset(PadSynth::AmbientPad));
+
+    // Pads embutidos: escaneia, carrega o primeiro pacote, toca G e troca para D.
+    host.scanPadPacks({});
+    const auto packs = host.padPacks();
+    std::fprintf(log, "pacotes de pad: %zu\n", packs.size());
+    for (const auto& p : packs) std::fprintf(log, "  - %s (%d/12 tons)\n", p.name.c_str(), p.keysFound);
+    if (packs.size() < 3) { std::fprintf(log, "FALHOU: esperava 3 pacotes embutidos\n"); ++failures; }
+    if (!packs.empty()) {
+        host.selectPadPack(0, 7);
+        const DWORD t0 = GetTickCount();
+        while (host.padKeysLoaded() < 12 && GetTickCount() - t0 < 60000) Sleep(50);
+        DronePad& pad = host.engine.pad();
+        host.engine.setPadParams({0.8f, 1.f, 1.f, 1.f, 80.f});
         host.engine.setReverbParams(AmbienceReverb::preset(AmbienceReverb::Shimmer));
-        host.engine.setDelayParams(StereoDelay::Params{});
-        host.engine.delayPiano = 0.3f;
-        host.engine.render(buf.data(), 480);
-        for (int n : {48, 60, 64, 67}) host.engine.handleMidi(0x90, n, 90);
+        pad.requestedKey = 7;
+        pad.playing = true;
         float peak = 0.f;
         bool finite = true;
-        for (int b = 0; b < 400; ++b) {  // 4 s
+        for (int b = 0; b < 300; ++b) {
+            if (b == 150) pad.requestedKey = 2;
             host.engine.render(buf.data(), 480);
             for (float x : buf) { finite &= std::isfinite(x); peak = std::max(peak, std::fabs(x)); }
         }
-        const int padVoices = host.engine.padVoices.load();
-        const bool ok = finite && peak > 0.01f && peak <= 1.f && padVoices == 4;
-        std::fprintf(log, "%s: pad + efeitos | %d vozes de pad, pico %.3f\n", ok ? "OK" : "FALHOU", padVoices, peak);
+        const bool ok = finite && peak > 0.005f && peak <= 1.f && pad.soundingKey.load() == 2;
+        std::fprintf(log, "%s: pad %s | %d tons carregados em %.1f s, pico %.3f, tom soando %d\n", ok ? "OK" : "FALHOU",
+                     packs[0].name.c_str(), host.padKeysLoaded(), (GetTickCount() - t0) / 1000.0, peak,
+                     pad.soundingKey.load());
         failures += !ok;
+        pad.playing = false;
+        for (int b = 0; b < 600; ++b) host.engine.render(buf.data(), 480);
     }
+    std::fprintf(log, "presets: %zu\n", listPresets().size());
     std::fprintf(log, "encerrando...\n");
-    return failures;  // o resultado final e escrito depois que o host e destruido
+    return failures;
 }
 
-static int runSelfTestMain(const std::string& assets, const std::wstring& dir) {
-    const int failures = runSelfTest(assets, dir);
-    if (failures == 2 && !gSelfTestLog) return 2;
-    std::fprintf(gSelfTestLog, "RESULTADO: %s\n", failures ? "FALHOU" : "OK");
-    std::fclose(gSelfTestLog);
-    return failures ? 1 : 0;
+}  // namespace
+
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND, UINT, WPARAM, LPARAM);
+
+static LRESULT WINAPI wndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+    if (ImGui_ImplWin32_WndProcHandler(hwnd, msg, wp, lp)) return true;
+    switch (msg) {
+        case WM_SIZE:
+            if (wp != SIZE_MINIMIZED) { gResizeW = LOWORD(lp); gResizeH = HIWORD(lp); }
+            return 0;
+        case WM_GETMINMAXINFO: {
+            auto* mm = reinterpret_cast<MINMAXINFO*>(lp);
+            mm->ptMinTrackSize.x = 980;
+            mm->ptMinTrackSize.y = 640;
+            return 0;
+        }
+        case WM_SYSCOMMAND:
+            if ((wp & 0xfff0) == SC_KEYMENU) return 0;
+            break;
+        case WM_DESTROY:
+            PostQuitMessage(0);
+            return 0;
+    }
+    return DefWindowProcW(hwnd, msg, wp, lp);
 }
 
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
@@ -362,17 +746,34 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     dir = dir.substr(0, dir.find_last_of(L"\\/"));
     char assets[MAX_PATH * 3];
     WideCharToMultiByte(CP_UTF8, 0, (dir + L"\\assets").c_str(), -1, assets, sizeof(assets), nullptr, nullptr);
-    if (wcsstr(GetCommandLineW(), L"--selftest")) return runSelfTestMain(assets, dir);
 
+    if (wcsstr(GetCommandLineW(), L"--selftest")) {
+        gSelfTestLog = _wfopen((dir + L"\\selftest.log").c_str(), L"w");
+        if (!gSelfTestLog) return 2;
+        setvbuf(gSelfTestLog, nullptr, _IONBF, 0);
+        SetUnhandledExceptionFilter(selfTestCrash);
+        std::fprintf(gSelfTestLog, "assets: %s\n", assets);
+        const int failures = runSelfTest(assets, gSelfTestLog);
+        std::fprintf(gSelfTestLog, "RESULTADO: %s\n", failures ? "FALHOU" : "OK");
+        std::fclose(gSelfTestLog);
+        return failures ? 1 : 0;
+    }
+
+    CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     timeBeginPeriod(1);
     ImGui_ImplWin32_EnableDpiAwareness();
     const float dpi = ImGui_ImplWin32_GetDpiScaleForMonitor(MonitorFromPoint(POINT{0, 0}, MONITOR_DEFAULTTOPRIMARY));
+    ui::setScale(dpi);
 
+    RECT work{};
+    SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);
+    const int winW = std::min(static_cast<int>(1220 * dpi), static_cast<int>(work.right - work.left));
+    const int winH = std::min(static_cast<int>(800 * dpi), static_cast<int>(work.bottom - work.top));
     WNDCLASSEXW wc{sizeof(wc), CS_CLASSDC, wndProc, 0, 0, inst, LoadIconW(inst, L"APPICON"),
                    LoadCursorW(nullptr, IDC_ARROW), nullptr, nullptr, L"PianoMIDI", nullptr};
     RegisterClassExW(&wc);
-    HWND hwnd = CreateWindowW(wc.lpszClassName, L"Piano MIDI", WS_OVERLAPPEDWINDOW, 100, 60,
-                              static_cast<int>(600 * dpi), static_cast<int>(900 * dpi), nullptr, nullptr, inst, nullptr);
+    HWND hwnd = CreateWindowW(wc.lpszClassName, L"Piano MIDI", WS_OVERLAPPEDWINDOW, work.left + 40, work.top + 20,
+                              winW, winH, nullptr, nullptr, inst, nullptr);
     if (!createDevice(hwnd)) {
         releaseDevice();
         MessageBoxW(nullptr, L"Não foi possível iniciar o Direct3D 11.", L"Piano MIDI", MB_ICONERROR);
@@ -385,37 +786,65 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO();
     io.IniFilename = nullptr;
-    // Fonte do Windows com acentos; se faltar, usa a padrao do ImGui.
-    if (GetFileAttributesW(L"C:\\Windows\\Fonts\\segoeui.ttf") != INVALID_FILE_ATTRIBUTES)
-        io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 18.f * dpi, nullptr,
-                                     io.Fonts->GetGlyphRangesDefault());
-    else
+    const ImWchar* ranges = io.Fonts->GetGlyphRangesDefault();
+    ImFont* fontBody = nullptr;
+    ImFont* fontTitle = nullptr;
+    ImFont* fontBig = nullptr;
+    if (GetFileAttributesW(L"C:\\Windows\\Fonts\\segoeui.ttf") != INVALID_FILE_ATTRIBUTES) {
+        fontBody = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 16.f * dpi, nullptr, ranges);
+        const char* bold = GetFileAttributesW(L"C:\\Windows\\Fonts\\seguisb.ttf") != INVALID_FILE_ATTRIBUTES
+                               ? "C:\\Windows\\Fonts\\seguisb.ttf" : "C:\\Windows\\Fonts\\segoeui.ttf";
+        fontTitle = io.Fonts->AddFontFromFileTTF(bold, 15.f * dpi, nullptr, ranges);
+        fontBig = io.Fonts->AddFontFromFileTTF(bold, 26.f * dpi, nullptr, ranges);
+    }
+    if (!fontBody) {
+        fontBody = io.Fonts->AddFontDefault();
+        fontTitle = fontBig = fontBody;
         io.FontGlobalScale = dpi;
+    }
     ImGui::StyleColorsDark();
     ImGuiStyle& style = ImGui::GetStyle();
     style.ScaleAllSizes(dpi);
-    style.FrameRounding = style.GrabRounding = 6.f * dpi;
-    const ImVec4 amber(1.f, 0.70f, 0.f, 1.f);
-    style.Colors[ImGuiCol_SliderGrab] = amber;
-    style.Colors[ImGuiCol_SliderGrabActive] = amber;
-    style.Colors[ImGuiCol_CheckMark] = amber;
-    style.Colors[ImGuiCol_Header] = ImVec4(1.f, 0.70f, 0.f, 0.35f);
-    style.Colors[ImGuiCol_HeaderHovered] = ImVec4(1.f, 0.70f, 0.f, 0.5f);
-    style.Colors[ImGuiCol_Button] = ImVec4(0.22f, 0.22f, 0.25f, 1.f);
-    style.Colors[ImGuiCol_WindowBg] = ImVec4(0.07f, 0.07f, 0.07f, 1.f);
+    style.FrameRounding = 5.f * dpi;
+    style.GrabRounding = 5.f * dpi;
+    style.PopupRounding = 6.f * dpi;
+    style.WindowRounding = 0.f;
+    style.FramePadding = ImVec2(8 * dpi, 5 * dpi);
+    style.ItemSpacing = ImVec2(8 * dpi, 6 * dpi);
+    ImVec4* col = style.Colors;
+    col[ImGuiCol_WindowBg] = ImVec4(0.085f, 0.088f, 0.10f, 1.f);
+    col[ImGuiCol_PopupBg] = ImVec4(0.12f, 0.125f, 0.14f, 1.f);
+    col[ImGuiCol_FrameBg] = ImVec4(0.16f, 0.17f, 0.19f, 1.f);
+    col[ImGuiCol_FrameBgHovered] = ImVec4(0.22f, 0.23f, 0.26f, 1.f);
+    col[ImGuiCol_FrameBgActive] = ImVec4(0.26f, 0.27f, 0.30f, 1.f);
+    col[ImGuiCol_Button] = ImVec4(0.17f, 0.18f, 0.21f, 1.f);
+    col[ImGuiCol_ButtonHovered] = ImVec4(0.25f, 0.26f, 0.30f, 1.f);
+    col[ImGuiCol_ButtonActive] = ImVec4(1.f, 0.62f, 0.f, 1.f);
+    col[ImGuiCol_Header] = ImVec4(1.f, 0.70f, 0.f, 0.35f);
+    col[ImGuiCol_HeaderHovered] = ImVec4(1.f, 0.70f, 0.f, 0.5f);
+    col[ImGuiCol_HeaderActive] = ImVec4(1.f, 0.70f, 0.f, 0.7f);
+    col[ImGuiCol_SliderGrab] = ImVec4(1.f, 0.70f, 0.f, 1.f);
+    col[ImGuiCol_SliderGrabActive] = ImVec4(1.f, 0.78f, 0.2f, 1.f);
+    col[ImGuiCol_CheckMark] = ImVec4(1.f, 0.70f, 0.f, 1.f);
+    col[ImGuiCol_PlotHistogram] = ImVec4(1.f, 0.70f, 0.f, 1.f);
+    col[ImGuiCol_Separator] = ImVec4(0.25f, 0.26f, 0.29f, 1.f);
     ImGui_ImplWin32_Init(hwnd);
     ImGui_ImplDX11_Init(gDevice, gContext);
 
-    Settings s = loadSettings();
     PianoHost host(assets);
-    applyParams(host, s);
-    host.startAudio(s.device, s.exclusive, s.bufferMs);
-    host.loadInstrument(static_cast<PianoHost::Instrument>(s.instrument), s.layers);
+    App app(host);
+    app.hwnd = hwnd;
+    app.fontTitle = fontTitle;
+    app.fontBig = fontBig;
+    app.s = loadSettings();
+    app.presets = listPresets();
+    host.scanPadPacks(app.s.padFolders);
+    app.packs = host.padPacks();
+    host.startAudio(app.s.device, app.s.exclusive, app.s.bufferMs);
     host.scanMidi();
-    std::vector<std::string> devices = host.outputDevices();
+    app.devices = host.outputDevices();
+    app.apply();
     DWORD lastScan = GetTickCount();
-    bool dirty = false;
-    bool pcKeyDown[sizeof(kPcKeys) / sizeof(kPcKeys[0])] = {};
 
     bool done = false;
     while (!done) {
@@ -434,246 +863,34 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
         }
         if (GetTickCount() - lastScan > 2000) {  // detecta teclado conectado/removido
             host.scanMidi();
+            host.tick();
             lastScan = GetTickCount();
         }
 
         ImGui_ImplDX11_NewFrame();
         ImGui_ImplWin32_NewFrame();
         ImGui::NewFrame();
-        ImGui::SetNextWindowPos(ImVec2(0, 0));
-        ImGui::SetNextWindowSize(io.DisplaySize);
-        ImGui::Begin("##main", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
-                                            ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
-        const ImVec4 gray(0.6f, 0.6f, 0.6f, 1.f), green(0.3f, 0.75f, 0.35f, 1.f), red(0.9f, 0.45f, 0.45f, 1.f);
-        ImGui::PushStyleColor(ImGuiCol_Text, amber);
-        ImGui::SetWindowFontScale(1.5f);
-        ImGui::Text("Piano MIDI");
-        ImGui::SetWindowFontScale(1.f);
-        ImGui::PopStyleColor();
-
-        // ---- Status ----
-        const AudioStats a = host.audioStats();
-        const auto midi = host.midiInputs();
-        ImGui::SeparatorText("Status");
-        if (midi.empty()) {
-            ImGui::TextColored(red, "Nenhum teclado MIDI. Conecte via USB.");
-        } else {
-            std::string list;
-            for (const auto& m : midi) list += (list.empty() ? "" : ", ") + m;
-            ImGui::TextColored(green, "Teclado: %s", list.c_str());
+        ImGui::PushFont(fontBody);
+        app.draw();
+        ImGui::PopFont();
+        if (app.dirty) {
+            app.apply();
+            app.dirty = false;
         }
-        switch (host.loadState()) {
-            case 1:
-                ImGui::Text("Carregando timbre...");
-                ImGui::ProgressBar(host.loadProgress());
-                break;
-            case 2: ImGui::TextColored(green, "Timbre carregado (%.0f MB de RAM)", host.bankMb()); break;
-            case 3: ImGui::TextColored(red, "Erro ao carregar o timbre (a pasta assets está ao lado do .exe?)"); break;
-        }
-        if (a.running) {
-            const float bufMs = a.sampleRate ? a.periodFrames * a.periods * 1000.f / a.sampleRate : 0.f;
-            ImGui::TextColored(green, "Áudio %d Hz, buffer %d x %d (%.1f ms), %s %s", a.sampleRate, a.periodFrames,
-                               a.periods, bufMs, a.backend.c_str(), a.exclusive ? "exclusivo" : "compartilhado");
-            ImGui::TextColored(gray, "Saída: %s  |  bloco real %.1f ms", a.deviceName.c_str(), a.callbackGapMs);
-        }
-        if (!a.error.empty()) ImGui::TextColored(red, "%s", a.error.c_str());
-
-        // ---- Tocando ----
-        ImGui::SeparatorText("Tocando");
-        ImGui::PushStyleColor(ImGuiCol_Text, amber);
-        ImGui::SetWindowFontScale(2.f);
-        ImGui::Text("%s", noteName(host.engine.lastNote.load()).c_str());
-        ImGui::SetWindowFontScale(1.f);
-        ImGui::PopStyleColor();
-        ImGui::SameLine(0, 30 * dpi);
-        ImGui::BeginGroup();
-        ImGui::TextColored(gray, "velocity %d", host.engine.lastVelocity.load());
-        ImGui::TextColored(host.engine.sustainDown.load() ? amber : gray, "pedal %s  |  %d vozes  |  pad %d",
-                           host.engine.sustainDown.load() ? "ON" : "off", host.engine.activeVoices.load(),
-                           host.engine.padVoices.load());
-        ImGui::EndGroup();
-
-        // ---- Timbre ----
-        ImGui::SeparatorText("Timbre");
-        const bool loading = host.loadState() == 1;
-        for (int i = 0; i < 3; ++i) {
-            if (i) ImGui::SameLine();
-            if (ImGui::RadioButton(kInstruments[i], s.instrument == i) && !loading && s.instrument != i) {
-                s.instrument = i;
-                host.loadInstrument(static_cast<PianoHost::Instrument>(i), s.layers);
-                dirty = true;
-            }
-        }
-        if (s.instrument == 0) {
-            ImGui::TextColored(gray, "Camadas de velocity:");
-            ImGui::SameLine();
-            for (int l : {4, 8}) {
-                ImGui::SameLine();
-                if (ImGui::RadioButton(l == 4 ? "4 (~170 MB)" : "8 (~340 MB)", s.layers == l) && !loading && s.layers != l) {
-                    s.layers = l;
-                    host.loadInstrument(PianoHost::Instrument::Piano, s.layers);
-                    dirty = true;
-                }
-            }
-        } else if (s.instrument == 2) {
-            ImGui::TextColored(gray, "16 camadas, caudas de até 20 s e som dos abafadores (~1,2 GB de RAM).");
-        }
-
-        // ---- Som ----
-        ImGui::SeparatorText("Som");
-        const float labelW = -130 * dpi;
-        auto slider = [&](const char* label, float* v, float lo, float hi, const char* fmt) {
-            ImGui::SetNextItemWidth(labelW);
-            if (ImGui::SliderFloat(label, v, lo, hi, fmt)) dirty = true;
-        };
-        slider("Volume geral", &s.volume, 0.f, 1.5f, "%.2f");
-        ImGui::SetNextItemWidth(labelW);
-        if (ImGui::Combo("Toque", &s.curve, [](void*, int i) { return kCurves[i].label; }, nullptr, 5)) dirty = true;
-        ImGui::SetNextItemWidth(labelW);
-        if (ImGui::SliderInt("Transpor", &s.transpose, -12, 12, "%+d st")) dirty = true;
-        slider("Afinação A4", &s.tuneHz, 415.f, 466.f, "%.1f Hz");
-        if (ImGui::Button("Zerar transposição e afinação")) { s.transpose = 0; s.tuneHz = 440.f; dirty = true; }
-
-        // ---- Camada 2: pad ----
-        ImGui::Spacing();
-        if (ImGui::CollapsingHeader("Camada 2: Pad", ImGuiTreeNodeFlags_DefaultOpen)) {
-            if (ImGui::Checkbox("Tocar o pad junto com o piano", &s.padEnabled)) dirty = true;
-            ImGui::SetNextItemWidth(labelW);
-            int preset = s.pad.preset;
-            if (ImGui::Combo("Tipo de pad", &preset, kPadNames, PadSynth::kNumPresets)) {
-                const float level = s.pad.level;
-                const int octave = s.pad.octave;
-                s.pad = PadSynth::preset(preset);  // carrega os valores do tipo, mantendo volume e oitava
-                s.pad.level = level;
-                s.pad.octave = octave;
-                dirty = true;
-            }
-            slider("Volume do pad", &s.pad.level, 0.f, 1.5f, "%.2f");
-            slider("Ataque", &s.pad.attack, 0.01f, 6.f, "%.2f s");
-            slider("Release", &s.pad.release, 0.1f, 10.f, "%.1f s");
-            slider("Brilho", &s.pad.brightness, 0.f, 1.f, "%.2f");
-            slider("Ressonância", &s.pad.resonance, 0.f, 1.f, "%.2f");
-            slider("Largura (detune)", &s.pad.detune, 0.f, 1.f, "%.2f");
-            slider("Sub (oitava abaixo)", &s.pad.sub, 0.f, 1.f, "%.2f");
-            slider("Movimento", &s.pad.movement, 0.f, 1.f, "%.2f");
-            slider("Sensib. ao toque", &s.pad.velocitySens, 0.f, 1.f, "%.2f");
-            ImGui::SetNextItemWidth(labelW);
-            if (ImGui::SliderInt("Oitava", &s.pad.octave, -1, 1, "%+d")) dirty = true;
-            slider("Reverb do pad", &s.padReverb, 0.f, 1.f, "%.2f");
-            slider("Delay do pad", &s.padDelay, 0.f, 1.f, "%.2f");
-        }
-
-        // ---- Reverb ----
-        if (ImGui::CollapsingHeader("Reverb", ImGuiTreeNodeFlags_DefaultOpen)) {
-            ImGui::SetNextItemWidth(labelW);
-            if (ImGui::Combo("Tipo", &s.reverbType, kReverbNames, AmbienceReverb::kNumPresets)) {
-                s.rev = AmbienceReverb::preset(s.reverbType);
-                dirty = true;
-            }
-            slider("Reverb do piano", &s.reverb, 0.f, 1.f, "%.2f");
-            slider("Duração", &s.rev.decaySec, 0.3f, 20.f, "%.1f s");
-            slider("Pré-delay", &s.rev.preDelayMs, 0.f, 200.f, "%.0f ms");
-            slider("Tamanho", &s.rev.size, 0.4f, 2.4f, "%.2f");
-            float bright = 1.f - s.rev.damping;
-            ImGui::SetNextItemWidth(labelW);
-            if (ImGui::SliderFloat("Brilho da cauda", &bright, 0.f, 1.f, "%.2f")) { s.rev.damping = 1.f - bright; dirty = true; }
-            slider("Modulação", &s.rev.modulation, 0.f, 1.f, "%.2f");
-            slider("Shimmer (8va)", &s.rev.shimmer, 0.f, 1.f, "%.2f");
-            slider("Corte de graves", &s.rev.lowCutHz, 20.f, 600.f, "%.0f Hz");
-            ImGui::TextColored(gray, "Worship Ambient e Shimmer: caudas longas e moduladas, para pad e piano em ambiência.");
-        }
-
-        // ---- Delay ----
-        if (ImGui::CollapsingHeader("Delay")) {
-            slider("Delay do piano", &s.delayPiano, 0.f, 1.f, "%.2f");
-            slider("Tempo", &s.dly.timeMs, 50.f, 1000.f, "%.0f ms");
-            static int bpm = 72;
-            ImGui::SetNextItemWidth(labelW);
-            ImGui::SliderInt("BPM da música", &bpm, 40, 200);
-            if (ImGui::Button("1/4")) { s.dly.timeMs = 60000.f / bpm; dirty = true; }
-            ImGui::SameLine();
-            if (ImGui::Button("1/8 pontuada")) { s.dly.timeMs = 60000.f / bpm * 0.75f; dirty = true; }
-            ImGui::SameLine();
-            if (ImGui::Button("1/8")) { s.dly.timeMs = 60000.f / bpm * 0.5f; dirty = true; }
-            slider("Repetições", &s.dly.feedback, 0.f, 0.9f, "%.2f");
-            slider("Brilho do delay", &s.dly.tone, 0.f, 1.f, "%.2f");
-        }
-
-        // ---- Audio ----
-        ImGui::SeparatorText("Saída de áudio");
-        bool restart = false;
-        ImGui::SetNextItemWidth(-90 * dpi);
-        if (ImGui::BeginCombo("Dispositivo", s.device.empty() ? "Padrão do Windows" : s.device.c_str())) {
-            if (ImGui::Selectable("Padrão do Windows", s.device.empty())) { s.device.clear(); restart = true; }
-            for (const auto& d : devices)
-                if (ImGui::Selectable(d.c_str(), d == s.device)) { s.device = d; restart = true; }
-            ImGui::EndCombo();
-        }
-        ImGui::TextColored(gray, "Buffer:");
-        for (int ms : kBufferMs) {
-            ImGui::SameLine();
-            char label[16];
-            std::snprintf(label, sizeof(label), "%d ms", ms);
-            if (ImGui::RadioButton(label, s.bufferMs == ms) && s.bufferMs != ms) { s.bufferMs = ms; restart = true; }
-        }
-        if (ImGui::Checkbox("Modo exclusivo (WASAPI): menor latência, outros apps ficam mudos", &s.exclusive)) restart = true;
-        if (ImGui::Checkbox("Modo leve (CPU fraca)", &s.lightMode)) dirty = true;
-        if (restart) {
-            host.startAudio(s.device, s.exclusive, s.bufferMs);
-            dirty = true;
-        }
-        ImGui::TextColored(gray, "Se estalar, aumente o buffer. Comece em 5 ms; com o modo exclusivo, tente 2 a 3 ms.");
-
-        // ---- Sistema ----
-        ImGui::SeparatorText("Teste");
-        ImGui::Button("Testar som (segure)");
-        if (ImGui::IsItemActivated()) {
-            for (int n : {48, 60, 64, 67, 72}) host.sendMidi(0x90, n, 85);
-        }
-        if (ImGui::IsItemDeactivated()) {
-            for (int n : {48, 60, 64, 67, 72}) host.sendMidi(0x80, n, 0);
-        }
-        ImGui::SameLine();
-        if (ImGui::Button("Soltar notas")) host.sendMidi(0xB0, 120, 0);
-        ImGui::SameLine();
-        if (ImGui::Button("Reconectar")) {
-            host.startAudio(s.device, s.exclusive, s.bufferMs);
-            devices = host.outputDevices();
-            host.scanMidi();
-        }
-        if (ImGui::Checkbox("Tocar pelo teclado do computador (A S D F G H J K = C4 a C5)", &s.pcKeyboard)) dirty = true;
-
-        ImGui::Spacing();
-        ImGui::TextColored(gray, "Piano: Salamander Grand Piano V3 (Alexander Holm, CC-BY 3.0).");
-        ImGui::TextColored(gray, "Rhodes: jRhodes3c (Jeff Learman, CC BY-NC-SA 4.0, uso não comercial).");
-        ImGui::End();
-
-        // Teclado do PC como piano (so quando nenhum campo de texto esta em foco).
-        if (s.pcKeyboard && !io.WantTextInput) {
-            for (size_t i = 0; i < sizeof(kPcKeys) / sizeof(kPcKeys[0]); ++i) {
-                const bool down = ImGui::IsKeyDown(kPcKeys[i].key);
-                if (down != pcKeyDown[i]) {
-                    host.sendMidi(down ? 0x90 : 0x80, static_cast<uint8_t>(kPcKeys[i].note), down ? 90 : 0);
-                    pcKeyDown[i] = down;
-                }
-            }
-        }
-
-        if (dirty) {
-            applyParams(host, s);
-            saveSettings(s);
-            dirty = false;
+        if (app.saveNeeded && !ImGui::IsAnyItemActive()) {
+            saveSettings(app.s);
+            app.saveNeeded = false;
         }
 
         ImGui::Render();
-        const float clear[4] = {0.07f, 0.07f, 0.07f, 1.f};
+        const float clear[4] = {0.085f, 0.088f, 0.10f, 1.f};
         gContext->OMSetRenderTargets(1, &gTarget, nullptr);
         gContext->ClearRenderTargetView(gTarget, clear);
         ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
         gSwapChain->Present(1, 0);
     }
 
-    saveSettings(s);
+    saveSettings(app.s);
     ImGui_ImplDX11_Shutdown();
     ImGui_ImplWin32_Shutdown();
     ImGui::DestroyContext();
@@ -681,5 +898,6 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     DestroyWindow(hwnd);
     UnregisterClassW(wc.lpszClassName, inst);
     timeEndPeriod(1);
+    CoUninitialize();
     return 0;
 }

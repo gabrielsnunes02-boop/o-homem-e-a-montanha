@@ -1,5 +1,7 @@
 #include "SampleBank.h"
 
+#include "DronePad.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -213,6 +215,22 @@ std::unique_ptr<SampleBank> loadSampleBank(int numLayers, const FileReader& read
     if (failed.load() || (cancel && cancel->load())) return nullptr;
     if (numLayers >= 16) loadReleaseNoise(*bank, reader);
     return bank;
+}
+
+bool decodeOggDrone(const std::vector<uint8_t>& bytes, DroneBuffer& out) {
+    int channels = 0, rate = 0;
+    short* pcm = nullptr;
+    const int frames = stb_vorbis_decode_memory(bytes.data(), static_cast<int>(bytes.size()), &channels, &rate, &pcm);
+    if (frames <= 0 || channels < 1) { std::free(pcm); return false; }
+    out.frames = static_cast<uint32_t>(frames);
+    out.sampleRate = static_cast<float>(rate);
+    out.data.resize(static_cast<size_t>(frames) * 2);
+    for (int i = 0; i < frames; ++i) {
+        out.data[2 * i] = pcm[i * channels];
+        out.data[2 * i + 1] = pcm[i * channels + (channels > 1 ? 1 : 0)];
+    }
+    std::free(pcm);
+    return true;
 }
 
 std::unique_ptr<SampleBank> loadZoneBank(const std::string& dir, float gain, const FileReader& reader,
