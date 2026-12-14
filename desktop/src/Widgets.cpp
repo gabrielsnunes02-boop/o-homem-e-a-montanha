@@ -14,7 +14,15 @@ constexpr float kArcStart = kPi * 0.75f;  // 135 graus
 constexpr float kArcEnd = kPi * 2.25f;    // 405 graus
 }  // namespace
 
-void setScale(float dpi) { gScale = dpi; }
+float gKnobSize = 46.f;
+
+void setScale(float dpi) { gScale = dpi; gKnobSize = 46.f * dpi; }
+
+void fitKnobs(int perRow) {
+    const float spacing = ImGui::GetStyle().ItemSpacing.x;
+    const float slot = (ImGui::GetContentRegionAvail().x - spacing * (perRow - 1)) / perRow;
+    gKnobSize = std::clamp(slot / 1.45f, 26.f * gScale, 46.f * gScale);
+}
 float scale() { return gScale; }
 
 static bool knobBehavior(const char* label, float* t, float tDef, float size, ImVec2* center, bool* active) {
@@ -71,7 +79,7 @@ static void knobDraw(const char* label, float t, const char* valueText, float si
 }
 
 bool Knob(const char* label, float* v, float min, float max, float def, const char* fmt, bool log, float display) {
-    const float size = 46.f * gScale;
+    const float size = gKnobSize;
     auto toT = [&](float x) {
         return log ? std::log(x / min) / std::log(max / min) : (x - min) / (max - min);
     };
@@ -88,7 +96,7 @@ bool Knob(const char* label, float* v, float min, float max, float def, const ch
 }
 
 bool KnobInt(const char* label, int* v, int min, int max, int def, const char* (*text)(int)) {
-    const float size = 46.f * gScale;
+    const float size = gKnobSize;
     float t = static_cast<float>(*v - min) / static_cast<float>(max - min);
     ImVec2 c;
     bool active;

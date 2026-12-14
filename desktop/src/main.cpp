@@ -251,15 +251,19 @@ void App::drawHeader(float dpi) {
     ImGui::SetCursorScreenPos(ImVec2(p.x + 15 * dpi, p.y + 40 * dpi));
     ImGui::TextColored(ImVec4(0.55f, 0.56f, 0.6f, 1.f), "piano  ·  pad  ·  ambiência");
 
-    // Presets
-    const float presetW = 260 * dpi;
-    const float cx = p.x + w * 0.5f - presetW * 0.5f;
-    ImGui::SetCursorScreenPos(ImVec2(cx - 34 * dpi, p.y + 16 * dpi));
+    // Presets: centralizados no espaco entre o logo e o grupo da direita (sem sobrepor em telas estreitas).
+    const float logoW = 200 * dpi, rightW = 340 * dpi;
+    const float buttonsW = 34 * dpi * 2 + 160 * dpi;  // setas + Salvar/Excluir
+    const float presetW = std::clamp(w - logoW - rightW - buttonsW - 30 * dpi, 140 * dpi, 260 * dpi);
+    const float groupW = presetW + buttonsW;
+    const float cx = std::max(p.x + logoW, p.x + logoW + (w - logoW - rightW - groupW) * 0.5f);
+    ImGui::SetCursorScreenPos(ImVec2(cx, p.y + 16 * dpi));
     const int cur = currentPreset();
     if (ImGui::ArrowButton("##prev", ImGuiDir_Left)) loadPreset(cur <= 0 ? static_cast<int>(presets.size()) - 1 : cur - 1);
     ImGui::SameLine();
+    (void)groupW;
     ImGui::SetNextItemWidth(presetW);
-    std::string label = s.presetName + (cur >= 0 && presets[cur].sound.instrument == s.sound.instrument ? "" : "");
+    const std::string label = s.presetName;
     if (ImGui::BeginCombo("##preset", label.c_str(), ImGuiComboFlags_HeightLarge)) {
         for (size_t i = 0; i < presets.size(); ++i) {
             if (i > 0 && !presets[i].factory && presets[i - 1].factory) ImGui::SeparatorText("Meus presets");
@@ -302,7 +306,7 @@ void App::drawHeader(float dpi) {
     }
 
     // Saida: volume master + medidor; botao de audio.
-    const float rx = p.x + w - 330 * dpi;
+    const float rx = p.x + w - rightW + 10 * dpi;
     ImGui::SetCursorScreenPos(ImVec2(rx, p.y + 10 * dpi));
     ImGui::TextColored(ImVec4(0.55f, 0.56f, 0.6f, 1.f), "MASTER");
     ImGui::SameLine(rx - p.x + 62 * dpi);
@@ -375,6 +379,7 @@ void App::drawPiano(float dpi) {
     if (loading) ImGui::ProgressBar(host.loadProgress(), ImVec2(-1, 6 * dpi), "");
     else if (host.loadState() == 3) ImGui::TextColored(ImVec4(0.9f, 0.45f, 0.45f, 1.f), "Erro ao carregar (pasta assets?)");
     ImGui::Spacing();
+    ui::fitKnobs(3);
     if (ui::Knob("VOLUME", &d.pianoLevel, 0.f, 1.5f, 1.f, "%.0f%%", false, 100.f)) dirty = true;
     ImGui::SameLine();
     if (ui::Knob("REVERB", &d.reverb, 0.f, 1.f, 0.2f, "%.0f%%", false, 100.f)) dirty = true;
@@ -446,14 +451,14 @@ void App::drawPad(float dpi) {
     auto keyButton = [&](int k, float x) {
         ImGui::SetCursorPosX(x);
         const bool sounding = pad.soundingKey.load() == k;
-        char lbl[16];
-        std::snprintf(lbl, sizeof(lbl), "%s##k%d", kKeyNames[k], k);
-        if (ui::Toggle(lbl, shownKey == k || (sounding && playing), ImVec2(kw, 28 * dpi))) {
+        ImGui::PushID(k);  // "C#" no rotulo: o ID vem do PushID (um "##" engoliria o sustenido)
+        if (ui::Toggle(kKeyNames[k], shownKey == k || (sounding && playing), ImVec2(kw, 28 * dpi))) {
             d.padKey = k;
             d.padFollow = false;
             pad.requestedKey = k;
             dirty = true;
         }
+        ImGui::PopID();
     };
     const float x0 = ImGui::GetCursorPosX();
     const float step = kw + ImGui::GetStyle().ItemSpacing.x;
@@ -474,6 +479,7 @@ void App::drawPad(float dpi) {
     }
 
     ImGui::Spacing();
+    ui::fitKnobs(4);
     if (ui::Knob("VOLUME", &d.pad.level, 0.f, 1.5f, 0.8f, "%.0f%%", false, 100.f)) dirty = true;
     ImGui::SameLine();
     if (ui::Knob("BRILHO", &d.pad.brightness, 0.f, 1.f, 1.f, "%.0f%%", false, 100.f)) dirty = true;
@@ -503,6 +509,7 @@ void App::drawFx(float dpi) {
         }
     }
     ImGui::Spacing();
+    ui::fitKnobs(4);
     if (ui::Knob("DURAÇÃO", &d.rev.decaySec, 0.3f, 20.f, 2.8f, "%.1f s", true)) dirty = true;
     ImGui::SameLine();
     if (ui::Knob("PRÉ-DELAY", &d.rev.preDelayMs, 0.f, 200.f, 25.f, "%.0f ms")) dirty = true;
@@ -519,6 +526,7 @@ void App::drawFx(float dpi) {
 
     ImGui::Spacing();
     ui::PanelTitle("DELAY", fontTitle);
+    ui::fitKnobs(4);
     if (ui::Knob("TEMPO", &d.dly.timeMs, 50.f, 1000.f, 375.f, "%.0f ms", true)) dirty = true;
     ImGui::SameLine();
     if (ui::Knob("REPETIÇÕES", &d.dly.feedback, 0.f, 0.9f, 0.35f, "%.0f%%", false, 100.f)) dirty = true;
@@ -772,8 +780,10 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     WNDCLASSEXW wc{sizeof(wc), CS_CLASSDC, wndProc, 0, 0, inst, LoadIconW(inst, L"APPICON"),
                    LoadCursorW(nullptr, IDC_ARROW), nullptr, nullptr, L"PianoMIDI", nullptr};
     RegisterClassExW(&wc);
-    HWND hwnd = CreateWindowW(wc.lpszClassName, L"Piano MIDI", WS_OVERLAPPEDWINDOW, work.left + 40, work.top + 20,
-                              winW, winH, nullptr, nullptr, inst, nullptr);
+    const int winX = work.left + std::max(0, static_cast<int>(work.right - work.left) - winW) / 2;
+    const int winY = work.top + std::max(0, static_cast<int>(work.bottom - work.top) - winH) / 2;
+    HWND hwnd = CreateWindowW(wc.lpszClassName, L"Piano MIDI", WS_OVERLAPPEDWINDOW, winX, winY, winW, winH, nullptr,
+                              nullptr, inst, nullptr);
     if (!createDevice(hwnd)) {
         releaseDevice();
         MessageBoxW(nullptr, L"Não foi possível iniciar o Direct3D 11.", L"Piano MIDI", MB_ICONERROR);

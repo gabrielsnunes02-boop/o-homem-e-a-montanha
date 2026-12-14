@@ -19,6 +19,9 @@ inline const ImU32 kTrack = IM_COL32(64, 66, 74, 255);
 void setScale(float dpi);
 float scale();
 
+// Ajusta o tamanho dos knobs para caber 'perRow' na largura disponivel do painel.
+void fitKnobs(int perRow);
+
 // Knob: arraste para cima/baixo (Shift = ajuste fino), roda do mouse, duplo clique volta ao padrao.
 // 'display' multiplica o valor so na exibicao (ex.: 100 para mostrar 0..1 como porcentagem).
 bool Knob(const char* label, float* v, float min, float max, float def, const char* fmt, bool log = false,
