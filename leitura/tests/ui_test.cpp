@@ -150,6 +150,12 @@ int main(int argc, char** argv) {
             Page p; p.kind = PageKind::SightRead; p.level = level; p.instruction = "teste";
             app.openFree(p); frame(app); frame(app, level == 8 ? "leitura8" : nullptr);
         }
+        ImGui::GetIO().DisplaySize = ImVec2(1000, 680);  // menor janela permitida
+        for (size_t p = 0; p < (mods.size() > 1 ? mods[1].lessons.back().pages.size() : 0); ++p)
+            if (mods[1].lessons.back().pages[p].kind == PageKind::Play && mods[1].lessons.back().pages[p].score.staves == 2) {
+                app.openLesson(1, (int)mods[1].lessons.size() - 1, (int)p); app.startWait(); frame(app); frame(app, "pequena");
+            }
+        ImGui::GetIO().DisplaySize = ImVec2(1280, 800);
         app.go(App::Screen::Trail); frame(app); frame(app, "trilha2");
         app.go(App::Screen::Free); frame(app); frame(app, "livre");
         app.go(App::Screen::Stats); frame(app); frame(app, "progresso");

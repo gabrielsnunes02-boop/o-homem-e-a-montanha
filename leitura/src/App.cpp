@@ -800,6 +800,12 @@ void App::exercise(const Page& p) {
     if (toTop_) { ImGui::SetScrollY(0); toTop_ = false; }
     const bool names = opt.names || (p.help && run_ != Run::Done);
     view_.layout(score_, ImGui::GetContentRegionAvail().x - px(6), px(static_cast<float>(opt.space)), names, static_cast<Naming>(opt.naming));
+    // Tela baixa: encolhe ate as duas pautas caberem inteiras.
+    float top0, bottom0;
+    view_.systemSpan(0, top0, bottom0);
+    const float room = ImGui::GetWindowHeight() - px(24);
+    if (score_.staves == 2 && bottom0 - top0 > room)
+        view_.layout(score_, ImGui::GetContentRegionAvail().x - px(6), std::max(px(6), px(static_cast<float>(opt.space)) * room / (bottom0 - top0)), names, static_cast<Naming>(opt.naming));
     const ImVec2 o = ImGui::GetCursorScreenPos();
     ImDrawList* dl = ImGui::GetWindowDrawList();
     double tick = -1;

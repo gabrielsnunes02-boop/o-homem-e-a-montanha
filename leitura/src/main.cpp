@@ -208,7 +208,7 @@ int selfTest(const std::string& assets, FILE* log) {
         check(io.host.loadState() == 2, inst ? "Rhodes carregado" : "piano carregado");
         // Agenda uma nota e um clique e renderiza em tempo simulado.
         std::vector<float> buf(960);
-        io.host.engine.render(buf.data(), 480);
+        for (int b = 0; b < 800; ++b) io.host.engine.render(buf.data(), 480);  // 8 s: a reverberacao do timbre anterior acaba
         io.play({{0.1, 0x90, 60, 90}, {0.5, 0x80, 60, 0}}, {});
         float before = 0, after = 0;
         for (int b = 0; b < 60; ++b) {
