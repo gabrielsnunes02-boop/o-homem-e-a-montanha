@@ -1,0 +1,300 @@
+# Módulo 2 — A clave de fá
+
+modulo: 2 | A clave de fá | A mão esquerda na pauta, do Fá de referência ao Dó central, e as duas pautas do piano.
+
+licao: 2.1 | Clave de fá e o Fá de referência
+
+pagina: A clave de fá
+p: A mão esquerda costuma ler outra clave: a **clave de fá**. Os dois pontinhos dela ficam em volta da 4ª linha.
+p: Essa linha é o Fá (F) que está quatro teclas brancas abaixo do Dó (C) central. É a nota de referência desta clave.
+ponte: É o F que você toca como baixo do acorde de F com a esquerda. Agora você sabe onde ele mora na pauta.
+partitura: O Fá na 4ª linha, entre os dois pontinhos.
+clave: fa
+bpm: 60
+me: F3w
+fim
+
+pagina: Os vizinhos do Fá
+p: O **Mi (E)** fica no 3º espaço, logo abaixo do Fá. O **Sol (G)** fica no 4º espaço, logo acima.
+p: Subir na pauta continua sendo ir para a direita no teclado, e descer, ir para a esquerda.
+dica: Leia sempre a clave antes da nota. A mesma posição na pauta tem outro nome na clave de fá.
+partitura: Mi, Fá, Sol, com os dedos da esquerda.
+clave: fa
+bpm: 60
+me: E3q_3 F3q_2 G3q_1 F3q | E3h F3h
+fim
+
+exercicio: sorteio | Mi, Fá e Sol com ajuda
+instrucao: Leia o cartão na clave de fá e toque a tecla. O nome aparece como apoio.
+clave: fa
+itens: E3 F3 G3
+quantidade: 15
+ajuda: sim
+
+exercicio: quiz | Clave de fá
+instrucao: Responda às perguntas.
+pergunta: Qual linha a clave de fá marca com os dois pontinhos?
+certa: A 4ª linha, onde fica o Fá
+errada: A 2ª linha
+errada: A 3ª linha
+pergunta: Qual é esta nota?
+partitura:
+clave: fa
+bpm: 60
+me: F3w
+fim
+certa: Fá
+errada: Mi
+errada: Sol
+pergunta: E esta, no espaço logo acima do Fá?
+partitura:
+clave: fa
+bpm: 60
+me: G3w
+fim
+certa: Sol
+errada: Fá
+errada: Mi
+pergunta: E esta, no espaço logo abaixo do Fá?
+partitura:
+clave: fa
+bpm: 60
+me: E3w
+fim
+certa: Mi
+errada: Sol
+errada: Fá
+
+exercicio: tocar | Em torno do Fá
+instrucao: Dedo 2 no Fá, com o 3 no Mi e o 1 no Sol. A melodia gira em volta do Fá e termina nele.
+partitura:
+clave: fa
+bpm: 60
+me: F3q_2 G3q F3q E3q | F3q G3q F3h | E3q F3q G3q F3q | E3q E3q F3h
+fim
+
+exercicio: sorteio | Mi, Fá e Sol sem ajuda
+instrucao: Agora sem o nome. Leia a posição na clave de fá e toque.
+clave: fa
+itens: E3 F3 G3
+quantidade: 20
+
+licao: 2.2 | Dó a Sol na mão esquerda
+
+pagina: A posição da esquerda
+p: Na clave de fá, as cinco notas da posição são: Dó no 2º espaço, Ré (D) na 3ª linha, Mi no 3º espaço, Fá na 4ª linha e Sol no 4º espaço.
+p: Os dedos da esquerda ficam ao contrário dos da direita: 5 no Dó, 4 no Ré, 3 no Mi, 2 no Fá e 1 no Sol.
+ponte: Dó, Mi e Sol, a tríade de C que você toca com a esquerda, ocupam três espaços seguidos: o 2º, o 3º e o 4º. É o mesmo acorde da direita, com outro desenho.
+partitura: Dó, Mi e Sol em espaços seguidos.
+clave: fa
+bpm: 60
+me: C3q_5 E3q G3h | G3q E3q C3h
+fim
+
+pagina: Outra clave, outro desenho
+p: Na clave de sol, o Dó estava numa linha. Na clave de fá, está num espaço. Quando a clave muda, o desenho de linhas e espaços muda junto.
+p: Por isso, leia a clave antes da nota. O que vale numa pauta não se copia para a outra.
+dica: Use o Fá da 4ª linha como âncora. Dali, conte para cima e para baixo, alternando linha e espaço.
+partitura: A escada de Dó a Sol na clave de fá.
+clave: fa
+bpm: 60
+me: C3q_5 D3q E3q F3q | G3q F3q E3q D3q | C3w
+fim
+
+exercicio: sorteio | Dó e Ré com ajuda
+instrucao: Leia o cartão na clave de fá e toque a tecla. O nome aparece como apoio.
+clave: fa
+itens: C3 D3
+quantidade: 15
+ajuda: sim
+
+exercicio: quiz | A posição da esquerda
+instrucao: Responda às perguntas.
+pergunta: Qual é esta nota?
+partitura:
+clave: fa
+bpm: 60
+me: C3w
+fim
+certa: Dó
+errada: Ré
+errada: Mi
+pergunta: E esta?
+partitura:
+clave: fa
+bpm: 60
+me: D3w
+fim
+certa: Ré
+errada: Dó
+errada: Fá
+pergunta: Na clave de fá, o Dó da posição fica
+certa: Num espaço
+errada: Numa linha
+errada: Numa linha suplementar
+pergunta: Na posição da esquerda, qual dedo toca o Sol?
+certa: O 1 (polegar)
+errada: O 5 (mindinho)
+errada: O 3 (médio)
+
+exercicio: sorteio | Dó a Sol na esquerda, sem ajuda
+instrucao: Misture as cinco notas na clave de fá. Leia a posição e toque.
+clave: fa
+itens: C3 D3 E3 F3 G3
+quantidade: 20
+
+exercicio: tocar | Mary Had a Little Lamb na esquerda
+instrucao: A melodia da lição 1.4, agora uma oitava abaixo e com a mão esquerda. Dedo 3 no Mi; o polegar toca o Sol no compasso 4.
+partitura:
+clave: fa
+bpm: 72
+me: E3q_3 D3q C3q D3q | E3q E3q E3h | D3q D3q D3h | E3q G3q_1 G3h | E3q_3 D3q C3q D3q | E3q E3q E3q E3q | D3q D3q E3q D3q | C3w
+fim
+
+licao: 2.3 | Lá, Si e Dó: chegando ao Dó central
+
+pagina: Subindo a partir do Sol
+p: O **Lá (A)** fica na 5ª linha, a de cima. O **Si (B)** fica no espaço logo acima da pauta. O Dó fica numa linha suplementar acima.
+p: Esse Dó é o Dó central, a mesma tecla que na clave de sol ficava abaixo da pauta.
+ponte: O acorde de F, com F, A e C, ocupa linhas seguidas: a 4ª, a 5ª e a suplementar. Quando você vê três linhas seguidas na esquerda, pense em F.
+partitura: O acorde de F aberto: Fá, Lá e Dó em linhas seguidas.
+clave: fa
+bpm: 60
+me: F3q_5 A3q_3 C4h_1 | C4q A3q F3h
+fim
+
+pagina: A mão sobe de posição
+p: Para tocar de Fá a Dó, a mão esquerda sobe: 5 no Fá, 4 no Sol, 3 no Lá, 2 no Si e 1 no Dó. É uma mudança de posição e o número do dedo avisa.
+dica: Antes de começar, olhe a nota de chegada. Mova a mão inteira sem esticar o dedo 1.
+partitura: Lá, Si e Dó, subindo e descendo.
+clave: fa
+bpm: 60
+me: A3q_3 B3q C4q B3q | A3w
+fim
+
+exercicio: sorteio | Lá, Si e Dó com ajuda
+instrucao: Leia o cartão na clave de fá e toque a tecla. O nome aparece como apoio.
+clave: fa
+itens: A3 B3 C4
+quantidade: 15
+ajuda: sim
+
+exercicio: quiz | Chegando ao Dó central
+instrucao: Responda às perguntas.
+pergunta: Qual é esta nota?
+partitura:
+clave: fa
+bpm: 60
+me: A3w
+fim
+certa: Lá
+errada: Sol
+errada: Si
+pergunta: E esta, no espaço acima da pauta?
+partitura:
+clave: fa
+bpm: 60
+me: B3w
+fim
+certa: Si
+errada: Lá
+errada: Dó central
+pergunta: E esta, na linha suplementar?
+partitura:
+clave: fa
+bpm: 60
+me: C4w
+fim
+certa: Dó central
+errada: Si
+errada: Lá
+pergunta: Onde fica o Dó central na clave de fá?
+certa: Numa linha suplementar acima da pauta
+errada: Numa linha suplementar abaixo da pauta
+errada: Na 5ª linha
+
+exercicio: sorteio | Esquerda inteira, sem ajuda
+instrucao: Misture as notas de Dó grave a Dó central na clave de fá.
+clave: fa
+itens: C3 D3 E3 F3 G3 A3 B3 C4
+quantidade: 20
+
+exercicio: tocar | A esquerda sobe
+instrucao: Comece com o dedo 3 no Lá. A posição vai de Fá a Dó; o 5 toca o Fá, o 1 toca o Dó.
+partitura:
+clave: fa
+bpm: 66
+me: A3q_3 B3q C4q B3q | A3q G3q A3h | A3q B3q C4q B3q | A3q G3q F3h | F3q G3q A3q B3q | C4q B3q A3q G3q | A3q G3q F3q G3q | F3w
+fim
+
+licao: 2.4 | O sistema de piano: duas pautas
+
+pagina: Duas pautas ligadas
+p: Na música de piano, as duas pautas vêm ligadas por uma chave, uma sobre a outra. A de cima tem a clave de sol e é da mão direita. A de baixo tem a clave de fá e é da mão esquerda.
+p: O que está na mesma vertical soa ao mesmo tempo. Por enquanto as mãos se alternam: quando uma toca, a outra descansa.
+ponte: É o teclado desenhado de cima para baixo: o agudo em cima, o grave embaixo, como estão as suas mãos.
+partitura: A direita toca; depois a esquerda responde.
+clave: duas
+bpm: 60
+md: E4q F4q G4q E4q | rw
+me: rw | C3q E3q G3h
+fim
+
+pagina: Pausa e Dó central
+p: O símbolo pendurado na linha é uma **pausa**, um silêncio. A pausa de semibreve ocupa um compasso inteiro de 4/4. As outras pausas ficam para o módulo 3.
+p: O Dó central pode aparecer nas duas pautas, abaixo da de sol ou acima da de fá. É a mesma tecla.
+dica: Siga a mão ativa. Onde há notas, os olhos vão; a pausa avisa que o outro lado pode ser ignorado por enquanto.
+partitura: O mesmo Dó central, escrito de duas formas.
+clave: duas
+bpm: 60
+md: C4w | rw
+me: rw | C4w
+fim
+
+exercicio: quiz | Ler as duas pautas
+instrucao: Responda às perguntas.
+pergunta: Qual mão toca a pauta de cima, com a clave de sol?
+certa: A direita
+errada: A esquerda
+errada: As duas ao mesmo tempo
+pergunta: No trecho abaixo, qual mão toca no 1º compasso?
+partitura:
+clave: duas
+bpm: 60
+md: rw | E4w
+me: C3w | rw
+fim
+certa: A esquerda
+errada: A direita
+errada: As duas
+pergunta: Para a mão que tem uma pausa de semibreve num compasso, o que fazer?
+certa: Ficar em silêncio durante o compasso inteiro
+errada: Tocar a nota mais próxima
+errada: Repetir a nota anterior
+pergunta: Onde pode ser escrito o Dó central?
+certa: Abaixo da pauta de sol ou acima da pauta de fá
+errada: Só na pauta de sol
+errada: Só na pauta de fá
+
+exercicio: sorteio | Duas pautas, sem ajuda
+instrucao: As notas aparecem na pauta certa para cada mão. Leia a clave, ache a tecla e toque.
+clave: duas
+itens: C3 E3 G3 A3 B3 D4 E4 F4 G4
+quantidade: 20
+
+exercicio: tocar | Pergunta e resposta
+instrucao: A direita pergunta, a esquerda responde uma oitava abaixo. Só uma mão toca por vez; a outra espera. Mude de mão com o dedo indicado.
+partitura:
+clave: duas
+bpm: 66
+md: C4q_1 D4q E4q C4q | G4h E4h | rw | rw
+me: rw | rw | C3q_5 D3q E3q C3q | G3h_1 E3h
+md: E4q F4q G4q E4q | D4q E4q C4h | rw | rw
+me: rw | rw | E3q_3 F3q G3q E3q | D3q E3q C3h
+md: G4q F4q E4q D4q | C4q E4q G4h | rw | rw
+me: rw | rw | G3q_1 F3q E3q D3q | C3w
+fim
+
+exercicio: leitura | Leitura nova
+instrucao: Música inédita, gerada na hora. Olhe a clave, a primeira nota e o desenho antes de começar.
+nivel: 1

@@ -5,6 +5,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -44,6 +45,11 @@ public:
     ~PianoHost();
 
     PianoEngine engine;
+
+    // Ganchos opcionais (usados pelo Partitura MIDI); defina antes de startAudio/scanMidi.
+    std::function<void(uint8_t, uint8_t, uint8_t)> onMidi;       // thread do winmm
+    std::function<void(uint32_t, float)> beforeRender;            // thread de audio
+    std::function<void(float*, uint32_t, float)> afterRender;     // thread de audio
 
     // Audio
     std::vector<std::string> outputDevices();

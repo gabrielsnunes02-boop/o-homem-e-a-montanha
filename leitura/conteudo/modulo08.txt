@@ -1,0 +1,260 @@
+modulo: 8 | Duas mãos juntas | Direita e esquerda no mesmo compasso, começando pela esquerda mais simples.
+
+licao: 8.1 | Esquerda em semibreves
+pagina: Uma nota longa embaixo
+p: Agora as duas mãos tocam ao mesmo tempo. A direita faz a melodia, como já fazia. A esquerda segura uma nota longa por compasso: uma semibreve, quatro tempos.
+p: As duas pautas são ligadas pela chave e pelas barras de compasso. O que está na mesma vertical soa junto.
+ponte: A semibreve embaixo é o baixo do acorde da cifra. Em C a esquerda segura Dó; em F segura Fá; em G segura Sol.
+partitura: Melodia em Dó sobre um baixo longo
+clave: duas
+compasso: 4/4
+bpm: 60
+md: "C" C4q_1 D4q E4q F4q | "C" G4h E4h
+me: C3w_5 | C3w
+fim
+pagina: Como estudar
+p: Primeiro a esquerda sozinha: é só uma nota por compasso. Depois a direita sozinha. Só então junte, bem devagar.
+p: Na primeira nota de cada compasso as duas mãos descem juntas. Depois a esquerda fica quieta, pressionada, e a direita continua.
+dica: Se a esquerda soltar cedo, volte e conte mentalmente "1, 2, 3, 4" só com ela, depois com a direita por cima.
+
+exercicio: quiz | O que toca junto?
+instrucao: Olhe a vertical entre as duas pautas antes de responder.
+pergunta: Neste compasso, quantas notas a esquerda toca?
+partitura: Um compasso com as duas mãos
+clave: duas
+compasso: 4/4
+bpm: 60
+md: C4q D4q E4q F4q
+me: C3w
+fim
+certa: Uma
+errada: Quatro
+errada: Duas
+pergunta: O que a esquerda faz enquanto a direita toca quatro semínimas?
+certa: Mantém a tecla pressionada por quatro tempos
+errada: Solta a tecla depois do primeiro tempo
+errada: Toca de novo a cada tempo
+pergunta: Duas notas escritas na mesma vertical, uma em cada pauta, devem ser tocadas...
+certa: Ao mesmo tempo
+errada: A de cima primeiro
+errada: A de baixo primeiro
+
+exercicio: tocar | Melodia com baixo longo
+instrucao: Direita na melodia, esquerda em semibreves. Confira a esquerda antes de juntar as mãos.
+partitura: Peça em Dó
+clave: duas
+compasso: 4/4
+bpm: 60
+md: "C" C4q_1 D4q E4q F4q | "C" G4h E4h | "F" A4q_5 G4q F4q E4q | "G" F4q E4q D4h
+md: "C" C4q_1 E4q G4q E4q | "F" F4q A4q C5h | "G" B4q A4q G4q F4q | "C" C4w
+me: C3w_5 | C3w | F3w | G2w
+me: C3w | F3w | G2w | C3w
+fim
+
+exercicio: tocar | Canção em Sol
+instrucao: Atenção ao Fá sustenido da armadura. A esquerda muda de nota no terceiro compasso.
+partitura: Peça em Sol maior
+clave: duas
+tom: G
+compasso: 4/4
+bpm: 60
+md: "G" G4q_1 A4q B4q D5q | "G" B4h G4h | "C" C5q B4q A4q G4q | "D" A4q F#4q D4h
+md: "G" G4q B4q D5q B4q | "C" E5q D5q C5h | "D" A4q F#4q G4q A4q | "G" G4w
+me: G2w_5 | G2w | C3w | D3w
+me: G2w | C3w | D3w | G2w
+fim
+
+licao: 8.2 | Esquerda em mínimas e semínimas
+pagina: Duas notas por compasso
+p: A esquerda agora toca mais de uma nota por compasso. Em mínimas, são duas por compasso: uma no tempo 1 e outra no tempo 3. O baixo mais comum é fundamental e quinta.
+p: Enquanto a esquerda toca a segunda mínima, a direita pode estar no meio de uma frase. Procure os pontos em que as duas notas caem juntas.
+ponte: Alternar fundamental e quinta é o que você faz no baixo de uma balada. Em C são Dó e Sol.
+partitura: Baixo em mínimas: fundamental e quinta
+clave: duas
+compasso: 4/4
+bpm: 66
+md: "C" G4q E4q C4q E4q | "G" B4q A4q G4h
+me: C3h_1 G2h_5 | G2h D3h
+fim
+pagina: Quatro notas na esquerda
+p: Em semínimas a esquerda toca uma nota por tempo. Pode ser um arpejo, como o baixo de Alberti, ou notas repetidas.
+p: Conte com a esquerda: ela marca o pulso. A direita, em mínimas, encaixa em cima.
+dica: Se perder o fio, pare só a direita e deixe a esquerda continuar sozinha. Depois reentre num tempo forte.
+partitura: Alberti na esquerda, mínimas na direita
+clave: duas
+compasso: 4/4
+bpm: 66
+md: "C" G4h E4h | "Am" A4h C5h
+me: C3q_5 G3q E3q G3q | A2q E3q C3q E3q
+fim
+
+exercicio: quiz | Quantas notas?
+instrucao: Conte as notas de cada mão e responda.
+pergunta: Num compasso 4/4, a esquerda tem duas mínimas. Em quais tempos ela toca?
+certa: 1 e 3
+errada: 1 e 2
+errada: 2 e 4
+pergunta: Qual é o baixo de fundamental e quinta do acorde de G, na esquerda?
+certa: Sol e Ré
+errada: Sol e Si
+errada: Sol e Fá
+pergunta: Quantas notas a esquerda toca em dois compassos de Alberti (quatro semínimas por compasso)?
+certa: Oito
+errada: Quatro
+errada: Dezesseis
+
+exercicio: tocar | Hino com baixo em mínimas
+instrucao: A esquerda alterna fundamental e quinta. Procure onde as duas mãos tocam juntas.
+partitura: Melodia em Dó com baixo de quinta
+clave: duas
+compasso: 4/4
+bpm: 66
+md: "C" E4q_1 G4q C5q G4q | "G" B4q A4q G4h | "Am" A4q C5q E5q C5q | "F" A4q G4q F4h
+md: "C" E4q G4q C5q G4q | "G" B4q A4q G4h | "F" A4q G4q F4h | "C" C5w
+me: C3h_1 G2h_5 | G2h D3h | A2h E3h | F3h C3h
+me: C3h G2h | G2h D3h | F3h C3h | C3w
+fim
+
+exercicio: tocar | Alberti com melodia
+instrucao: Esquerda em semínimas (Alberti), direita em mínimas. Mantenha a esquerda regular.
+partitura: Mínimas na direita, Alberti na esquerda
+clave: duas
+compasso: 4/4
+bpm: 66
+md: "C" G4h E4h | "Am" A4h C5h | "F/C" A4h F4h | "G" D5h B4h
+md: "C" E4h G4h | "F/C" A4h C5h | "G" B4h D5h | "C" C5w
+me: C3q_5 G3q E3q G3q | A2q E3q C3q E3q | C3q A3q F3q A3q | G2q D3q B2q D3q
+me: C3q G3q E3q G3q | C3q A3q F3q A3q | G2q D3q B2q D3q | C3+E3+G3w
+fim
+
+licao: 8.3 | Movimento paralelo e contrário
+pagina: As duas mãos na mesma direção ou em direções opostas
+p: No movimento paralelo as duas mãos sobem juntas ou descem juntas. No movimento contrário uma sobe enquanto a outra desce.
+p: Na pauta, o paralelo mostra duas linhas que correm no mesmo sentido. O contrário parece uma tesoura que abre ou fecha.
+ponte: Quando você troca de acorde e a esquerda desce enquanto a direita sobe, está usando movimento contrário. Aqui ele passa a ser visível.
+partitura: Paralelo: as duas mãos sobem juntas, a uma oitava de distância
+clave: duas
+compasso: 4/4
+bpm: 60
+md: C4q_1 D4q E4q F4q | G4w
+me: C3q_5 D3q E3q F3q | G3w
+fim
+pagina: Movimento contrário
+p: Aqui as duas mãos saem do mesmo Dó e se afastam: a direita sobe, a esquerda desce. Depois voltam a se aproximar.
+p: Esse movimento é bom para ler, porque cada mão vai para um lado. Se uma errou, a outra denuncia.
+dica: Olhe o ponto onde as notas se afastam mais. É o meio do desenho e ajuda a seguir sem olhar o teclado.
+partitura: Contrário: abre a partir do Dó central
+clave: duas
+compasso: 4/4
+bpm: 60
+md: C4q_1 D4q E4q F4q | G4q F4q E4q D4q
+me: C4q_1 B3q A3q G3q | F3q G3q A3q B3q
+fim
+
+exercicio: quiz | Paralelo ou contrário?
+instrucao: Olhe a direção das duas mãos em cada trecho.
+pergunta: Que movimento é este?
+partitura: Trecho de dois compassos
+clave: duas
+compasso: 4/4
+bpm: 60
+md: C4q D4q E4q F4q | G4q F4q E4q D4q
+me: C3q D3q E3q F3q | G3q F3q E3q D3q
+fim
+certa: Paralelo
+errada: Contrário
+errada: As mãos ficam paradas
+pergunta: E este?
+partitura: Trecho de um compasso
+clave: duas
+compasso: 4/4
+bpm: 60
+md: G4q F4q E4q D4q
+me: C3q D3q E3q F3q
+fim
+certa: Contrário
+errada: Paralelo
+errada: As mãos ficam paradas
+pergunta: No movimento contrário, quando a direita sobe, a esquerda...
+certa: Desce
+errada: Também sobe
+errada: Fica parada
+
+exercicio: tocar | Mãos paralelas
+instrucao: A esquerda copia a direita uma oitava abaixo. Conte quatro tempos e mantenha as duas juntas.
+partitura: Melodia dobrada em oitava
+clave: duas
+compasso: 4/4
+bpm: 60
+md: "C" C4q_1 D4q E4q F4q | "C" G4h E4h | "F" A4q G4q F4q E4q | "G" D4h G4h
+md: "C" E4q F4q G4q A4q | "G" B4h G4h | "Dm" A4q G4q F4q D4q | "C" C4w
+me: C3q_5 D3q E3q F3q | G3h E3h | A3q G3q F3q E3q | D3h G3h
+me: E3q F3q G3q A3q | B3h G3h | A3q G3q F3q D3q | C3w
+fim
+
+exercicio: tocar | Mãos que se afastam e se encontram
+instrucao: Quando uma mão sobe, a outra desce. Leia as duas pautas juntas.
+partitura: Movimento contrário em Dó
+clave: duas
+compasso: 4/4
+bpm: 60
+md: "C" C4q_1 D4q E4q F4q | "C" G4h E4h | F4q G4q A4q B4q | "C" C5h G4h
+md: A4q G4q F4q E4q | "G" D4h G4h | "G7" F4h D4h | "C" C4w
+me: C4q_1 B3q A3q G3q | E3h G3h | F3q E3q D3q C3q | C3h E3h
+me: C3q D3q E3q F3q | G3h D3h | G2h B2h | C3w
+fim
+
+licao: 8.4 | Peças curtas com as duas mãos
+pagina: Preparar antes de tocar
+p: Antes da primeira nota, olhe a armadura, o compasso e o ritmo mais difícil. Depois confira a posição das duas mãos.
+p: Estude por frases de dois compassos. Direita, esquerda, junto. Quando uma frase estiver firme, passe para a seguinte.
+ponte: Você já faz isso quando aprende uma música por cifra: ouve o tom, acha o primeiro acorde e vai por frases.
+partitura: Frase de dois compassos em Fá maior
+clave: duas
+tom: F
+compasso: 3/4
+bpm: 80
+md: "F" A4q_3 C5q A4q | "F" F4q G4q A4q
+me: F3h. | F3h.
+fim
+pagina: 6/8 com as duas mãos
+p: Em 6/8 a esquerda costuma tocar duas semínimas pontuadas por compasso. Cada uma dura três colcheias.
+p: Sinta dois grandes pulsos por compasso, e não seis pequenos. As colcheias da direita se encaixam dentro deles.
+partitura: A esquerda marca dois pulsos; a direita preenche
+clave: duas
+tom: Am
+compasso: 6/8
+bpm: 84
+md: "Am" A4q._1 C5q. | "Am" E5q. C5e B4e A4e
+me: A2q._5 E3q. | A2q. E3q.
+fim
+
+exercicio: tocar | Valsa curta em Fá
+instrucao: Armadura de Fá maior: o Si é bemol. A esquerda segura uma mínima pontuada por compasso.
+partitura: Valsa original
+clave: duas
+tom: F
+compasso: 3/4
+bpm: 80
+md: "F" A4q_3 C5q A4q | "F" F4q G4q A4q | "C" G4q E4q G4q | "C" C5h.
+md: "F" A4q C5q F5q | "Bb" D5q Bb4q D5q | "C7" Bb4q A4q G4q | "F" F4h.
+me: F3h._5 | F3h. | C3h. | C3h.
+me: F3h. | Bb2h. | C3h. | F3h.
+fim
+
+exercicio: tocar | Barcarola em 6/8
+instrucao: Conte dois pulsos por compasso. Direita e esquerda se encontram no início de cada pulso.
+partitura: Barcarola original em Lá menor
+clave: duas
+tom: Am
+compasso: 6/8
+bpm: 84
+md: "Am" A4q._1 C5q. | "Am" E5q. C5e B4e A4e | "F" A4q. F4q. | "G" B4e A4e G4e D4q.
+md: "Am" A4q. C5q. | "Dm" D5q. A4q. | "G" B4e D5e G5e D5q. | "Am" A4h.
+me: A2q._5 E3q. | A2q. E3q. | F3q. C3q. | G2q. D3q.
+me: A2q. E3q. | D3q. A2q. | G2q. D3q. | A2h.
+fim
+
+exercicio: leitura | Leitura nova, nível 5
+instrucao: Música inédita com as duas mãos. Olhe tom, compasso e ritmo mais difícil, e toque sem parar.
+nivel: 5

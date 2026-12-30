@@ -1,0 +1,30 @@
+PARTITURA MIDI - aprenda a ler partitura tocando
+
+1. Extraia a pasta inteira do zip.
+2. Conecte o teclado controlador na USB.
+3. Abra PartituraMIDI.exe. Se o Windows mostrar "O Windows protegeu o computador",
+   clique em "Mais informacoes" e "Executar assim mesmo" (o programa nao tem assinatura paga).
+
+COMO ESTUDAR
+- Trilha: 12 modulos, do zero ate jazz. "Continuar" abre a proxima licao.
+- Tocar sem pressa: a musica espera voce acertar cada nota.
+- Tocar no tempo: conta um compasso e anda sozinha. Verde = certo, amarelo = fora do
+  tempo, vermelho = perdida. "Correcao ao vivo" liga e desliga as cores.
+- Uma licao fica dominada com 80% ou mais.
+- Treino livre: musica inedita a cada vez, em 8 niveis, e notas sorteadas.
+- 15 a 20 minutos por dia rendem mais que duas horas no domingo.
+
+SE ELE DISSER QUE VOCE ESTA SEMPRE ATRASADO
+Ajustes > Calibrar.
+
+SE O SOM ESTALAR OU ATRASAR
+Ajustes > buffer (aumente se estalar) ou Modo exclusivo (menor atraso).
+Feche outros programas que usem o mesmo teclado MIDI, como o Piano MIDI:
+no Windows, em geral so um programa por vez recebe o teclado.
+
+Seu progresso fica em %APPDATA%\PartituraMIDI\progresso.txt.
+
+CREDITOS
+Piano: Salamander Grand Piano V3, Alexander Holm (CC-BY 3.0)
+Rhodes: jRhodes3c, Jeff Learman (CC BY-NC-SA 4.0, uso nao comercial)
+Notacao musical: Bravura, Steinberg (SIL OFL 1.1). Texto: IBM Plex Sans (SIL OFL 1.1)

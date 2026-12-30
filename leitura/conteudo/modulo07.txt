@@ -1,0 +1,248 @@
+modulo: 7 | Acordes na pauta | Os acordes que você já toca por cifra, agora escritos nota por nota.
+
+licao: 7.1 | Tríade em bloco
+pagina: Três notas empilhadas
+p: Uma tríade escrita em bloco são três notas na mesma vertical, tocadas juntas. Na pauta, cada nota fica a uma terça da outra: ou as três em linhas, ou as três em espaços.
+p: Quando a nota de baixo está numa linha, as três estão em linhas. Quando está num espaço, as três estão em espaços. É esse desenho de pilha que você vai reconhecer de longe.
+ponte: A nota de baixo é a fundamental, a letra da cifra. Em C a nota de baixo é Dó; em Am é Lá; em G é Sol.
+partitura: C, F, G e Am em bloco: ouça cada um
+clave: sol
+compasso: 4/4
+bpm: 60
+md: C4+E4+G4w | F4+A4+C5w | G4+B4+D5w | A4+C5+E5w
+fim
+pagina: Lendo o desenho
+p: C e G têm as três notas nas linhas (o C usa uma linha suplementar embaixo). F e Am têm as três nos espaços.
+p: Não precisa soletrar cada nota. Veja onde a nota de baixo está, ache o nome dela e monte o acorde que você já conhece.
+dica: Toque com os dedos 1, 3 e 5. A mão fica parada em formato de acorde, sem esticar.
+partitura: C, F, G e Am em mínimas, com a cifra sobre cada acorde
+clave: sol
+compasso: 4/4
+bpm: 60
+md: "C" C4+E4+G4h "F" F4+A4+C5h | "G" G4+B4+D5h "Am" A4+C5+E5h
+fim
+
+exercicio: quiz | Qual é o acorde?
+instrucao: Olhe a pauta e escolha a cifra que corresponde.
+pergunta: Qual é este acorde?
+partitura: Um acorde em bloco
+clave: sol
+compasso: 4/4
+bpm: 60
+md: F4+A4+C5w
+fim
+certa: F
+errada: C
+errada: G
+errada: Am
+pergunta: E este?
+partitura: Outro acorde em bloco
+clave: sol
+compasso: 4/4
+bpm: 60
+md: A4+C5+E5w
+fim
+certa: Am
+errada: Dm
+errada: Em
+errada: A
+pergunta: Numa tríade em bloco com a fundamental numa linha, onde ficam as outras duas notas?
+certa: Também em linhas
+errada: Nos espaços
+errada: Uma em linha e outra em espaço
+
+exercicio: sorteio | Cartões de acorde
+instrucao: Leia cada cartão e toque o acorde com a mão direita. Vá sem pressa e acerte antes de acelerar.
+clave: sol
+itens: C4+E4+G4:C F4+A4+C5:F G4+B4+D5:G A4+C5+E5:Am
+quantidade: 20
+ajuda: sim
+
+exercicio: tocar | Quatro acordes em bloco
+instrucao: Toque os acordes com a mão direita, um por compasso, sustentando até o próximo.
+partitura: Progressão simples em Dó
+clave: sol
+compasso: 4/4
+bpm: 60
+md: "C" C4+E4+G4w | "Am" A4+C5+E5w | "F" F4+A4+C5w | "G" G4+B4+D5w
+md: "C" C4+E4+G4w | "F" F4+A4+C5w | "G" G4+B4+D5w | "C" C4+E4+G4w
+fim
+
+licao: 7.2 | Inversões
+pagina: O mesmo acorde, outra ordem
+p: Inverter um acorde é mudar qual nota fica embaixo; as três notas são as mesmas. C com Mi embaixo (E, G, C) é a primeira inversão. C com Sol embaixo (G, C, E) é a segunda.
+p: Na pauta, a posição fundamental tem duas terças empilhadas. Nas inversões aparece um salto de 4ª: na primeira, entre as duas notas de cima; na segunda, entre as duas de baixo.
+ponte: Na cifra a inversão aparece como baixo: C/E é C com Mi embaixo, C/G é C com Sol embaixo.
+partitura: C, C/E e C/G
+clave: sol
+compasso: 4/4
+bpm: 60
+md: "C" C4+E4+G4w | "C/E" E4+G4+C5w | "C/G" G4+C5+E5w
+fim
+pagina: Achando o salto de 4ª
+p: Procure o intervalo maior entre duas notas vizinhas do acorde. Se está em cima, é primeira inversão. Se está embaixo, é segunda.
+p: Depois olhe a nota mais baixa para saber o nome. Ela é o baixo da cifra, depois da barra.
+dica: Inversões servem para o acorde seguinte ficar perto do anterior. Troque de acorde mexendo o mínimo possível.
+partitura: F/A, F/C, G/B e G/D
+clave: sol
+compasso: 4/4
+bpm: 60
+md: "F/A" A3+C4+F4w | "F/C" C4+F4+A4w | "G/B" B3+D4+G4w | "G/D" D4+G4+B4w
+fim
+
+exercicio: quiz | Qual inversão?
+instrucao: Veja onde está o salto de 4ª e escolha a resposta.
+pergunta: Em qual posição está este acorde de C?
+partitura: Acorde de C
+clave: sol
+compasso: 4/4
+bpm: 60
+md: E4+G4+C5w
+fim
+certa: Primeira inversão (C/E)
+errada: Posição fundamental (C)
+errada: Segunda inversão (C/G)
+pergunta: E este acorde de C?
+partitura: Acorde de C
+clave: sol
+compasso: 4/4
+bpm: 60
+md: G4+C5+E5w
+fim
+certa: Segunda inversão (C/G)
+errada: Primeira inversão (C/E)
+errada: Posição fundamental (C)
+pergunta: Qual é a cifra deste acorde?
+partitura: Acorde de F
+clave: sol
+compasso: 4/4
+bpm: 60
+md: C4+F4+A4w
+fim
+certa: F/C
+errada: F/A
+errada: F
+errada: C/F
+
+exercicio: sorteio | Inversões sorteadas
+instrucao: Leia cada cartão, ache o baixo e toque o acorde com a mão direita.
+clave: sol
+itens: C4+E4+G4:C E4+G4+C5:C/E G4+C5+E5:C/G C4+F4+A4:F/C A3+C4+F4:F/A B3+D4+G4:G/B D4+G4+B4:G/D C4+E4+A4:Am/C E4+A4+C5:Am/E
+quantidade: 20
+
+exercicio: tocar | Acordes pertinho
+instrucao: Troque de acorde mexendo o mínimo de dedos. Note quais notas ficam paradas de um compasso para o outro.
+partitura: Progressão com inversões
+clave: sol
+compasso: 4/4
+bpm: 60
+md: "C" C4+E4+G4w | "F/C" C4+F4+A4w | "C" C4+E4+G4w | "G/B" B3+D4+G4w
+md: "Am/C" C4+E4+A4w | "F/C" C4+F4+A4w | "G/B" B3+D4+G4w | "C" C4+E4+G4w
+fim
+
+licao: 7.3 | Arpejos e baixo de Alberti
+pagina: Arpejo: o acorde em fila
+p: Arpejar é tocar as notas do acorde uma de cada vez, em vez de juntas. Na pauta as notas ficam lado a lado, e o desenho sobe ou desce em terças.
+p: Dentro de cada compasso, o acorde é o mesmo. A cifra vale até a barra seguinte. Quando o baixo não é a fundamental, a cifra mostra isso, como em Am/C.
+ponte: É o que você faz quando abre um acorde em "dedilhado" no teclado. A diferença é que agora cada nota está escrita.
+partitura: Arpejos de C, Am e G subindo
+clave: sol
+compasso: 4/4
+bpm: 66
+md: "C" C4q_1 E4q G4q C5q | "Am/C" C4q E4q A4q C5q | "G/B" B3q D4q G4q B4q
+fim
+pagina: Baixo de Alberti
+p: É um arpejo de um jeito fixo: nota baixa, nota alta, nota do meio, nota alta. Em C, com a esquerda: Dó, Sol, Mi, Sol.
+p: Soa como um acompanhamento leve de piano clássico. Também funciona bem em baladas.
+dica: Na esquerda, use os dedos 5, 1, 3, 1. O padrão se repete em todo compasso; só o acorde muda.
+partitura: Alberti em C, Am, F/C e G
+clave: fa
+compasso: 4/4
+bpm: 66
+me: "C" C3q_5 G3q E3q G3q | "Am" A2q E3q C3q E3q | "F/C" C3q A3q F3q A3q | "G" G2q D3q B2q D3q
+fim
+
+exercicio: tocar | Arpejos com a mão direita
+instrucao: Toque as notas uma de cada vez, com o pulso firme. Sustente a nota final.
+partitura: Arpejos em Dó com inversões
+clave: sol
+compasso: 4/4
+bpm: 66
+md: "C" C4q_1 E4q G4q E4q | "Am/C" C4q E4q A4q E4q | "F/C" C4q F4q A4q F4q | "G/B" B3q D4q G4q D4q
+md: "C" C4q E4q G4q E4q | "Am/C" C4q E4q A4q E4q | "G/B" B3q D4q G4q D4q | "C" C4+E4+G4w
+fim
+
+exercicio: tocar | Alberti com a mão esquerda
+instrucao: Mão esquerda, na clave de fá. Mantenha as quatro notas iguais em duração.
+partitura: Alberti em C, Am, F/C e G
+clave: fa
+compasso: 4/4
+bpm: 66
+me: "C" C3q_5 G3q E3q G3q | "Am" A2q E3q C3q E3q | "F/C" C3q A3q F3q A3q | "G" G2q D3q B2q D3q
+me: "C" C3q G3q E3q G3q | "Am" A2q E3q C3q E3q | "G" G2q D3q B2q D3q | "C" C3+E3+G3w
+fim
+
+exercicio: quiz | Arpejo ou Alberti?
+instrucao: Reconheça o padrão antes de tocar.
+pergunta: Qual é a ordem das notas de um baixo de Alberti?
+certa: Baixa, alta, meio, alta
+errada: Baixa, meio, alta, meio
+errada: Alta, baixa, alta, meio
+pergunta: Em C, qual é o Alberti da esquerda a partir de Dó?
+certa: Dó, Sol, Mi, Sol
+errada: Dó, Mi, Sol, Mi
+errada: Dó, Sol, Dó, Sol
+
+licao: 7.4 | Melodia e cifra
+pagina: Lead sheet escrita
+p: Num lead sheet há melodia e cifras. Aqui vamos escrever tudo: a direita lê a melodia, a esquerda toca o acorde da cifra em semibreve.
+p: Esta é a única situação deste estágio em que as duas mãos tocam juntas. A esquerda fica quieta, uma nota longa por compasso.
+ponte: A cifra sobre a melodia é o que você já lê. Veja se o acorde escrito na esquerda bate com ela.
+partitura: Melodia com a cifra e o acorde na esquerda
+clave: duas
+compasso: 4/4
+bpm: 66
+md: "C" E4q_1 G4q C5h | "Am/C" C5q B4q A4h
+me: C3+E3+G3w | C3+E3+A3w
+fim
+pagina: Como estudar
+p: Primeiro leia só a esquerda: são acordes que você conhece. Depois só a direita, devagar. Por último, as duas juntas.
+p: Se a melodia falhar, pare e volte uma frase. A esquerda não muda, então ela serve de apoio.
+dica: Sustente a esquerda até a barra. Se levantar cedo, o acorde some debaixo da melodia.
+
+exercicio: quiz | Cifra e esquerda
+instrucao: Confira se o acorde escrito bate com a cifra.
+pergunta: Que cifra corresponde a este acorde da esquerda?
+partitura: Acorde da esquerda
+clave: fa
+compasso: 4/4
+bpm: 60
+me: C3+F3+A3w
+fim
+certa: F/C
+errada: F
+errada: C
+errada: Am/C
+pergunta: Que cifra corresponde a este acorde da esquerda?
+partitura: Acorde da esquerda
+clave: fa
+compasso: 4/4
+bpm: 60
+me: B2+D3+G3w
+fim
+certa: G/B
+errada: G
+errada: B
+errada: G/D
+
+exercicio: tocar | Cantiga da manhã
+instrucao: Direita na melodia, esquerda no acorde em semibreve. Estude as mãos separadas antes de juntar.
+partitura: Melodia original com acordes escritos
+clave: duas
+compasso: 4/4
+bpm: 66
+md: "C" E4q_1 G4q C5h | "Am/C" C5q B4q A4h | "F/C" A4q G4q F4h | "G/B" B4q A4q G4h
+md: "C" E4q G4q E5h | "F/C" F5q E5q C5h | "G/B" D5q B4q G4h | "C" C5w
+me: C3+E3+G3w | C3+E3+A3w | C3+F3+A3w | B2+D3+G3w
+me: C3+E3+G3w | C3+F3+A3w | B2+D3+G3w | C3+E3+G3w
+fim

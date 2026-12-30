@@ -1,0 +1,281 @@
+# Módulo 3 — Ritmo 1
+
+modulo: 3 | Ritmo 1 | Pulso, semínima, mínima e semibreve, compassos, pausas, ponto de aumento e ligadura.
+
+licao: 3.1 | Pulso e as três durações
+
+pagina: O pulso
+p: Ritmo é a duração de cada nota. Ele se apoia no **pulso**: a batida constante que você marca com o pé.
+p: O pulso não acelera nem desacelera. O que muda é quanto cada nota dura em relação a ele.
+ponte: Quando você troca de acorde a cada dois tempos, já está lendo duração: duas batidas de pulso por acorde. A pauta só escreve isso.
+partitura: Uma nota em cada batida de pulso.
+bpm: 60
+md: G4q G4q G4q G4q | G4q G4q G4q G4q
+fim
+
+pagina: Semínima, mínima e semibreve
+item: **Semínima**: bolinha preta com haste. Vale 1 tempo.
+item: **Mínima**: bolinha vazada com haste. Vale 2 tempos.
+item: **Semibreve**: bolinha vazada, sem haste. Vale 4 tempos.
+dica: Conte em voz alta: "1" para a semínima, "1-2" para a mínima, "1-2-3-4" para a semibreve.
+partitura: Um compasso de cada tipo, sempre com 4 tempos.
+bpm: 60
+md: G4q G4q G4h | G4h G4h | G4w
+fim
+
+exercicio: quiz | Valores das figuras
+instrucao: Responda às perguntas.
+pergunta: Quantos tempos vale a mínima?
+certa: 2 tempos
+errada: 1 tempo
+errada: 4 tempos
+pergunta: Qual figura vale 4 tempos?
+certa: A semibreve
+errada: A mínima
+errada: A semínima
+pergunta: Quantas semínimas cabem em uma mínima?
+certa: Duas
+errada: Uma
+errada: Quatro
+pergunta: Quantos tempos tem o compasso abaixo?
+partitura:
+bpm: 60
+md: G4q G4q G4h
+fim
+certa: 4 tempos
+errada: 3 tempos
+errada: 5 tempos
+
+exercicio: ritmo | Bata o pulso
+instrucao: Toque qualquer tecla no ritmo escrito. Conte 1-2-3-4 e deixe cada nota durar o tempo certo.
+partitura:
+bpm: 60
+md: B4q B4q B4q B4q | B4q B4q B4h | B4h B4h | B4w
+fim
+
+exercicio: ritmo | Misturando durações
+instrucao: Mesma ideia, agora com os três valores. Mantenha o pulso estável.
+partitura:
+bpm: 64
+md: B4h B4q B4q | B4q B4q B4q B4q | B4q B4q B4h | B4h B4q B4q | B4w
+fim
+
+exercicio: tocar | Semínimas e mínimas
+instrucao: Polegar no Dó (C) central. A melodia alterna notas curtas e longas; sustente a mínima por dois tempos inteiros.
+partitura:
+bpm: 60
+md: C4q_1 D4q E4h | E4q D4q C4h | E4q F4q G4h | G4q F4q E4h | D4q E4q D4h | C4w
+fim
+
+licao: 3.2 | Compasso: 4/4, 3/4 e 2/4
+
+pagina: Compasso e fórmula
+p: As barras verticais separam os **compassos**. No começo da música, dois números formam a **fórmula de compasso**.
+p: O número de cima diz quantos tempos há em cada compasso. O de baixo, 4, diz que a unidade de tempo é a semínima.
+ponte: Na cifra você sente isso sem ler: o acorde costuma mudar no tempo 1. Na pauta, o tempo 1 é a primeira nota depois da barra.
+partitura: Em 4/4, quatro tempos por compasso.
+bpm: 66
+md: C4q D4q E4q F4q | G4h E4h | C4w
+fim
+
+pagina: 3/4 e 2/4
+p: Em **3/4** são três tempos por compasso, como na valsa: forte, fraco, fraco. Em **2/4** são dois, como numa marcha: forte, fraco.
+p: A semínima segue valendo 1 tempo. O que muda é quantas cabem em cada compasso.
+partitura: 3/4: três tempos em cada compasso.
+compasso: 3/4
+bpm: 66
+md: C4q E4q G4q | G4h E4q | F4q D4q E4q | C4h E4q
+fim
+partitura: 2/4: dois tempos em cada compasso.
+clave: fa
+compasso: 2/4
+bpm: 72
+me: C3q E3q | G3h | G3q E3q | C3h
+fim
+
+exercicio: quiz | Fórmulas de compasso
+instrucao: Responda às perguntas.
+pergunta: Quantos tempos tem cada compasso em 3/4?
+certa: 3
+errada: 2
+errada: 4
+pergunta: Quantos tempos tem cada compasso da música abaixo?
+partitura:
+clave: fa
+compasso: 2/4
+bpm: 72
+me: G3q E3q | C3h
+fim
+certa: 2
+errada: 3
+errada: 4
+pergunta: O que indica o número 4 de baixo na fórmula de compasso?
+certa: Que a unidade de tempo é a semínima
+errada: Que a música tem quatro compassos
+errada: Que a música tem quatro notas
+pergunta: Em qual fórmula de compasso a mínima preenche o compasso inteiro?
+certa: 2/4
+errada: 3/4
+errada: 4/4
+
+exercicio: ritmo | Valsa em 3/4
+instrucao: Conte 1-2-3 e acentue levemente o tempo 1 de cada compasso. Toque qualquer tecla.
+partitura:
+compasso: 3/4
+bpm: 66
+md: B4q B4q B4q | B4h B4q | B4q B4h | B4q B4q B4q | B4h B4q | B4q B4h
+fim
+
+exercicio: tocar | Valsa de Dó
+instrucao: Dedo 1 no Dó central. Em 3/4, conte 1-2-3; a mínima ocupa os tempos 2 e 3 ou 1 e 2, conforme o compasso.
+partitura:
+compasso: 3/4
+bpm: 66
+md: C4q_1 E4q G4q | G4h E4q | F4q D4q E4q | C4h E4q | G4q F4q E4q | D4q E4q F4q | E4h D4q | D4q C4h
+fim
+
+exercicio: tocar | Marcha na esquerda
+instrucao: Mão esquerda em 2/4: dedo 5 no Dó, 3 no Mi (E), 1 no Sol (G). Conte 1-2, 1-2, com o tempo 1 mais forte.
+partitura:
+clave: fa
+compasso: 2/4
+bpm: 72
+me: C3q_5 E3q | G3h | F3q D3q | E3h | C3q E3q | G3q F3q | E3q D3q | C3h
+fim
+
+licao: 3.3 | Pausas
+
+pagina: O silêncio também tem duração
+p: Cada figura tem sua pausa, e a pausa conta tempo como a nota.
+item: **Pausa de semínima**: um zigue-zague. Vale 1 tempo.
+item: **Pausa de mínima**: retângulo sobre a 3ª linha. Vale 2 tempos.
+item: **Pausa de semibreve**: retângulo pendurado na 4ª linha. Vale 4 tempos e, em qualquer fórmula, indica um compasso inteiro de silêncio.
+partitura: Nota e pausa de cada valor, em compassos de 4 tempos.
+bpm: 60
+md: G4q rq G4h | rh G4h | G4q rq rh | rw
+fim
+
+pagina: Contar o silêncio
+p: Conte a pausa como se fosse nota: o pulso não para. Levante a mão da tecla e continue contando "1, 2, 3, 4".
+ponte: Entre duas frases você respira em tempo, sem pensar. A pausa é essa respiração com tamanho escrito.
+dica: Segurar a tecla durante a pausa é erro de duração. Solte no momento exato em que a nota termina.
+partitura: Melodia com pausas.
+bpm: 60
+md: C4q D4q E4q rq | E4q D4q C4q rq | G4h rh | C4w
+fim
+
+exercicio: quiz | Pausas
+instrucao: Responda às perguntas.
+pergunta: Quantos tempos vale a pausa de mínima?
+certa: 2 tempos
+errada: 1 tempo
+errada: 4 tempos
+pergunta: Quantos tempos de silêncio há no compasso abaixo?
+partitura:
+bpm: 60
+md: G4q rq rh
+fim
+certa: 3 tempos
+errada: 2 tempos
+errada: 1 tempo
+pergunta: O que fazer durante uma pausa?
+certa: Soltar a tecla e continuar contando
+errada: Segurar a nota anterior
+errada: Parar de contar e esperar
+pergunta: Que pausa indica um compasso inteiro de silêncio?
+certa: A de semibreve
+errada: A de mínima
+errada: A de semínima
+
+exercicio: ritmo | Notas e silêncios
+instrucao: Toque qualquer tecla nas notas e não toque nas pausas. O pulso segue constante.
+partitura:
+bpm: 60
+md: B4q rq B4q rq | B4h rh | B4q B4q rh | B4q rq B4h | rh B4h | B4w
+fim
+
+exercicio: tocar | Frase que respira
+instrucao: Dedo 3 no Mi; o dedo 5 toca o Sol. Solte a tecla a cada pausa e conte o tempo inteiro.
+partitura:
+bpm: 66
+md: E4q_3 G4q_5 E4q rq | F4q_4 E4q D4q rq | E4q G4q E4q rq | D4q E4q D4h | G4q F4q E4q D4q | C4h rh
+fim
+
+exercicio: tocar | Baixo com pausas
+instrucao: Mão esquerda: dedo 5 no Dó e dedo 1 no Sol. Na pausa de semínima, a mão fica no ar.
+partitura:
+clave: fa
+bpm: 66
+me: C3q_5 rq G3q_1 rq | C3q rq G3q rq | F3q_2 rq C3q_5 rq | G3h_1 C3h_5 | C3q rq G3q_1 rq | C3w
+fim
+
+licao: 3.4 | Ponto de aumento e ligadura
+
+pagina: O ponto de aumento
+p: Um **ponto** depois da nota soma a ela metade do seu valor. A mínima vale 2 tempos; com o ponto, vale 3. É a **mínima pontuada**.
+p: Em 3/4 ela preenche um compasso inteiro. Em 4/4 ela se completa com uma semínima: 3 + 1.
+ponte: Segurar um acorde por três tempos e trocar no quarto é exatamente "mínima pontuada, semínima".
+partitura: Em 3/4, a mínima pontuada ocupa o compasso.
+compasso: 3/4
+bpm: 66
+md: E4h. | D4h. | C4q D4q E4q | E4h.
+fim
+partitura: Em 4/4, mínima pontuada mais semínima.
+bpm: 66
+md: E4h. G4q | G4h. E4q | D4h. F4q | C4w
+fim
+
+pagina: A ligadura
+p: A **ligadura** é um arco entre duas notas **iguais**. Toque a primeira e segure o som durante a segunda, sem tocar de novo. As durações se somam.
+p: Ela escreve durações que não cabem numa figura só e atravessa a barra de compasso.
+ponte: Segurar um acorde por cinco tempos, atravessando a barra do compasso, é uma ligadura.
+dica: Some as durações. Mínima ligada a semínima são 3 tempos; semibreve ligada a mínima são 6.
+partitura: Sol ligado através da barra: toque uma vez, segure quatro tempos.
+bpm: 60
+md: E4q F4q G4h~ | G4h E4h
+fim
+
+exercicio: quiz | Ponto e ligadura
+instrucao: Responda às perguntas.
+pergunta: Quantos tempos vale a mínima pontuada?
+certa: 3 tempos
+errada: 2 tempos
+errada: 4 tempos
+pergunta: Qual é o total do compasso abaixo, em tempos?
+partitura:
+bpm: 60
+md: E4h. G4q
+fim
+certa: 4 tempos
+errada: 3 tempos
+errada: 5 tempos
+pergunta: Uma ligadura liga duas notas
+certa: De mesma altura
+errada: De alturas diferentes, tocadas em sequência
+errada: Que soam ao mesmo tempo
+pergunta: Quantos tempos dura uma mínima ligada a uma semínima?
+certa: 3 tempos
+errada: 2 tempos
+errada: 4 tempos
+
+exercicio: ritmo | Pontos e ligaduras
+instrucao: Toque qualquer tecla. Nas notas ligadas, toque só a primeira e segure o som até o fim da segunda.
+partitura:
+bpm: 60
+md: B4h. B4q | B4h. B4q | B4q B4q B4h~ | B4h B4q B4q | B4h. B4q | B4w
+fim
+
+exercicio: tocar | Valsa com mínimas pontuadas
+instrucao: Dedo 1 no Dó. Cada mínima pontuada dura os três tempos do compasso: conte 1-2-3 sem soltar a tecla.
+partitura:
+compasso: 3/4
+bpm: 66
+md: C4h._1 | D4q E4q F4q | G4h. | G4q F4q E4q | F4h. | E4q D4q C4q | D4h. | C4h.
+fim
+
+exercicio: tocar | Notas ligadas
+instrucao: Dedo 3 no Mi. Onde há ligadura, toque uma vez só e segure. No compasso 5, a mínima pontuada vale 3 tempos e a semínima fecha o compasso.
+partitura:
+bpm: 66
+md: E4q_3 F4q G4h~ | G4q F4q E4h | D4q E4q F4h~ | F4q E4q D4h | G4h. F4q | E4h D4h | E4q D4q C4h~ | C4w
+fim

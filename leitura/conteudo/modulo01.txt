@@ -1,0 +1,263 @@
+# Módulo 1 — A pauta e o Dó central
+
+modulo: 1 | A pauta e o Dó central | Cinco linhas, a clave de sol e as primeiras cinco notas da mão direita.
+
+licao: 1.1 | A pauta: linhas e espaços
+
+pagina: As cinco linhas
+p: A partitura é um mapa das teclas. Ela é escrita sobre a **pauta**: cinco linhas horizontais e os quatro espaços entre elas.
+p: Linhas e espaços são contados de baixo para cima. A linha de baixo é a 1ª; a de cima é a 5ª.
+ponte: Na cifra, o "C" dá o nome do acorde e você decide onde tocar. Na pauta, a altura de cada bolinha já diz qual tecla apertar.
+partitura: Cada nota sobe um degrau: linha, espaço, linha, espaço...
+bpm: 60
+md: E4q F4q G4q A4q | B4q C5q D5q E5q | F5w
+fim
+
+pagina: Subir é ir para a direita
+p: Quanto mais alta a nota na pauta, mais aguda ela soa. No teclado, as notas agudas ficam mais à direita.
+p: Por isso você já lê a direção antes de saber qualquer nome: a melodia sobe, desce ou repete.
+partitura: Sobe, sobe, repete, desce, desce, repete.
+bpm: 60
+md: C4q D4q E4q E4q | D4q C4q C4h
+fim
+dica: Antes de ler nota por nota, passe o olho pela melodia e veja o desenho: onde ela sobe e onde ela desce.
+ponte: Quando você toca um arpejo subindo, da esquerda para a direita no teclado, as notas também sobem na página. O que o ouvido percebe como subida, a pauta mostra como subida.
+
+pagina: Na linha ou no espaço
+p: A nota está **na linha** quando a linha atravessa a bolinha. Está **no espaço** quando fica entre duas linhas.
+p: Notas mais baixas ou mais altas que a pauta usam pequenas linhas extras: as **linhas suplementares**.
+partitura: Linha, espaço, linha, espaço, e depois duas notas na linha suplementar.
+bpm: 60
+md: E4q F4q E4q F4q | C4h C4h
+fim
+
+exercicio: quiz | Pauta e direção
+instrucao: Responda às perguntas. Nenhuma delas exige saber o nome das notas.
+pergunta: Quantas linhas tem a pauta?
+certa: Cinco
+errada: Quatro
+errada: Seis
+pergunta: Como as linhas da pauta são contadas?
+certa: De baixo para cima: a 1ª é a mais baixa
+errada: De cima para baixo: a 1ª é a mais alta
+errada: Da esquerda para a direita
+pergunta: A melodia da partitura sobe, desce ou repete?
+partitura:
+bpm: 60
+md: C4q D4q E4q F4q | G4w
+fim
+certa: Sobe
+errada: Desce
+errada: Repete a mesma nota
+pergunta: E esta melodia?
+partitura:
+bpm: 60
+md: G4q F4q E4q D4q | C4w
+fim
+certa: Desce
+errada: Sobe
+errada: Repete a mesma nota
+pergunta: Uma nota sobe na pauta. Para onde você vai no teclado?
+certa: Para a direita, em direção ao agudo
+errada: Para a esquerda, em direção ao grave
+errada: Fica na mesma tecla
+pergunta: Esta nota está na linha ou no espaço?
+partitura:
+bpm: 60
+md: G4w
+fim
+certa: Na linha
+errada: No espaço
+errada: Acima da pauta
+
+exercicio: tocar | Siga o desenho
+instrucao: Os nomes das notas vêm na próxima lição; hoje só o desenho conta. Comece com o dedo 1 na tecla indicada. Se a nota seguinte sobe, toque a tecla branca vizinha à direita; se desce, a vizinha à esquerda; se repete, a mesma.
+partitura:
+bpm: 60
+md: C4q_1 D4q E4q D4q | C4q D4q E4q E4q | D4q D4q C4q D4q | C4w
+fim
+
+licao: 1.2 | Clave de sol e o Dó central
+
+pagina: A clave de sol
+p: No início da pauta fica um símbolo: a **clave**. Ela diz qual nota está em cada linha.
+p: A clave de sol enrola o desenho em volta da 2ª linha. Essa linha é o Sol (G), e a partir dela se descobrem todas as outras.
+ponte: É a clave da mão direita: a da melodia e a dos acordes que você toca com a direita.
+partitura: A nota na 2ª linha é o Sol.
+bpm: 60
+md: G4w
+fim
+
+pagina: As três primeiras notas
+p: O **Dó (C) central** fica numa linha suplementar, logo abaixo da pauta. É a tecla do meio do teclado.
+p: O **Ré (D)** fica no espaço logo abaixo da 1ª linha. O **Mi (E)** fica sobre a 1ª linha, e as três notas sobem de degrau em degrau.
+ponte: Dó e Mi são a fundamental e a terça do acorde de C. Na pauta são duas linhas com um espaço no meio, e o Ré ocupa esse espaço.
+dica: Procure primeiro a linha suplementar: ela marca o Dó central.
+partitura: Dó, Ré, Mi: de degrau em degrau.
+bpm: 60
+md: C4q_1 D4q_2 E4q_3 D4q | C4w
+fim
+
+exercicio: sorteio | Dó, Ré e Mi com ajuda
+instrucao: Leia o cartão e toque a tecla. O nome aparece como apoio.
+clave: sol
+itens: C4 D4 E4
+quantidade: 15
+ajuda: sim
+
+exercicio: quiz | Reconhecer as três notas
+instrucao: Olhe a posição na pauta e responda.
+pergunta: Qual é esta nota?
+partitura:
+bpm: 60
+md: C4w
+fim
+certa: Dó central
+errada: Ré
+errada: Mi
+pergunta: E esta?
+partitura:
+bpm: 60
+md: E4w
+fim
+certa: Mi
+errada: Ré
+errada: Dó central
+pergunta: E esta?
+partitura:
+bpm: 60
+md: D4w
+fim
+certa: Ré
+errada: Mi
+errada: Dó central
+pergunta: Em qual linha a clave de sol se enrola?
+certa: Na 2ª linha, onde fica o Sol
+errada: Na 1ª linha
+errada: Na 3ª linha
+pergunta: Onde fica o Dó central na pauta de sol?
+certa: Numa linha suplementar abaixo da pauta
+errada: Sobre a 1ª linha
+errada: No 1º espaço
+
+exercicio: tocar | Três notas
+instrucao: Posição de Dó: polegar (1) no Dó central, dedo 2 no Ré, dedo 3 no Mi. Toque devagar e deixe cada nota soar o tempo escrito.
+partitura:
+bpm: 60
+md: C4q_1 D4q E4q D4q | C4q D4q E4h | E4q D4q C4q D4q | E4q D4q C4h
+fim
+
+exercicio: sorteio | Dó, Ré e Mi sem ajuda
+instrucao: Agora sem o nome. Leia a posição e toque.
+clave: sol
+itens: C4 D4 E4
+quantidade: 20
+
+licao: 1.3 | Fá e Sol: a mão na posição de Dó
+
+pagina: Mais duas notas
+p: O **Fá (F)** fica no 1º espaço. O **Sol (G)** fica na 2ª linha, a mesma em que a clave se enrola.
+p: Com elas, as cinco notas sobem alternando linha e espaço: Dó, linha suplementar; Ré, espaço; Mi, linha; Fá, espaço; Sol, linha.
+ponte: Dó, Mi e Sol, as três notas do acorde de C, ficam em linhas seguidas: a suplementar, a 1ª e a 2ª. Esse é o desenho do C que você toca com a direita.
+partitura: O arpejo de C: três linhas seguidas.
+bpm: 60
+md: C4q_1 E4q G4h | G4q E4q C4h
+fim
+
+pagina: A posição de Dó
+p: Na **posição de Dó**, cada dedo cuida de uma nota: 1 no Dó, 2 no Ré, 3 no Mi, 4 no Fá e 5 no Sol. A mão fica parada e só os dedos se movem.
+dica: O número do dedo aparece colado à nota, mas só na primeira nota e quando a mão muda de lugar. No resto, vale a posição.
+partitura: As cinco notas, subindo e descendo.
+bpm: 60
+md: C4q_1 D4q E4q F4q | G4q F4q E4q D4q | C4w
+fim
+
+exercicio: sorteio | Fá e Sol com ajuda
+instrucao: Leia o cartão e toque a tecla. O nome aparece como apoio.
+clave: sol
+itens: F4 G4
+quantidade: 15
+ajuda: sim
+
+exercicio: quiz | Fá, Sol e a posição
+instrucao: Responda às perguntas.
+pergunta: Qual é esta nota?
+partitura:
+bpm: 60
+md: F4w
+fim
+certa: Fá
+errada: Mi
+errada: Sol
+pergunta: E esta?
+partitura:
+bpm: 60
+md: G4w
+fim
+certa: Sol
+errada: Fá
+errada: Ré
+pergunta: Na posição de Dó, qual dedo toca o Sol?
+certa: O 5 (mindinho)
+errada: O 1 (polegar)
+errada: O 3 (médio)
+pergunta: Onde ficam Dó, Mi e Sol na pauta?
+certa: Em linhas seguidas: a suplementar, a 1ª e a 2ª
+errada: Em espaços seguidos
+errada: Em duas linhas e um espaço, sem ordem
+
+exercicio: sorteio | As cinco notas sem ajuda
+instrucao: Misture tudo: Dó, Ré, Mi, Fá e Sol. Leia a posição e toque.
+clave: sol
+itens: C4 D4 E4 F4 G4
+quantidade: 20
+
+exercicio: tocar | Subindo até o Sol
+instrucao: Polegar no Dó central. A melodia sobe em saltos de uma nota e desce em passos; termine no Dó.
+partitura:
+bpm: 60
+md: C4q_1 E4q G4q E4q | F4q D4q E4h | C4q E4q G4q E4q | F4q E4q D4h | G4q F4q E4q D4q | C4w
+fim
+
+licao: 1.4 | Primeiras melodias
+
+pagina: Valores e compasso
+p: Por enquanto usamos só três durações. A **semínima** (bolinha preta com haste) vale 1 tempo; a **mínima** (bolinha vazada com haste) vale 2; a **semibreve** (bolinha vazada, sem haste) vale 4.
+p: As barras verticais dividem a música em **compassos**. O 4/4 do início indica quatro tempos em cada compasso, e o módulo 3 aprofunda isso.
+ponte: Segurar um acorde por quatro tempos é uma semibreve. Trocar de acorde a cada dois tempos é uma mínima por acorde.
+partitura: Um compasso de cada: quatro semínimas, duas mínimas, uma semibreve.
+bpm: 60
+md: G4q G4q G4q G4q | G4h G4h | G4w
+fim
+
+pagina: Como ler uma melodia
+p: Antes de tocar, faça três coisas: olhe a primeira nota e o dedo, veja o desenho geral e procure os saltos. Depois toque devagar, contando os tempos.
+dica: Se errar, não volte ao começo. Retome no compasso seguinte e mantenha o pulso: tocar no tempo vale mais do que tocar sem erro.
+ponte: Cada compasso aqui é uma unidade como um acorde da cifra: você toma uma decisão por compasso, e não por nota.
+
+exercicio: sorteio | Cinco notas, leitura mista
+instrucao: Aquecimento: leia cada cartão e toque a tecla sem pensar no nome.
+clave: sol
+itens: C4 D4 E4 F4 G4
+quantidade: 25
+
+exercicio: tocar | Au clair de la lune
+instrucao: Melodia popular francesa. Polegar no Dó central; atenção às mínimas, que duram dois tempos.
+partitura:
+bpm: 66
+md: C4q_1 C4q C4q D4q | E4h D4h | C4q E4q D4q D4q | C4w
+fim
+
+exercicio: tocar | Mary Had a Little Lamb
+instrucao: Melodia infantil tradicional. Comece com o dedo 3 no Mi; no compasso 4, o dedo 5 vai ao Sol.
+partitura:
+bpm: 72
+md: E4q_3 D4q C4q D4q | E4q E4q E4h | D4q D4q D4h | E4q G4q_5 G4h | E4q_3 D4q C4q D4q | E4q E4q E4q E4q | D4q D4q E4q D4q | C4w
+fim
+
+exercicio: tocar | Ode à Alegria (versão simplificada)
+instrucao: Tema de Beethoven, de domínio público. O ritmo do compasso 4 e do compasso 8 está simplificado; a versão completa chega no módulo 5.
+partitura:
+bpm: 72
+md: E4q_3 E4q F4q G4q_5 | G4q F4q E4q D4q | C4q_1 C4q D4q E4q | E4q D4q D4h | E4q_3 E4q F4q G4q_5 | G4q F4q E4q D4q | C4q_1 C4q D4q E4q | D4q C4q C4h
+fim

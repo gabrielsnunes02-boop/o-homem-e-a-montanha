@@ -1,0 +1,297 @@
+modulo: 11 | Harmonia do jazz na pauta | Tétrades, shells, ii–V–I e cromatismo escritos nota por nota.
+
+licao: 11.1 | Tétrades: maj7, 7 e m7
+pagina: Quatro notas, uma sétima
+p: Uma tétrade é uma tríade com a sétima por cima. Na pauta são quatro notas empilhadas em terças, e a de cima fica uma sétima acima da de baixo.
+p: A sétima define o tipo de acorde. Em C, a sétima maior é Si, e o acorde é Cmaj7. A sétima menor é Si bemol, e o acorde é C7 ou Cm7.
+ponte: Cmaj7, C7 e Cm7 você toca de cabeça. Aqui cada nota está escrita, inclusive o Si bemol, que não é Lá sustenido.
+partitura: Cmaj7, C7 e Cm7 em bloco
+clave: sol
+compasso: 4/4
+bpm: 60
+md: "Cmaj7" C4+E4+G4+B4w | "C7" C4+E4+G4+Bb4w | "Cm7" C4+Eb4+G4+Bb4w
+fim
+pagina: Lendo a diferença
+p: Cmaj7 e C7 diferem em uma nota: o Si vira Si bemol. De C7 para Cm7, o Mi vira Mi bemol. É um bemol a mais por vez, e você vê isso no desenho.
+p: Em outros tons vale a mesma regra. Com a fundamental embaixo, olhe a nota de cima: se está meio tom abaixo da fundamental, é maj7. Se está um tom abaixo, é 7 ou m7.
+dica: Para m7, compare a terça com a do acorde maior: ela fica meio tom mais baixa (Mi bemol em vez de Mi). Para maj7 ou 7, olhe a nota de cima.
+partitura: Fmaj7, G7, Dm7 e Em7
+clave: sol
+compasso: 4/4
+bpm: 60
+md: "Fmaj7" F4+A4+C5+E5w | "G7" G4+B4+D5+F5w | "Dm7" D4+F4+A4+C5w | "Em7" E4+G4+B4+D5w
+fim
+
+exercicio: quiz | Qual tétrade?
+instrucao: Veja a nota de cima e a terça e escolha a cifra.
+pergunta: Qual é este acorde?
+partitura: Tétrade na clave de sol
+clave: sol
+compasso: 4/4
+bpm: 60
+md: C4+E4+G4+Bb4w
+fim
+certa: C7
+errada: Cmaj7
+errada: Cm7
+errada: C
+pergunta: E este?
+partitura: Tétrade na clave de sol
+clave: sol
+compasso: 4/4
+bpm: 60
+md: C4+Eb4+G4+Bb4w
+fim
+certa: Cm7
+errada: C7
+errada: Cmaj7
+errada: Cm
+pergunta: E este?
+partitura: Tétrade na clave de sol
+clave: sol
+compasso: 4/4
+bpm: 60
+md: F4+A4+C5+E5w
+fim
+certa: Fmaj7
+errada: F7
+errada: Fm7
+errada: F
+pergunta: Qual é a sétima de Cmaj7?
+certa: Si
+errada: Si bemol
+errada: Lá
+
+exercicio: sorteio | Tétrades sorteadas
+instrucao: Leia o cartão e toque as quatro notas juntas com a mão direita.
+clave: sol
+itens: C4+E4+G4+B4:Cmaj7 C4+E4+G4+Bb4:C7 C4+Eb4+G4+Bb4:Cm7 F4+A4+C5+E5:Fmaj7 G4+B4+D5+F5:G7 D4+F4+A4+C5:Dm7 E4+G4+B4+D5:Em7 A4+C5+E5+G5:Am7
+quantidade: 20
+
+exercicio: tocar | Ciclo de tétrades em Dó
+instrucao: Mão direita. Os acordes mudam pouco: ache as notas que ficam paradas de um compasso para o outro.
+partitura: Cmaj7, Am7, Dm7 e G7 com notas próximas
+clave: sol
+compasso: 4/4
+bpm: 66
+md: "Cmaj7" E4+G4+B4+C5w | "Am7" E4+G4+A4+C5w | "Dm7" D4+F4+A4+C5w | "G7" D4+F4+G4+B4w
+md: "Cmaj7" C4+E4+G4+B4w | "Am7" C4+E4+G4+A4w | "Dm7" C4+D4+F4+A4h "G7" B3+D4+F4+G4h | "Cmaj7" C4+E4+G4+B4w
+fim
+
+licao: 11.2 | Shells: terça e sétima na esquerda
+pagina: Duas notas dizem o acorde
+p: Um shell é só a terça e a sétima do acorde, tocadas juntas pela mão esquerda. A terça diz se o acorde é maior ou menor. A sétima diz se é maj7 ou 7.
+p: Com as duas notas o ouvido completa o resto. A direita fica livre para a melodia ou para as notas de cima.
+ponte: Nas cifras você já faz algo parecido: guia-se pela terça e pela sétima e deixa o resto para o baixo. Aqui as duas notas estão na pauta.
+partitura: Shells de Cmaj7, C7 e Cm7
+clave: fa
+compasso: 4/4
+bpm: 60
+me: "Cmaj7" E3+B3w | "C7" E3+Bb3w | "Cm7" Eb3+Bb3w
+fim
+pagina: Shells que se movem pouco
+p: De Dm7 para G7, o Fá fica parado e o Dó desce meio tom, para Si. De G7 para Cmaj7, o Si fica parado e o Fá desce meio tom, para Mi.
+p: Esse movimento mínimo é o que faz o shell soar bem. Procure sempre a nota que desce meio tom.
+dica: Toque o shell com os dedos 5 e 1 ou 5 e 2. Mantenha a mão relaxada e curva.
+partitura: Shells de Dm7, G7 e Cmaj7
+clave: fa
+compasso: 4/4
+bpm: 60
+me: "Dm7" F3+C4w | "G7" F3+B3w | "Cmaj7" E3+B3w
+fim
+
+exercicio: quiz | Terça e sétima
+instrucao: Pense nas duas notas que formam o shell.
+pergunta: Quais notas formam o shell de G7?
+certa: Si e Fá
+errada: Sol e Ré
+errada: Sol e Si
+errada: Ré e Fá
+pergunta: Quais notas formam o shell de Dm7?
+certa: Fá e Dó
+errada: Ré e Lá
+errada: Fá e Lá
+errada: Ré e Dó
+pergunta: De Dm7 para G7, qual nota do shell fica parada?
+certa: Fá
+errada: Dó
+errada: Si
+
+exercicio: sorteio | Shells sorteados
+instrucao: Leia o cartão e toque as duas notas juntas com a mão esquerda.
+clave: fa
+itens: E3+B3:Cmaj7 E3+Bb3:C7 Eb3+Bb3:Cm7 F3+C4:Dm7 F3+B3:G7 G3+D4:Em7 A3+E4:Fmaj7 C3+G3:Am7
+quantidade: 20
+
+exercicio: tocar | Shells em Dó
+instrucao: Mão esquerda. Note o movimento de meio tom entre os acordes.
+partitura: Shells em Cmaj7, Am7, Dm7 e G7
+clave: fa
+compasso: 4/4
+bpm: 66
+me: "Cmaj7" E3+B3w | "Am7" G3+C4w | "Dm7" F3+C4w | "G7" F3+B3w
+me: "Cmaj7" E3+B3w | "Am7" G3+C4w | "Dm7" F3+C4h "G7" F3+B3h | "Cmaj7" E3+B3w
+fim
+
+exercicio: tocar | Melodia sobre shells
+instrucao: Esquerda com os shells, direita na melodia. Toque as mãos separadas antes de juntar.
+partitura: Melodia original sobre Cmaj7, Am7, Dm7 e G7
+clave: duas
+compasso: 4/4
+bpm: 72
+md: "Cmaj7" E4q_1 G4q B4q G4q | "Am7" C5q E5q D5q C5q | "Dm7" D5q F5q A5q F5q | "G7" G4q B4q D5h
+md: "Cmaj7" E5q D5q C5q B4q | "Am7" A4q C5q E5h | "Dm7" F4q A4q "G7" B4q D5q | "Cmaj7" C5w
+me: E3+B3w | G3+C4w | F3+C4w | F3+B3w
+me: E3+B3w | G3+C4w | F3+C4h F3+B3h | E3+B3w
+fim
+
+licao: 11.3 | ii–V–I em Dó, Fá e Si bemol
+pagina: Três acordes, um caminho
+p: O ii–V–I é a sequência mais comum do jazz: o segundo grau (menor com sétima), o quinto (dominante) e o primeiro (maior com sétima). Em Dó: Dm7, G7, Cmaj7.
+p: Em Fá é Gm7, C7, Fmaj7. Em Si bemol é Cm7, F7, Bbmaj7. O desenho é o mesmo, só muda a altura e os acidentes do tom.
+ponte: É o "ré menor, sol, dó" que você toca em muita música. A diferença é que cada acorde ganha a sétima.
+partitura: ii–V–I em Dó: shells na esquerda
+clave: fa
+compasso: 4/4
+bpm: 60
+me: "Dm7" F3+C4w | "G7" F3+B3w | "Cmaj7" E3+B3w
+fim
+pagina: Condução de vozes
+p: Em cada troca, as notas se movem o menos possível. O Fá do Dm7 fica no G7 como sétima. O Dó do Dm7 desce meio tom e vira o Si do G7, terça do acorde.
+p: No G7 para Cmaj7, o Fá desce meio tom para Mi, e o Si fica. Em Fá e Si bemol, as mesmas ideias valem, sempre com os acidentes do tom.
+dica: Para achar o próximo shell, pergunte: qual nota fica e qual desce meio tom?
+partitura: ii–V–I em Fá: shells
+clave: fa
+tom: F
+compasso: 4/4
+bpm: 60
+me: "Gm7" Bb2+F3w | "C7" Bb2+E3w | "Fmaj7" A2+E3w
+fim
+pagina: Em Si bemol
+p: Em Si bemol o caminho é Cm7, F7, Bbmaj7. Os shells seguem a mesma lógica: uma nota fica parada e outra desce meio tom.
+p: De Cm7 para F7, o Mi bemol fica parado e o Si bemol desce para Lá. De F7 para Bbmaj7, o Lá fica parado e o Mi bemol desce para Ré.
+partitura: ii–V–I em Si bemol: shells
+clave: fa
+tom: Bb
+compasso: 4/4
+bpm: 60
+me: "Cm7" Eb3+Bb3w | "F7" Eb3+A3w | "Bbmaj7" D3+A3w
+fim
+
+exercicio: quiz | ii–V–I
+instrucao: Responda e confira ouvindo as partituras.
+pergunta: Qual é o ii–V–I em Fá?
+certa: Gm7, C7, Fmaj7
+errada: Dm7, G7, Cmaj7
+errada: Cm7, F7, Bbmaj7
+errada: Gm7, F7, Cmaj7
+pergunta: Qual é o ii–V–I em Si bemol?
+certa: Cm7, F7, Bbmaj7
+errada: Gm7, C7, Fmaj7
+errada: Dm7, G7, Bbmaj7
+errada: Cm7, G7, Bbmaj7
+pergunta: Num ii–V–I em Dó, o que acontece com o Fá do Dm7 quando chega o G7?
+certa: Fica parado e vira a sétima
+errada: Sobe um tom
+errada: Desaparece do acorde
+
+exercicio: tocar | ii–V–I com tétrades
+instrucao: Mão direita. Cada acorde muda pouco. Observe as notas que ficam paradas.
+partitura: ii–V–I em Dó, Fá, Si bemol e de volta a Dó
+clave: sol
+compasso: 4/4
+bpm: 66
+md: "Dm7" D4+F4+A4+C5h "G7" D4+F4+G4+B4h | "Cmaj7" C4+E4+G4+B4w | "Gm7" G4+Bb4+D5+F5h "C7" G4+Bb4+C5+E5h | "Fmaj7" F4+A4+C5+E5w
+md: "Cm7" G4+Bb4+C5+Eb5h "F7" F4+A4+C5+Eb5h | "Bbmaj7" F4+A4+Bb4+D5w | "Dm7" D4+F4+A4+C5h "G7" D4+F4+G4+B4h | "Cmaj7" C4+E4+G4+B4w
+fim
+
+exercicio: tocar | Shells nos três tons
+instrucao: Mão esquerda, com os mesmos acordes. Em Fá e Si bemol atenção aos bemóis.
+partitura: ii–V–I em Dó, Fá, Si bemol e de volta a Dó
+clave: fa
+compasso: 4/4
+bpm: 66
+me: "Dm7" F3+C4h "G7" F3+B3h | "Cmaj7" E3+B3w | "Gm7" Bb2+F3h "C7" Bb2+E3h | "Fmaj7" A2+E3w
+me: "Cm7" Eb3+Bb3h "F7" Eb3+A3h | "Bbmaj7" D3+A3w | "Dm7" F3+C4h "G7" F3+B3h | "Cmaj7" E3+B3w
+fim
+
+exercicio: tocar | Frase em ii–V–I
+instrucao: Esquerda com shells, direita na melodia. Atenção às mudanças no meio do compasso.
+partitura: Frase original em Dó
+clave: duas
+compasso: 4/4
+bpm: 72
+md: "Dm7" A4q_1 F4q "G7" D5q B4q | "Cmaj7" C5h E5h | "Dm7" D5q C5q "G7" B4q G4q | "Cmaj7" E4h C4h
+md: "Dm7" F5q D5q "G7" B4q D5q | "Cmaj7" E5h G5h | "Dm7" A4q F4q "G7" B4q G4q | "Cmaj7" C5w
+me: F3+C4h F3+B3h | E3+B3w | F3+C4h F3+B3h | E3+B3w
+me: F3+C4h F3+B3h | E3+B3w | F3+C4h F3+B3h | E3+B3w
+fim
+
+licao: 11.4 | Cromatismo e ii–V menor
+pagina: Notas de passagem
+p: Uma nota cromática é uma nota fora do acorde que liga duas notas do acorde, subindo ou descendo por meio tom. Na pauta aparece com um acidente.
+p: Subindo, escreve-se com sustenido: Dó, Dó sustenido, Ré. Descendo, escreve-se com bemol: Mi, Mi bemol, Ré. O acidente vale até o fim do compasso.
+ponte: É o "dedo que escorrega" para uma nota de acorde. Em cifra você faz de ouvido; aqui o caminho está escrito.
+partitura: Cromatismo subindo e descendo entre notas do acorde
+clave: sol
+compasso: 4/4
+bpm: 72
+md: "C" C4e_1 C#4e D4e D#4e E4q G4q | "Am7" A4q G4q E4e Eb4e D4q
+fim
+pagina: ii–V menor
+p: Em tom menor, o ii é um m7b5 (meio-diminuto) e o V traz uma nona bemol. Em Ré menor: Em7b5, A7b9, Dm7.
+p: Em7b5 tem Mi, Sol, Si bemol e Ré. A7b9 tem Lá, Dó sustenido, Mi, Sol e Si bemol. Note o Si bemol: ele é a quinta bemol de Em7b5 e a nona bemol de A7b9.
+dica: O Si bemol fica parado nos dois primeiros acordes. É a armadura de Ré menor, então não precisa de acidente.
+partitura: Em7b5, A7b9 e Dm7: Si bemol vem da armadura
+clave: sol
+tom: Dm
+compasso: 4/4
+bpm: 66
+md: "Em7b5" E4+G4+Bb4+D5w | "A7b9" E4+G4+Bb4+C#5w | "Dm7" D4+F4+A4+C5w
+fim
+
+exercicio: quiz | Cifras diferentes
+instrucao: Leia as notas e escolha a cifra.
+pergunta: Qual é este acorde?
+partitura: Tétrade na clave de sol
+clave: sol
+tom: Dm
+compasso: 4/4
+bpm: 60
+md: E4+G4+Bb4+D5w
+fim
+certa: Em7b5
+errada: Em7
+errada: Gm7
+errada: Em
+pergunta: O que diferencia Em7 de Em7b5?
+certa: A quinta: Si vira Si bemol
+errada: A terça
+errada: A sétima
+pergunta: Subindo cromaticamente de Dó para Ré, como se escreve a nota do meio?
+certa: Dó sustenido
+errada: Dó bequadro
+errada: Ré bequadro
+
+exercicio: tocar | Passagens cromáticas
+instrucao: Mão direita. Cada acorde ganha um caminho de meio tom. Atenção aos acidentes.
+partitura: Melodia com passagens cromáticas em Dó
+clave: sol
+compasso: 4/4
+bpm: 72
+md: "C" C4e_1 C#4e D4e D#4e E4q G4q | "Am7" A4q G4q E4e Eb4e D4q | "Dm7" D4e D#4e E4e F4e A4q C5q | "G7" B4q D5q F5e E5e Eb5e D5e
+md: "C6" G4e F#4e G4e G#4e A4q C5q | "Dm7" D5e C#5e D5e C5e A4h | "G7" B4e Bb4e A4e Ab4e G4q B4q | "Cmaj7" C5w
+fim
+
+exercicio: tocar | ii–V–i em Ré menor
+instrucao: Esquerda com shells, direita na melodia. O Si bemol está na armadura. Observe a nota que desce meio tom entre os shells.
+partitura: Peça original em Ré menor
+clave: duas
+tom: Dm
+compasso: 4/4
+bpm: 72
+md: "Em7b5" E5q_1 D5q Bb4q G4q | "A7b9" A4q C#5q E5q G5q | "Dm7" F5h D5h | "Dm7" A4q F4q D4h
+md: "Em7b5" G4q Bb4q D5q E5q | "A7b9" G5q E5q C#5q Bb4q | "Dm7" A4q C5q D5q F5q | "Dm" D5w
+me: G3+D4w | G3+C#4w | F3+C4w | F3+C4w
+me: G3+D4w | G3+C#4w | F3+C4w | D3+F3+A3w
+fim

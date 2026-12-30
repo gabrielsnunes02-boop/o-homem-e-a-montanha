@@ -11,3 +11,5 @@ captures/
 desktop/build-win/
 desktop/dist/
 __pycache__/
+leitura/build-win/
+leitura/dist/

@@ -1,0 +1,103 @@
+name: Partitura MIDI (PC)
+
+on:
+  push:
+    paths:
+      - 'leitura/**'
+      - 'desktop/src/PianoHost.*'
+      - 'desktop/third_party/**'
+      - 'app/src/main/cpp/engine/**'
+      - '.github/workflows/leitura.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: leitura-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar compiladores
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq mingw-w64 zip
+
+      - name: Testes (núcleo, conteúdo e interface com teclado simulado)
+        run: ./leitura/tests/rodar.sh
+
+      - name: Compilar PartituraMIDI.exe
+        run: ./leitura/build-windows.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PartituraMIDI-Windows
+          path: leitura/dist/PartituraMIDI-Windows.zip
+
+  test:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PartituraMIDI-Windows
+
+      - name: Autoteste no Windows
+        shell: pwsh
+        run: |
+          Expand-Archive PartituraMIDI-Windows.zip -DestinationPath .
+          $p = Start-Process .\PartituraMIDI\PartituraMIDI.exe -ArgumentList '--selftest' -Wait -PassThru
+          Get-Content .\PartituraMIDI\selftest.log
+          if ($p.ExitCode -ne 0) { throw "autoteste falhou (codigo $($p.ExitCode))" }
+
+      - name: Tocar uma música sozinho e capturar a tela
+        if: always()
+        shell: pwsh
+        run: |
+          $p = Start-Process .\PartituraMIDI\PartituraMIDI.exe -ArgumentList '--demo' -PassThru
+          Start-Sleep -Seconds 18
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$PWD\partitura.png")
+          for ($i = 0; $i -lt 90 -and -not (Select-String -Path .\PartituraMIDI\demo.log -Pattern 'tempo real' -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+          if ($p.HasExited) { throw "o programa fechou sozinho (codigo $($p.ExitCode))" }
+          Stop-Process $p
+          Start-Sleep 1
+          Get-Content .\PartituraMIDI\demo.log | Tee-Object -Append .\PartituraMIDI\selftest.log
+          Move-Item .\PartituraMIDI\selftest.log partitura.log
+          if (-not (Select-String -Path partitura.log -Pattern 'tempo real: (9\d|100)%')) { throw "a demonstracao nao terminou ou teve nota baixa" }
+
+      - name: Publicar log e captura na release "pc-ci"
+        if: always()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view pc-ci *> $null
+          if ($LASTEXITCODE -ne 0) { gh release create pc-ci --prerelease --title "Testes do PC (CI)" --notes "Logs e capturas do ultimo build Windows." --target $env:GITHUB_SHA }
+          $files = @('partitura.log', 'partitura.png') | Where-Object { Test-Path $_ }
+          if ($files) { gh release upload pc-ci @files --clobber }
+
+  release:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PartituraMIDI-Windows
+
+      - name: Publicar na release "leitura-latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view leitura-latest >/dev/null 2>&1 || gh release create leitura-latest --prerelease --target "$GITHUB_SHA" \
+            --title "Partitura MIDI para Windows (último build)" --notes "Baixe PartituraMIDI-Windows.zip, extraia a pasta inteira e abra PartituraMIDI.exe."
+          gh release upload leitura-latest PartituraMIDI-Windows.zip --clobber

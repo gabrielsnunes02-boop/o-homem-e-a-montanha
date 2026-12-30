@@ -1,0 +1,245 @@
+# Módulo 4 — Ler por intervalos
+
+modulo: 4 | Ler por intervalos | Ler o desenho da melodia em vez de soletrar nota por nota, e conhecer as duas claves inteiras.
+
+licao: 4.1 | Repetição, 2ª e 3ª
+
+pagina: Ler o desenho
+p: Quem lê música de verdade não soletra nota por nota. Olha a primeira nota e lê **o desenho**: a melodia repete, anda um degrau ou salta.
+item: **Repetição**: a mesma posição outra vez.
+item: **2ª** (um degrau): da linha para o espaço vizinho, ou do espaço para a linha vizinha.
+item: **3ª** (um salto): de linha para a linha seguinte, ou de espaço para o espaço seguinte, pulando uma nota.
+partitura: Repetição, segundas e terças, subindo e descendo.
+bpm: 60
+md: C4q C4q D4q F4q | F4q E4q C4q C4q
+fim
+
+pagina: A terça e o acorde
+p: A terça é o intervalo mais importante para quem toca por cifra: é a distância entre as notas empilhadas de um acorde.
+ponte: O acorde de C é uma pilha de terças: Dó (C), Mi (E) e Sol (G). Na pauta, são três linhas seguidas. Quando você vê notas que pulam uma, está vendo a estrutura do acorde.
+dica: Cubra os nomes e diga só o desenho: "repete, sobe um degrau, sobe um salto". Depois toque.
+partitura: Terças subindo, segundas descendo.
+bpm: 60
+md: C4q E4q D4q F4q | E4q G4q F4q E4q
+fim
+
+exercicio: quiz | Qual é o intervalo?
+instrucao: Olhe só o desenho entre as duas notas e responda.
+pergunta: Que intervalo há entre as duas notas?
+partitura:
+bpm: 60
+md: C4h E4h
+fim
+certa: 3ª (um salto)
+errada: 2ª (um degrau)
+errada: Repetição
+pergunta: E aqui?
+partitura:
+bpm: 60
+md: D4h E4h
+fim
+certa: 2ª (um degrau)
+errada: 3ª (um salto)
+errada: Repetição
+pergunta: E aqui?
+partitura:
+bpm: 60
+md: F4h F4h
+fim
+certa: Repetição
+errada: 2ª (um degrau)
+errada: 3ª (um salto)
+pergunta: Como é este movimento?
+partitura:
+bpm: 60
+md: G4h E4h
+fim
+certa: 3ª, descendo
+errada: 2ª, descendo
+errada: 3ª, subindo
+pergunta: Uma terça na pauta liga
+certa: Linha com linha, ou espaço com espaço, pulando uma nota
+errada: Uma linha com o espaço vizinho
+errada: A mesma posição, de novo
+
+exercicio: tocar | Segundas e terças na direita
+instrucao: Dedo 1 no Dó central. Olhe o desenho: a melodia sobe em terças e desce em degraus, e termina no Dó.
+partitura:
+bpm: 66
+md: C4q_1 E4q D4q F4q | E4q G4q F4q E4q | D4q F4q E4q G4q | F4q E4q D4h | E4q D4q C4q E4q | D4q E4q C4h
+fim
+
+exercicio: tocar | Segundas e terças na esquerda
+instrucao: Dedo 1 no Sol. Agora o desenho é terça descendo e degrau subindo. Ele termina no Dó.
+partitura:
+clave: fa
+bpm: 66
+me: G3q_1 E3q F3q D3q | E3q C3q D3q E3q | F3q E3q D3q C3q | D3q F3q E3q D3q | E3q D3q C3q D3q | C3w
+fim
+
+licao: 4.2 | Quarta e quinta
+
+pagina: Saltos maiores
+p: Os saltos de 4ª e de 5ª aparecem o tempo todo nos baixos e nas melodias. A diferença está no tipo de posição que eles ligam.
+item: **4ª**: liga linha com espaço, ou espaço com linha, com duas notas no meio.
+item: **5ª**: liga linha com linha, ou espaço com espaço, com três notas no meio.
+ponte: O baixo de uma cifra salta da fundamental para a quinta, como de C para G. Na pauta, é o salto de 5ª, linha com linha ou espaço com espaço.
+partitura: A 5ª e a 4ª, subindo e descendo.
+bpm: 60
+md: C4q G4q C4q F4q | C4h G4h | C4w
+fim
+
+pagina: Conferindo e reconhecendo
+p: Terças e quintas ligam posições do mesmo tipo: linha com linha ou espaço com espaço. Segundas e quartas ligam tipos diferentes.
+p: Para conferir, conte as posições: de Dó a Fá (F) são Dó, Ré (D), Mi e Fá: quatro notas, uma 4ª.
+partitura: Dó a Fá é 4ª; Dó a Sol é 5ª; Ré a Sol é 4ª.
+bpm: 60
+md: C4h F4h | C4h G4h | D4h G4h | C4w
+fim
+
+exercicio: quiz | Quartas e quintas
+instrucao: Olhe o desenho entre as duas notas e responda.
+pergunta: Que intervalo há entre as duas notas?
+partitura:
+bpm: 60
+md: C4h G4h
+fim
+certa: 5ª
+errada: 4ª
+errada: 3ª
+pergunta: E aqui?
+partitura:
+bpm: 60
+md: C4h F4h
+fim
+certa: 4ª
+errada: 5ª
+errada: 3ª
+pergunta: E aqui?
+partitura:
+bpm: 60
+md: D4h G4h
+fim
+certa: 4ª
+errada: 5ª
+errada: 2ª
+pergunta: Quantas notas ficam entre as duas notas de uma 5ª?
+certa: Três
+errada: Duas
+errada: Quatro
+pergunta: Qual destes intervalos liga uma linha com um espaço?
+certa: A 4ª
+errada: A 5ª
+errada: A 3ª
+
+exercicio: tocar | Saltos para o Sol
+instrucao: Dedo 1 no Dó central e dedo 5 no Sol. A maior parte dos compassos começa com um salto de 4ª ou de 5ª e volta em graus.
+partitura:
+bpm: 66
+md: C4q_1 G4q_5 F4q E4q | D4q G4q F4q E4q | C4q F4q E4q D4q | E4q C4q D4q E4q | D4q G4q E4q D4q | C4w
+fim
+
+exercicio: tocar | Baixo de C e G
+instrucao: Mão esquerda: dedo 5 no Dó, dedo 1 no Sol, dedo 2 no Fá. O baixo salta de 5ª e de 4ª, como numa cifra, e a última frase volta em graus.
+partitura:
+clave: fa
+bpm: 66
+me: C3h_5 G3h_1 | C3h G3h | F3h_2 C3h_5 | G3h_1 C3h_5 | C3q G3q C3q G3q | F3q C3q F3q C3q | G3q F3q E3q D3q | C3w
+fim
+
+licao: 4.3 | A clave de sol inteira
+
+pagina: Notas-guia
+p: Contar linhas desde a primeira é lento. Quem lê bem memoriza algumas **notas-guia** e conta a partir delas.
+item: **Sol** na 2ª linha: onde a clave se enrola.
+item: **Dó** no 3º espaço: uma oitava acima do Dó central.
+item: **Sol** no espaço acima da pauta: uma oitava acima do Sol da clave.
+ponte: Na cifra, G e C são o 5º grau e a fundamental do acorde de C. São dois pontos de apoio que você já conhece pelo ouvido.
+partitura: As três guias: Sol, Dó agudo e Sol agudo.
+bpm: 60
+md: G4q C5q G5q C5q | G4w
+fim
+
+pagina: As vizinhas das guias
+item: **Lá (A)**: 2º espaço, logo acima do Sol da clave.
+item: **Si (B)**: 3ª linha, logo abaixo do Dó-guia.
+item: **Ré**: 4ª linha, logo acima do Dó-guia.
+item: **Mi** e **Fá**: 4º espaço e 5ª linha, os dois degraus abaixo do Sol agudo.
+partitura: De Sol a Sol, passando por todas elas.
+bpm: 60
+md: G4q A4q B4q C5q | D5q E5q F5q G5q | G5w
+fim
+
+exercicio: sorteio | Lá a Sol agudo com ajuda
+instrucao: Leia o cartão e toque a tecla. O nome aparece como apoio; use as notas-guia para se orientar.
+clave: sol
+itens: A4 B4 C5 D5 E5 F5 G5
+quantidade: 25
+ajuda: sim
+
+exercicio: sorteio | A clave de sol inteira
+instrucao: Agora sem o nome, misturando as notas novas com as antigas. Parta da guia mais próxima.
+clave: sol
+itens: C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5
+quantidade: 25
+
+exercicio: tocar | Brilha, brilha, estrelinha
+instrucao: Primeira estrofe da melodia tradicional. Repare nos saltos de 5ª no começo e nas notas repetidas. O dedo 5 desliza do Sol para o Lá.
+partitura:
+bpm: 72
+md: C4q_1 C4q G4q_5 G4q | A4q_5 A4q G4h | F4q_4 F4q E4q_3 E4q | D4q_2 D4q C4h_1
+fim
+
+exercicio: tocar | Subida aos agudos
+instrucao: Dedo 1 no Sol, com a mão em Sol a Ré. No compasso 5, a mão salta para o Dó agudo (dedo 1 no Dó, 5 no Sol agudo) e fica ali até o fim.
+partitura:
+bpm: 66
+md: G4q_1 A4q B4q C5q | D5h B4h | C5q B4q A4q G4q | A4h G4h | C5q_1 D5q E5q F5q | G5h E5h | D5q F5q E5q D5q | C5w
+fim
+
+licao: 4.4 | A clave de fá inteira
+
+pagina: Notas-guia na clave de fá
+p: A clave de fá também tem guias, e você já conhece quase todas.
+item: **Fá** na 4ª linha: entre os pontinhos da clave.
+item: **Dó** no 2º espaço: uma oitava abaixo do Dó central.
+item: **Sol** na 1ª linha: a nota mais grave desta lição.
+partitura: As guias: Fá, Dó e Sol grave, com saltos de 4ª.
+clave: fa
+bpm: 60
+me: F3q C3q G2q C3q | F3w
+fim
+
+pagina: Abaixo do Dó
+p: A partir do Sol grave, as notas sobem alternando linha e espaço: Lá no 1º espaço, Si na 2ª linha e Dó no 2º espaço, a guia.
+ponte: O G da 1ª linha é o baixo do acorde de G. As notas do acorde, Sol, Si e Ré, ocupam as três primeiras linhas: o mesmo desenho que Dó, Mi e Sol têm na clave de sol.
+partitura: De Sol grave a Ré, e de volta.
+clave: fa
+bpm: 60
+me: G2q A2q B2q C3q | D3q C3q B2q A2q | G2w
+fim
+
+exercicio: sorteio | Sol, Lá e Si graves com ajuda
+instrucao: Leia o cartão na clave de fá e toque a tecla. O nome aparece como apoio.
+clave: fa
+itens: G2 A2 B2
+quantidade: 15
+ajuda: sim
+
+exercicio: sorteio | A clave de fá inteira
+instrucao: Agora sem o nome, do Sol grave ao Dó central. Parta da guia mais próxima.
+clave: fa
+itens: G2 A2 B2 C3 D3 E3 F3 G3 A3 B3 C4
+quantidade: 25
+
+exercicio: tocar | Passeio grave
+instrucao: Três posições: Sol a Ré grave (dedo 5 no Sol), Dó a Sol (dedo 5 no Dó) e Fá a Dó central (dedo 5 no Fá). Troque de posição onde aparece o número do dedo.
+partitura:
+clave: fa
+bpm: 66
+me: G2q_5 A2q B2q C3q | D3h B2h | C3q B2q A2q G2q | A2h G2h | C3q_5 D3q E3q F3q | G3h E3h | D3q F3q E3q D3q | C3h D3h | F3q_5 G3q A3q B3q | C4h A3h | G3q_1 F3q E3q D3q | C3w
+fim
+
+exercicio: leitura | Leitura nova: as duas claves
+instrucao: Música inédita, gerada na hora. Use as notas-guia, leia o desenho e só então toque.
+nivel: 2

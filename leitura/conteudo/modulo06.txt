@@ -1,0 +1,310 @@
+# Módulo 6 — Acidentes e armaduras
+
+modulo: 6 | Acidentes e armaduras | Sustenidos, bemóis e bequadros, as armaduras de Sol, Fá, Ré e Si bemol maior e as relativas menores.
+
+licao: 6.1 | Sustenido, bemol e bequadro
+
+pagina: Sustenido e bemol
+p: Entre muitas teclas brancas há uma tecla preta. O **sustenido** (♯) sobe a nota meio tom, para a tecla seguinte à direita. O **bemol** (♭) desce meio tom, para a tecla à esquerda.
+p: Assim, o Fá (F) sustenido e o Sol (G) bemol são a mesma tecla preta. O sinal vem **antes** da nota e na mesma altura dela.
+ponte: Na cifra você já usa esses sinais: F#m, Bb, C#dim. Na pauta, o mesmo símbolo aparece colado antes da nota.
+partitura: Fá sustenido e Si (B) bemol: o sinal vem antes da nota.
+bpm: 60
+md: E4q F#4q G4h | A4q Bb4q A4q G4q
+fim
+
+pagina: Bequadro e a regra do compasso
+p: O **bequadro** (♮) cancela um sustenido ou um bemol e devolve a nota natural.
+p: Um acidente vale **até o fim do compasso**, só para a nota daquela altura. O mesmo nome em outra oitava não é afetado. Na barra seguinte, tudo volta ao normal.
+dica: Quando uma nota aparece com sinal, repare nas notas iguais que vêm depois no mesmo compasso: elas herdam o sinal, mesmo sem ele escrito.
+partitura: Compasso 1: um só sustenido vale para as duas notas. Compasso 2: o bequadro devolve o Fá natural.
+bpm: 60
+md: E4q F#4q F#4q G4q | F4q F#4q F4q E4q
+fim
+
+exercicio: sorteio | Teclas pretas com ajuda
+instrucao: Leia o cartão, com atenção ao sinal, e toque a tecla. O nome aparece como apoio.
+clave: sol
+itens: F#4 Bb4 C#5 Eb4 G#4
+quantidade: 15
+ajuda: sim
+
+exercicio: quiz | Sinais de alteração
+instrucao: Responda às perguntas.
+pergunta: Que tecla é esta?
+partitura:
+bpm: 60
+md: F#4w
+fim
+certa: Fá sustenido: a tecla preta logo à direita do Fá
+errada: Fá bemol: a tecla preta logo à esquerda do Fá
+errada: Fá natural: a tecla branca
+pergunta: E esta?
+partitura:
+bpm: 60
+md: Bb4w
+fim
+certa: Si bemol: a tecla preta logo à esquerda do Si
+errada: Si sustenido: a tecla preta logo à direita do Si
+errada: Si natural: a tecla branca
+pergunta: Até quando vale um sustenido escrito no meio do compasso?
+certa: Até o fim do compasso, para a nota daquela altura
+errada: Só para a nota que ele acompanha
+errada: Até o fim da música
+pergunta: Qual sinal cancela um sustenido ou um bemol?
+certa: O bequadro
+errada: O bemol duplo
+errada: O ponto de aumento
+pergunta: No compasso seguinte ao do sustenido, a mesma nota sem sinal é
+certa: Natural, como no início
+errada: Ainda sustenida
+errada: Bemol
+
+exercicio: sorteio | Teclas pretas e brancas, sem ajuda
+instrucao: Misture notas naturais e alteradas. Leia o sinal antes da nota.
+clave: sol
+itens: C4 D4 E4 F4 F#4 G4 G#4 A4 Bb4 B4 C5 C#5 Eb4
+quantidade: 20
+
+exercicio: tocar | Sol com sustenido
+instrucao: Dedo 1 no Sol. No compasso 6, o bequadro cancela o sustenido e devolve o Fá natural; no compasso 7, um só sustenido vale para as duas notas seguidas. No compasso 5, a mão muda de posição.
+partitura:
+bpm: 66
+md: G4q_1 A4q B4q C5q | D5h B4h | C5q B4q A4q G4q | A4h G4h | C5q_1 D5q E5q F#5q | G5q F#5q F5q E5q | F#5q F#5q E5q D5q | G5w
+fim
+
+licao: 6.2 | Armadura: Sol e Fá maior
+
+pagina: O que é a armadura
+p: Quando uma música usa sempre o mesmo sustenido ou bemol, ele não se repete: vai uma vez no início de cada pauta, depois da clave. É a **armadura**.
+p: O sinal da armadura vale para todas as notas com aquele nome, em todas as oitavas, durante a música inteira.
+ponte: Quando você diz que a música está em G, já sabe que o Fá é sempre sustenido. A armadura é o aviso escrito disso.
+partitura: Sol maior: um sustenido, no Fá. Nenhum Fá precisa de sinal ao lado.
+tom: G
+bpm: 60
+md: G4q A4q B4q C5q | D5q E5q F#5q G5q | G5w
+fim
+
+pagina: Sol maior e Fá maior
+item: **Sol maior**: um sustenido, o Fá. Todo Fá é Fá sustenido.
+item: **Fá maior**: um bemol, o Si. Todo Si é Si bemol.
+dica: Antes de tocar, diga em voz alta a nota alterada: "Fá é sustenido" ou "Si é bemol". Isso evita o erro mais comum.
+partitura: Fá maior: um bemol, no Si.
+tom: F
+bpm: 60
+md: F4q G4q A4q Bb4q | C5q Bb4q A4q G4q | F4w
+fim
+
+exercicio: quiz | Lendo a armadura
+instrucao: Olhe a armadura no início da pauta e responda.
+pergunta: Quantos sustenidos tem esta armadura?
+partitura:
+tom: G
+bpm: 60
+md: G4w
+fim
+certa: Um, no Fá
+errada: Nenhum
+errada: Dois
+pergunta: Qual nota é alterada nesta armadura?
+partitura:
+tom: F
+bpm: 60
+md: F4w
+fim
+certa: O Si, que vira Si bemol
+errada: O Fá, que vira Fá sustenido
+errada: O Mi (E), que vira Mi bemol
+pergunta: Em Sol maior, o Fá aparece na pauta sem sinal ao lado. Como se toca?
+certa: Fá sustenido, porque a armadura manda
+errada: Fá natural, porque não há sinal
+errada: Fá bemol
+pergunta: A armadura vale
+certa: Em todas as oitavas, até o fim da música
+errada: Só no compasso em que aparece
+errada: Só na oitava em que está escrita
+
+exercicio: sorteio | Notas em Sol maior
+instrucao: A armadura de Sol maior vale para todas as notas. Leia, lembre do Fá sustenido e toque.
+clave: sol
+tom: G
+itens: D4 E4 F#4 G4 A4 B4 C5 D5 E5 F#5 G5
+quantidade: 20
+
+exercicio: tocar | Marcha em Sol
+instrucao: A armadura de Sol maior vale em todos os Fás. Dedo 1 no Sol; no compasso 5, a mão passa para a posição de Dó (C) agudo.
+partitura:
+tom: G
+bpm: 72
+md: G4q_1 B4q D5q B4q | C5q A4q B4q G4q | A4q B4q C5q D5q | B4h G4h | D5q_2 E5q F#5q G5q | F#5q E5q D5q C5q | D5q E5q F#5q E5q | G5w
+fim
+
+exercicio: tocar | Fá maior na esquerda
+instrucao: Armadura de Fá maior: todo Si é Si bemol. Dedo 5 no Fá, 4 no Sol, 3 no Lá (A), 2 no Si bemol e 1 no Dó central.
+partitura:
+clave: fa
+tom: F
+bpm: 66
+me: F3q_5 G3q A3q Bb3q | C4h A3h | Bb3q A3q G3q F3q | G3h F3h | F3q A3q C4q A3q | Bb3q A3q Bb3q C4q | A3q G3q F3q G3q | F3w
+fim
+
+licao: 6.3 | Ré e Si bemol maior
+
+pagina: Dois sinais na armadura
+p: Cada novo tom acrescenta um sinal. **Ré (D) maior** tem dois sustenidos: Fá e Dó. **Si bemol maior** tem dois bemóis: Si e Mi.
+p: Os sinais entram sempre na mesma ordem. Sustenidos: Fá, Dó, Sol, Ré. Bemóis: Si, Mi, Lá, Ré.
+ponte: D tem F# e C#; Bb tem Bb e Eb. Quando você toca em D ou em Bb, as mãos já conhecem essas teclas pretas. A armadura as lista antes de você começar.
+partitura: Ré maior: Fá sustenido e Dó sustenido.
+tom: D
+bpm: 60
+md: D4q E4q F#4q G4q | A4q B4q C#5q D5q | D5w
+fim
+partitura: Si bemol maior: Si bemol e Mi bemol.
+tom: Bb
+bpm: 60
+md: Bb4q C5q D5q Eb5q | F5q Eb5q D5q C5q | Bb4w
+fim
+
+pagina: Descobrindo o tom pela armadura
+p: Nas armaduras de sustenidos, o tom maior fica meio tom acima do último sustenido. Fá e Dó sustenidos: o último é o Dó, e meio tom acima está o Ré. Com um sustenido só, o tom é Sol.
+p: Nas armaduras de bemóis, o tom maior é o nome do penúltimo bemol. Si e Mi bemóis: o penúltimo é o Si, então Si bemol maior. Com um bemol só, o tom é Fá.
+dica: Decore a lista curta: nenhum sinal, Dó; um sustenido, Sol; dois sustenidos, Ré; um bemol, Fá; dois bemóis, Si bemol.
+partitura: Arpejo de Ré maior: Lá, Fá sustenido e Ré.
+tom: D
+bpm: 60
+md: A4q F#4q D4q F#4q | A4h D5h
+fim
+
+exercicio: quiz | Qual é o tom?
+instrucao: Leia a armadura e responda.
+pergunta: Qual é o tom maior desta armadura?
+partitura:
+tom: D
+bpm: 60
+md: D4w
+fim
+certa: Ré maior
+errada: Sol maior
+errada: Lá maior
+pergunta: E desta?
+partitura:
+tom: Bb
+bpm: 60
+md: Bb4w
+fim
+certa: Si bemol maior
+errada: Fá maior
+errada: Mi bemol maior
+pergunta: Quais notas levam sustenido em Ré maior?
+certa: Fá e Dó
+errada: Fá e Sol
+errada: Sol e Dó
+pergunta: Quais notas levam bemol em Si bemol maior?
+certa: Si e Mi
+errada: Si e Fá
+errada: Mi e Lá
+pergunta: Uma armadura com dois sustenidos indica o tom maior de
+certa: Ré
+errada: Sol
+errada: Lá
+
+exercicio: sorteio | Notas em Ré maior
+instrucao: Armadura de Ré maior: todo Fá é sustenido e todo Dó é sustenido. Leia e toque.
+clave: sol
+tom: D
+itens: D4 E4 F#4 G4 A4 B4 C#5 D5 E5 F#5
+quantidade: 20
+
+exercicio: tocar | Peça em Ré
+instrucao: Armadura de Ré maior. Dedo 1 no Ré, com a mão em Ré a Lá; no compasso 5, a mão sobe para a posição de Lá a Mi.
+partitura:
+tom: D
+bpm: 66
+md: D4q_1 F#4q A4q F#4q | G4q E4q F#4q D4q | E4q F#4q G4q A4q | A4h F#4h | A4q_1 B4q C#5q D5q | E5h C#5h | B4q A4q B4q C#5q | D5w
+fim
+
+exercicio: tocar | Baixo em Si bemol
+instrucao: Armadura de Si bemol maior: Si e Mi são bemóis. Dedo 5 no Si bemol grave; no compasso 5 a mão passa para a posição de Fá a Dó, e no último compasso volta ao Si bemol grave.
+partitura:
+clave: fa
+tom: Bb
+bpm: 66
+me: Bb2q_5 C3q D3q Eb3q | F3h D3h | Eb3q D3q C3q Bb2q | C3h Bb2h | F3q_5 G3q A3q Bb3q | C4h A3h | Bb3q A3q G3q F3q | Bb2w_5
+fim
+
+licao: 6.4 | Relativas menores: Am, Em e Dm
+
+pagina: Relativas menores
+p: Todo tom maior tem uma **relativa menor**: um tom menor que usa a mesma armadura. Ela começa na 6ª nota da escala maior.
+item: **Lá menor** (Am): nenhum sinal na armadura. Relativa de Dó maior.
+item: **Mi menor** (Em): um sustenido, no Fá. Relativa de Sol maior.
+item: **Ré menor** (Dm): um bemol, no Si. Relativa de Fá maior.
+partitura: Lá menor: sem sinais na armadura. O Sol sustenido é um acidente.
+tom: Am
+bpm: 60
+md: A4q B4q C5q B4q | A4q G#4q A4h
+fim
+
+pagina: Maior ou menor?
+p: A armadura sozinha não diz se o tom é maior ou menor: um sustenido serve tanto a Sol maior quanto a Mi menor. Para decidir, veja onde a melodia termina e qual é o acorde de repouso.
+p: No menor, a nota que leva à tônica costuma ser elevada por um acidente: Sol sustenido em Lá menor, Ré sustenido em Mi menor, Dó sustenido em Ré menor.
+ponte: Você já faz isso pela cifra. O acorde de E, com G#, puxa para o Am; o G# da melodia é a mesma nota, escrita como acidente.
+partitura: Mi menor: armadura de um sustenido, final em Mi.
+tom: Em
+bpm: 60
+md: E4q F#4q G4q A4q | B4q A4q G4q F#4q | E4w
+fim
+
+exercicio: quiz | Armaduras e relativas
+instrucao: Responda às perguntas.
+pergunta: Esta armadura, de um sustenido, pertence a
+partitura:
+tom: Em
+bpm: 60
+md: E4w
+fim
+certa: Sol maior ou Mi menor
+errada: Ré maior ou Si menor
+errada: Fá maior ou Ré menor
+pergunta: E esta, de um bemol?
+partitura:
+tom: F
+bpm: 60
+md: D4w
+fim
+certa: Fá maior ou Ré menor
+errada: Si bemol maior ou Sol menor
+errada: Sol maior ou Mi menor
+pergunta: Qual é a relativa menor de Dó maior?
+certa: Lá menor
+errada: Mi menor
+errada: Ré menor
+pergunta: Qual é a relativa menor de Sol maior?
+certa: Mi menor
+errada: Lá menor
+errada: Ré menor
+pergunta: Para decidir entre maior e menor com a mesma armadura, olhe
+certa: Onde a melodia termina e o acorde de repouso
+errada: O número de compassos
+errada: A velocidade da música
+
+exercicio: tocar | Em menor
+instrucao: Armadura de Mi menor: o Fá é sustenido. O Ré sustenido nos compassos 5 a 7 é um acidente e vale até o fim de cada compasso. Dedo 1 no Mi; no compasso 5, dedo 1 no Si.
+partitura:
+tom: Em
+bpm: 66
+md: E4q_1 F#4q G4q A4q | B4h G4h | A4q G4q F#4q E4q | F#4h E4h | B4q_1 C5q D#5q E5q | F#5h D#5h | E5q D#5q E5q B4q | E4w_1
+fim
+
+exercicio: tocar | Em ré menor, na esquerda
+instrucao: Armadura de Ré menor: o Si é bemol. O Dó sustenido do compasso 8 é um acidente e puxa para o Ré. Dedo 5 no Ré; no compasso 5, dedo 1 no Lá.
+partitura:
+clave: fa
+tom: Dm
+bpm: 66
+me: D3q_5 E3q F3q G3q | A3h F3h | G3q F3q E3q D3q | E3q F3q E3h | A3q_1 G3q F3q E3q | D3q F3q A3q F3q | Bb3q_1 A3q G3q F3q | E3q C#3q D3h
+fim
+
+exercicio: leitura | Leitura nova: acidentes e armaduras
+instrucao: Música inédita, gerada na hora. Antes de tocar, leia a armadura e diga quais notas são alteradas.
+nivel: 4

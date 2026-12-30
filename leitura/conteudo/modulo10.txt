@@ -1,0 +1,286 @@
+modulo: 10 | Leitura à primeira vista | Ler sem ensaiar: preparar, reconhecer padrões e ampliar o alcance da pauta.
+
+licao: 10.1 | Trinta segundos antes de tocar
+pagina: Um roteiro rápido
+p: Ler à primeira vista não é tocar sem pensar. É gastar meio minuto olhando a peça e só então começar, num andamento em que você consiga ir até o fim sem parar.
+item: Tom e compasso: veja a armadura, imagine as notas alteradas e conte um compasso inteiro na cabeça.
+item: Ritmo e posição: ache o trecho mais difícil e bata em voz baixa; veja onde a mão começa e onde ela muda de lugar.
+ponte: É como você faz com uma cifra desconhecida: olha o tom, acha o acorde mais difícil e só depois toca.
+partitura: Em Ré maior: dois sustenidos e um ritmo difícil no segundo compasso
+clave: sol
+tom: D
+compasso: 3/4
+bpm: 72
+md: "D" D4q_1 F#4q A4q | "A" C#5e. B4s A4q E4q
+fim
+pagina: O que fazer ao tocar
+p: Escolha um andamento mais lento do que o da peça. Se errar, não volte: siga no pulso, como numa banda.
+p: Leia sempre um compasso à frente. Os olhos vão antes dos dedos.
+dica: Olhe a nota seguinte um instante antes de tocar a atual. Se o olho espera a mão, você perde o tempo.
+partitura: Frase de dois compassos para treinar o olho adiante
+clave: sol
+tom: D
+compasso: 4/4
+bpm: 72
+md: "D" D4q_1 F#4q A4q D5q | "G" B4q A4q G4h
+fim
+
+exercicio: quiz | Mapa da peça
+instrucao: Faça o roteiro de 30 segundos: tom, compasso e armadura.
+pergunta: Qual é o tom desta peça?
+partitura: Peça curta
+clave: sol
+tom: D
+compasso: 3/4
+bpm: 72
+md: "D" D4q F#4q A4q | "G" B4q A4q G4q | "A" E4q G4q A4q | "D" D4h.
+fim
+certa: Ré maior
+errada: Sol maior
+errada: Fá maior
+errada: Si bemol maior
+pergunta: Qual é o compasso desta peça?
+partitura: A mesma peça
+clave: sol
+tom: D
+compasso: 3/4
+bpm: 72
+md: "D" D4q F#4q A4q | "G" B4q A4q G4q | "A" E4q G4q A4q | "D" D4h.
+fim
+certa: 3/4
+errada: 4/4
+errada: 6/8
+pergunta: Que notas a armadura altera?
+partitura: A mesma peça
+clave: sol
+tom: D
+compasso: 3/4
+bpm: 72
+md: "D" D4q F#4q A4q | "G" B4q A4q G4q | "A" E4q G4q A4q | "D" D4h.
+fim
+certa: Fá e Dó, com sustenido
+errada: Só o Fá, com sustenido
+errada: Si e Mi, com bemol
+
+exercicio: tocar | Peça em Ré maior
+instrucao: Faça o roteiro de 30 segundos. Em Ré maior, Fá e Dó têm sustenido. Toque com mão direita sem parar.
+partitura: Arpejos e escala em Ré
+clave: sol
+tom: D
+compasso: 4/4
+bpm: 72
+md: "D" D4q_1 F#4q A4q D5q | "G" D5q B4q G4q B4q | "A" A4q_1 C#5q E5q C#5q | "D" A4q F#4q D4h
+md: "D" D4q F#4q A4q D5q | "Bm" B4q D5q F#5q D5q | "A" E5q C#5q A4q E4q | "D" D4w
+fim
+
+exercicio: tocar | Peça em Si bemol
+instrucao: Faça o roteiro. Em Si bemol maior, Si e Mi são bemóis. As duas mãos tocam juntas, a esquerda em mínimas.
+partitura: Peça em Si bemol maior
+clave: duas
+tom: Bb
+compasso: 4/4
+bpm: 72
+md: "Bb" F4q_1 Bb4q D5q Bb4q | "Eb" G4q Bb4q Eb5q Bb4q | "F" A4q C5q F5q C5q | "Bb" D5h Bb4h
+md: "Gm" D5q Bb4q G4q Bb4q | "Eb" Eb5q Bb4q G4q Bb4q | "F7" A4q C5q Eb5q C5q | "Bb" Bb4w
+me: Bb2h_5 F3h | Eb3h Bb2h | F3h C3h | Bb2w
+me: G2h D3h | Eb3h Bb2h | F3h C3h | Bb2w
+fim
+
+licao: 10.2 | Linhas suplementares
+pagina: Acima da clave de sol
+p: Acima da pauta de sol, as notas seguem em linhas suplementares curtas. O Lá agudo (A5) está na primeira linha acima, o Si (B5) no espaço seguinte, o Dó agudo (C6) na segunda linha.
+p: Conte as linhas suplementares a partir da pauta. Uma linha é Lá; duas é Dó.
+ponte: É a região em que você toca solos e melodias por cima de um acorde de worship. Agora ela está escrita.
+partitura: A5, B5 e C6 na clave de sol
+clave: sol
+compasso: 4/4
+bpm: 60
+md: G5q_1 A5q B5q C6q
+fim
+pagina: Abaixo da clave de fá
+p: Abaixo da pauta de fá, o Fá (F2) fica no espaço logo embaixo. O Mi (E2) está na primeira linha suplementar, o Ré (D2) no espaço, o Dó (C2) na segunda linha.
+p: Procure a linha suplementar e conte para fora a partir da pauta. A pauta começa em G2.
+dica: Use notas-guia: A5 e C6 em cima; E2 e C2 embaixo. Se achar uma delas, conte as vizinhas.
+partitura: G2 a C2 descendo na clave de fá
+clave: fa
+compasso: 4/4
+bpm: 60
+me: G2q_1 F2q E2q D2q | C2w
+fim
+
+exercicio: quiz | Qual é a nota?
+instrucao: Conte as linhas suplementares e responda.
+pergunta: Qual é esta nota?
+partitura: Clave de sol
+clave: sol
+compasso: 4/4
+bpm: 60
+md: A5w
+fim
+certa: Lá (A5)
+errada: Sol (G5)
+errada: Si (B5)
+errada: Fá (F5)
+pergunta: E esta?
+partitura: Clave de sol
+clave: sol
+compasso: 4/4
+bpm: 60
+md: C6w
+fim
+certa: Dó (C6)
+errada: Si (B5)
+errada: Lá (A5)
+errada: Ré (D6)
+pergunta: E esta?
+partitura: Clave de fá
+clave: fa
+compasso: 4/4
+bpm: 60
+me: E2w
+fim
+certa: Mi (E2)
+errada: Ré (D2)
+errada: Fá (F2)
+errada: Dó (C2)
+pergunta: E esta?
+partitura: Clave de fá
+clave: fa
+compasso: 4/4
+bpm: 60
+me: C2w
+fim
+certa: Dó (C2)
+errada: Ré (D2)
+errada: Mi (E2)
+errada: Fá (F2)
+
+exercicio: sorteio | Agudos na clave de sol
+instrucao: Leia a nota e toque a tecla. Conte as linhas suplementares.
+clave: sol
+itens: E5 F5 G5 A5 B5 C6
+quantidade: 20
+ajuda: sim
+
+exercicio: sorteio | Graves na clave de fá
+instrucao: Leia a nota e toque com a mão esquerda.
+clave: fa
+itens: G2 F2 E2 D2 C2 A2
+quantidade: 20
+ajuda: sim
+
+exercicio: tocar | Do agudo ao grave
+instrucao: Direita nas notas agudas, esquerda no baixo. Note como as linhas suplementares aparecem nas duas pautas.
+partitura: Peça em Dó com notas extremas
+clave: duas
+compasso: 4/4
+bpm: 66
+md: "C" E5q_1 G5q C6q G5q | "G" D5q G5q B5q G5q | "Am" E5q A5q C6q A5q | "F" C5q F5q A5q F5q
+md: "C" G5q E5q C5q E5q | "G" B5q G5q D5q G5q | "F" A5q F5q C5q F5q | "C" C6w
+me: C2h_5 G2h | G2h D3h | A2h E2h | F2h C2h
+me: C2h G2h | G2h D2h | F2h C2h | C2w
+fim
+
+licao: 10.3 | Escalas, arpejos e sequências
+pagina: Ler em blocos
+p: Quem lê bem não lê nota por nota. Reconhece blocos: uma escala, um arpejo, uma sequência. Cada bloco se lê de uma vez, e você só precisa achar a primeira nota.
+p: Escala: notas vizinhas, linha e espaço em fila. Arpejo: pulos de terça, de linha para linha ou de espaço para espaço, com uma 4ª ao chegar na oitava. Sequência: um mesmo desenho repetido, subindo ou descendo.
+ponte: Um arpejo escrito é o mesmo gesto que você faz no acorde por cifra. A sequência é como mudar o tom do mesmo riff.
+partitura: Uma escala, um arpejo e uma sequência, um depois do outro
+clave: sol
+compasso: 4/4
+bpm: 66
+md: C4q_1 D4q E4q F4q | G4q A4q B4q C5q
+md: C4q E4q G4q C5q | E5q C5q G4q E4q
+md: C4q D4q E4q C4q | D4q E4q F4q D4q | E4q F4q G4q E4q
+fim
+pagina: Achando o padrão
+p: Antes de tocar, passe o olho e nomeie o que vê. "Escala subindo, arpejo descendo, sequência de três." Em segundos o trecho vira três gestos.
+p: Na sequência, descubra o desenho do primeiro grupo. Os outros repetem em outra altura.
+dica: Ao encontrar uma sequência, toque o primeiro grupo devagar e use o mesmo gesto a cada nova altura.
+
+exercicio: quiz | Que padrão é?
+instrucao: Olhe a partitura e nomeie o padrão.
+pergunta: O que este trecho é?
+partitura: Trecho de um compasso
+clave: sol
+compasso: 4/4
+bpm: 66
+md: E4q F4q G4q A4q
+fim
+certa: Escala
+errada: Arpejo
+errada: Sequência
+pergunta: E este?
+partitura: Trecho de um compasso
+clave: sol
+compasso: 4/4
+bpm: 66
+md: C4q E4q G4q C5q
+fim
+certa: Arpejo
+errada: Escala
+errada: Sequência
+pergunta: E este?
+partitura: Trecho de três compassos
+clave: sol
+compasso: 4/4
+bpm: 66
+md: G4q A4q B4q G4q | A4q B4q C5q A4q | B4q C5q D5q B4q
+fim
+certa: Sequência
+errada: Escala
+errada: Arpejo
+
+exercicio: tocar | Estudo de blocos para a direita
+instrucao: Antes de tocar, nomeie cada bloco: escala, arpejo ou sequência. Depois toque sem parar.
+partitura: Escala, arpejo e sequência em Dó
+clave: sol
+compasso: 4/4
+bpm: 72
+md: "C" C4q_1 D4q E4q F4q | "C" G4q F4q E4q D4q | "F" F4q A4q C5q A4q | "G" G4q B4q D5q B4q
+md: "C" C4q D4q E4q C4q | "Dm" D4q E4q F4q D4q | "G7" D5q B4q G4q F4q | "C" E4h C4h
+fim
+
+exercicio: tocar | Estudo de blocos para a esquerda
+instrucao: Mão esquerda, em Fá maior. Si é bemol. Identifique o bloco de cada compasso antes de tocar.
+partitura: Arpejos, escala e sequência em Fá
+clave: fa
+tom: F
+compasso: 4/4
+bpm: 72
+me: "F" F3q_1 A3q C4q A3q | "Bb" Bb2q D3q F3q D3q | "C7" C3q E3q G3q Bb3q | "F" A3q G3q F3h
+me: "Bb" Bb2q C3q D3q Bb2q | "C7" C3q D3q E3q C3q | "C7" G3q E3q C3q Bb2q | "F" F3w
+fim
+
+licao: 10.4 | Maratona de leitura
+pagina: Como funciona
+p: Aqui você lê música nova, gerada na hora, em quatro níveis de dificuldade. Cada nível traz o que já estudou, com mais ritmo e mais acidentes.
+p: Cumpra o roteiro de 30 segundos e toque do início ao fim. Se parar, tente continuar no compasso seguinte e não do começo.
+ponte: Pense numa passagem de som. Você não conhece a música, mas tem de acompanhar do começo ao fim, com o pulso certo.
+partitura: Antes de tocar, procure o ritmo mais difícil
+clave: sol
+compasso: 4/4
+bpm: 72
+md: C5e. B4s A4q G4e F4e E4q
+fim
+pagina: Como usar o resultado
+p: Quando um nível correr sem tropeços, suba para o seguinte. Quando um trecho travar, volte ao assunto da lição correspondente e repita.
+p: Leia a nota seguinte um instante antes de tocar a atual. Esse é o hábito que faz a diferença.
+dica: Repita cada nível até conseguir tocar duas vezes seguidas sem parar. A leitura gerada muda toda vez.
+
+exercicio: leitura | Nível 4
+instrucao: Música nova. Faça o roteiro de 30 segundos e toque sem parar.
+nivel: 4
+
+exercicio: leitura | Nível 5
+instrucao: Música nova, com as duas mãos. Cuide do ritmo mais difícil antes de tocar.
+nivel: 5
+
+exercicio: leitura | Nível 6
+instrucao: Música nova com colcheias na direita e o baixo em mínimas. Mantenha um andamento que dê para ir até o fim.
+nivel: 6
+
+exercicio: leitura | Nível 7
+instrucao: Música nova, o nível mais exigente da maratona. Leia sempre um compasso à frente.
+nivel: 7

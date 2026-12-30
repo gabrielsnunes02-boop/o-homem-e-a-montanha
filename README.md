@@ -128,3 +128,22 @@ versionada de propósito, para que cada build instale por cima do anterior).
   taças de cristal e saltério de arco).
 - Versão PC: [miniaudio](https://github.com/mackron/miniaudio) (domínio público / MIT-0) e
   [Dear ImGui](https://github.com/ocornut/imgui) (MIT).
+
+## Partitura MIDI (Windows): aprender a ler partitura
+
+Programa separado, em `leitura/`, com o mesmo motor de som e a mesma entrada MIDI.
+
+- Trilha de 12 módulos (48 lições), da pauta e do Dó central até swing, blues e ii–V–I.
+- Correção ao vivo, que pode ser desligada: verde (nota e tempo certos), amarelo (fora do tempo), vermelho (perdida).
+- "Tocar sem pressa" espera cada nota certa; "Tocar no tempo" usa contagem, metrônomo e cursor.
+- Mão direita, esquerda ou as duas (o programa toca a outra), andamento de 50% a 130%.
+- Treino livre: leitura à primeira vista gerada na hora (8 níveis) e notas sorteadas que insistem nas mais erradas.
+
+As lições são texto: `leitura/conteudo/moduloNN.txt` (formato em `FORMATO.md`, currículo em `GRADE.md`).
+
+```
+./leitura/tests/rodar.sh       # testes no Linux, com teclado simulado
+./leitura/build-windows.sh     # gera leitura/dist/PartituraMIDI-Windows.zip
+```
+
+Notação: fonte Bravura (Steinberg, SIL OFL 1.1). Texto: IBM Plex Sans (SIL OFL 1.1).

@@ -1,0 +1,235 @@
+modulo: 9 | Ritmo 3 | Semicolcheias, colcheia pontuada, tercinas e síncope, os ritmos de pop e worship.
+
+licao: 9.1 | Semicolcheias
+pagina: Quatro notas por tempo
+p: A semicolcheia vale metade de uma colcheia. Cabem quatro em uma semínima e dezesseis em um compasso 4/4. Ela tem dois traços na haste, ou duas barras quando agrupada.
+p: Conte "ta-ca-ta-ca" dentro de cada tempo. As quatro notas do grupo ficam do mesmo tamanho, em fila.
+ponte: É o dedilhado rápido de uma escala ou de um arpejo bem veloz. Cada tempo leva quatro notas, uma depois da outra.
+partitura: Quatro semicolcheias em cada tempo
+clave: sol
+compasso: 4/4
+bpm: 60
+md: C4s_1 D4s E4s F4s G4q A4q B4q | C5s B4s A4s G4s F4q E4q D4q
+fim
+pagina: Misturando valores
+p: Num mesmo tempo, as semicolcheias podem se juntar com colcheias. Uma colcheia e duas semicolcheias, nessa ordem ou invertida, completam um tempo.
+p: Olhe o agrupamento das barras: cada grupo de barras fecha um tempo. Isso ajuda a contar sem somar nota por nota.
+dica: Conte em voz alta "ta-ca-ta-ca" ao ler. Só depois toque junto com a contagem.
+partitura: Colcheia e duas semicolcheias, e o inverso
+clave: sol
+compasso: 4/4
+bpm: 60
+md: C4e_1 D4s E4s F4s G4s A4e G4q E4q | F4e E4s D4s C4h.
+fim
+
+exercicio: quiz | Contando semicolcheias
+instrucao: Responda sem tocar. Se precisar, conte "ta-ca-ta-ca".
+pergunta: Quantas semicolcheias cabem em uma semínima?
+certa: Quatro
+errada: Duas
+errada: Oito
+pergunta: Quantas semicolcheias cabem em uma colcheia?
+certa: Duas
+errada: Quatro
+errada: Uma
+pergunta: Quantas semicolcheias há num compasso 4/4 todo preenchido por elas?
+certa: Dezesseis
+errada: Oito
+errada: Quatro
+
+exercicio: ritmo | Bata o ritmo
+instrucao: Toque qualquer tecla no ritmo escrito. Ouça o metrônomo e mantenha o pulso.
+partitura: Ritmo com semicolcheias
+clave: sol
+compasso: 4/4
+bpm: 60
+md: B4q B4e B4e B4s B4s B4s B4s B4q | B4s B4s B4e B4q B4h
+md: B4e B4s B4s B4q B4e B4s B4s B4q | B4s B4s B4s B4s B4q B4h
+fim
+
+exercicio: tocar | Escala em semicolcheias
+instrucao: Mão direita. Toque as semicolcheias de forma uniforme e deixe o respiro nas notas longas.
+partitura: Escalas rápidas e cadência
+clave: sol
+compasso: 4/4
+bpm: 60
+md: "C" C4s_1 D4s E4s F4s G4s F4s E4s D4s C4h | E4s F4s G4s A4s G4s F4s E4s D4s C4q E4q
+md: "G" D4s E4s F4s G4s A4s G4s F4s E4s D4q B3q | "C" E4q D4q C4h
+md: "F" A4s G4s F4s E4s F4s G4s A4s G4s A4h | "G" B4s A4s G4s F4s G4s A4s B4s D5s B4q G4q
+md: "C" E5s D5s C5s B4s C5s D5s E5s C5s G4q E4q | G4q E4q C4h
+fim
+
+licao: 9.2 | Colcheia pontuada e semicolcheia
+pagina: O longo e o curto
+p: O ponto aumenta a colcheia em metade. Uma colcheia pontuada vale três semicolcheias. Com uma semicolcheia depois, o par completa um tempo.
+p: Conte "ta-----ca": a nota longa ocupa três partes do tempo, a curta entra no fim. É a mesma ideia da semínima pontuada com colcheia, só que mais rápida.
+ponte: Esse "longo-curto" aparece em hinos, marchas e em muitas introduções de música gospel.
+partitura: Colcheia pontuada e semicolcheia, um par por tempo
+clave: sol
+compasso: 4/4
+bpm: 66
+md: C4e._1 D4s E4e. F4s G4e. F4s E4e. D4s
+fim
+pagina: O par no meio da frase
+p: O par pode aparecer no início ou no meio do compasso, seguido de semínimas ou mínima. A contagem não muda: o par sempre vale um tempo.
+p: Se tropeçar, bata só o ritmo numa tecla e depois ponha as notas.
+dica: Evite tocar a semicolcheia cedo demais. Ela entra no último quarto do tempo, perto da nota seguinte.
+partitura: O par seguido de notas longas
+clave: sol
+compasso: 4/4
+bpm: 66
+md: E4e. F4s G4q C5h | C5e. B4s A4q G4h
+fim
+
+exercicio: quiz | Quanto dura?
+instrucao: Pense em semicolcheias.
+pergunta: Quantas semicolcheias dura uma colcheia pontuada?
+certa: Três
+errada: Duas
+errada: Quatro
+pergunta: Quanto dura o par colcheia pontuada mais semicolcheia?
+certa: Um tempo
+errada: Meio tempo
+errada: Dois tempos
+pergunta: A semicolcheia do par vem...
+certa: Depois da colcheia pontuada, no último quarto do tempo
+errada: Antes da colcheia pontuada
+errada: Junto com a colcheia pontuada
+
+exercicio: ritmo | Longo e curto
+instrucao: Bata o ritmo em qualquer tecla. A semicolcheia entra perto da nota seguinte.
+partitura: Ritmos com colcheia pontuada
+clave: sol
+compasso: 4/4
+bpm: 66
+md: B4e. B4s B4e. B4s B4q B4q | B4q B4e. B4s B4h
+md: B4e. B4s B4e. B4s B4e. B4s B4q | B4e. B4s B4q B4h
+fim
+
+exercicio: tocar | Marcha em Sol
+instrucao: Mão direita, Sol maior. Atenção ao Fá sustenido nos compassos 4 e 7.
+partitura: Marcha curta original
+clave: sol
+tom: G
+compasso: 4/4
+bpm: 72
+md: "G" G4e._1 A4s B4q D5q B4q | G4e. A4s B4q D5h | "C" C5e. B4s A4q G4q E4q | "D" A4e. F#4s A4q D4h
+md: "G" G4e. A4s B4e. C5s D5q B4q | "C" E5e. D5s C5q B4q A4q | "D" A4e. B4s A4q F#4q D4q | "G" G4w
+fim
+
+licao: 9.3 | Tercinas
+pagina: Três no lugar de duas
+p: Uma tercina de colcheias coloca três notas no tempo de duas colcheias, ou seja, em um tempo. Um número 3 sobre o grupo mostra isso.
+p: As notas passam um pouco mais rápido do que colcheias normais, porque são três no mesmo tempo em que caberiam duas. Conte "tri-pi-la" em cada tempo.
+ponte: Pense numa balada em 12/8, com três notas por tempo. Escrita em 4/4, essa mesma sensação é a tercina.
+partitura: Duas tercinas e duas semínimas
+clave: sol
+compasso: 4/4
+bpm: 66
+md: C4et_1 D4et E4et F4et G4et A4et G4q E4q
+fim
+pagina: Tercina contra colcheias
+p: Duas colcheias dividem o tempo em dois. Uma tercina divide o mesmo tempo em três. A pulsação não muda, só o jeito de enchê-la.
+p: Nos arpejos de balada, a tercina costuma carregar um desenho de três notas por tempo: fundamental, terça, quinta.
+dica: Conte "tri-pi-la" bem devagar e bata o ritmo antes de tocar as notas.
+partitura: Colcheias normais seguidas de tercina
+clave: sol
+compasso: 4/4
+bpm: 66
+md: "C" C4e_1 E4e G4et E4et C4et G4q E4q
+fim
+
+exercicio: quiz | Tercina ou colcheias?
+instrucao: Responda e depois confira ouvindo a partitura.
+pergunta: Quantas notas tem uma tercina de colcheias que ocupa um tempo?
+certa: Três
+errada: Duas
+errada: Quatro
+pergunta: Três colcheias de tercina duram...
+certa: Um tempo
+errada: Um tempo e meio
+errada: Dois tempos
+pergunta: Qual é a diferença entre duas colcheias e uma tercina no mesmo tempo?
+certa: O tempo é o mesmo, mas a tercina o divide em três notas
+errada: A tercina dura mais tempo
+errada: A tercina é mais rápida e some do compasso
+
+exercicio: ritmo | Tercinas no pulso
+instrucao: Bata o ritmo em qualquer tecla. Mantenha o tempo igual entre tercinas e semínimas.
+partitura: Ritmo com tercinas
+clave: sol
+compasso: 4/4
+bpm: 66
+md: B4et B4et B4et B4q B4q B4q | B4q B4et B4et B4et B4q B4q
+md: B4et B4et B4et B4et B4et B4et B4h | B4e B4e B4et B4et B4et B4h
+fim
+
+exercicio: tocar | Balada em tercinas
+instrucao: Mão direita arpejando três notas por tempo. Os acordes se aproximam: observe as notas que ficam.
+partitura: Arpejos de balada em tercinas
+clave: sol
+compasso: 4/4
+bpm: 66
+md: "C" C4et_1 E4et G4et G4et E4et C4et C4et E4et G4et G4et E4et C4et | "Am/C" C4et E4et A4et A4et E4et C4et C4et E4et A4et A4et E4et C4et
+md: "F/C" C4et F4et A4et A4et F4et C4et C4et F4et A4et A4et F4et C4et | "G/B" B3et D4et G4et G4et D4et B3et B3et D4et G4et G4et D4et B3et
+md: "C" C4et E4et G4et G4et E4et C4et C4et E4et G4et G4et E4et C4et | "Am/C" C4et E4et A4et A4et E4et C4et C4et E4et A4et A4et E4et C4et
+md: "G/B" B3et D4et G4et G4et D4et B3et B3et D4et G4et G4et D4et B3et | "C" C4et E4et G4et C5h.
+fim
+
+licao: 9.4 | Síncope e ligadura
+pagina: A nota que cruza o tempo forte
+p: Síncope é uma nota que começa num tempo fraco e se prolonga por cima de um tempo forte. Em geral ela é escrita com uma ligadura entre duas notas iguais.
+p: A ligadura soma os dois valores. Você toca só a primeira e segura a segunda. Uma colcheia ligada a uma semínima dura um tempo e meio.
+ponte: Quando você toca um acorde no "e" do tempo 4 e o segura até o tempo 1, está fazendo exatamente isso.
+partitura: Antecipação: colcheia no fim do compasso, ligada à nota do próximo
+clave: sol
+compasso: 4/4
+bpm: 80
+md: C5e_1 C5q C5q C5q C5e~ | C5h G4h
+fim
+pagina: Levada 3 + 3 + 2
+p: Muita música pop e de worship divide o compasso em grupos de 3, 3 e 2 colcheias. Escreve-se com duas semínimas pontuadas e uma semínima.
+p: Os acentos caem no tempo 1, no "e" do tempo 2 e no tempo 4. Soa como um empurrão que foge dos tempos fortes de sempre.
+dica: Conte colcheias: "1 2 3, 1 2 3, 1 2". Os acentos caem em cada "1".
+partitura: Levada 3 + 3 + 2
+clave: sol
+compasso: 4/4
+bpm: 80
+md: G4q._1 E4q. G4q | D5q. B4q. G4q
+fim
+
+exercicio: quiz | Ligaduras
+instrucao: Pense em tempos e meios tempos.
+pergunta: O que uma ligadura entre duas notas iguais faz?
+certa: Soma os valores e toca a nota uma só vez
+errada: Toca a segunda nota mais forte
+errada: Faz a nota ficar mais aguda
+pergunta: Quantos tempos soam numa colcheia ligada a uma semínima da mesma altura?
+certa: Um tempo e meio
+errada: Dois tempos
+errada: Meio tempo
+pergunta: Na levada 3 + 3 + 2, quantas colcheias há em cada grupo?
+certa: 3, 3 e 2
+errada: 2, 2, 2 e 2
+errada: 4 e 4
+
+exercicio: ritmo | Levada e antecipação
+instrucao: Bata em qualquer tecla. Segure a nota ligada sem repetir a pancada.
+partitura: Ritmos com ligadura
+clave: sol
+compasso: 4/4
+bpm: 80
+md: B4q. B4q. B4q | B4q. B4q. B4e B4e | B4e B4q B4q B4q B4e~ | B4q. B4q. B4q
+fim
+
+exercicio: tocar | Levada de worship
+instrucao: Direita na melodia com a levada 3 + 3 + 2, esquerda em acordes longos. Segure a nota ligada do compasso 5 para o 6.
+partitura: Melodia síncopada original sobre C, G/B, Am/C e F/C
+clave: duas
+compasso: 4/4
+bpm: 80
+md: "C" G4q._1 E4q. G4q | "G/B" D5q. B4q. G4q | "Am/C" C5q. E5q. C5q | "F/C" A4q. C5q. A4q
+md: "C" E4e G4q G4q G4q G4e~ | "G/B" G4h B4q D5q | "F/C" A4q. F4q. A4q | "C" C5w
+me: C3+E3+G3w | B2+D3+G3w | C3+E3+A3w | C3+F3+A3w
+me: C3+E3+G3w | B2+D3+G3w | C3+F3+A3w | C3+E3+G3w
+fim

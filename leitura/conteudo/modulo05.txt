@@ -1,0 +1,256 @@
+# Módulo 5 — Ritmo 2
+
+modulo: 5 | Ritmo 2 | Colcheias, semínima pontuada, contratempo e o compasso de 6/8.
+
+licao: 5.1 | Colcheias em pares
+
+pagina: A colcheia
+p: A **colcheia** vale meio tempo: duas colcheias somam uma semínima. Ela tem bandeirola; em grupo, as colcheias vêm ligadas por uma barra.
+p: Para contar, divida cada tempo em dois: "1 e 2 e 3 e 4 e". O número cai na batida e o "e" cai no meio.
+ponte: Quando você toca um acorde na batida e repica no meio do tempo, está tocando colcheias. A pauta escreve esse "e".
+partitura: Semínimas e pares de colcheias no mesmo compasso.
+bpm: 60
+md: C4q D4q E4e F4e G4q | G4e F4e E4e D4e C4h
+fim
+
+pagina: Contar com o "e"
+p: Um compasso de 4/4 cabe oito colcheias. Bata o pé no número e levante no "e", sem apressar.
+dica: Conte em voz alta até o ritmo ficar automático. A mão acompanha o que a boca já sabe.
+partitura: Oito colcheias seguidas e uma semibreve.
+bpm: 60
+md: C4e D4e E4e F4e G4e F4e E4e D4e | C4w
+fim
+
+exercicio: quiz | Colcheias
+instrucao: Responda às perguntas.
+pergunta: Quanto vale a colcheia?
+certa: Meio tempo
+errada: 1 tempo
+errada: 2 tempos
+pergunta: Quantas colcheias cabem em um compasso de 4/4?
+certa: Oito
+errada: Quatro
+errada: Dezesseis
+pergunta: Quanto duram, juntas, as duas colcheias do compasso abaixo?
+partitura:
+bpm: 60
+md: C4e D4e E4q F4h
+fim
+certa: 1 tempo, como uma semínima
+errada: 2 tempos
+errada: Meio tempo
+pergunta: Como se conta um compasso de colcheias em 4/4?
+certa: 1 e 2 e 3 e 4 e
+errada: 1 2 3 4, juntando as colcheias aos números
+errada: 1 2 3 4 5 6 7 8, sem repetir o pulso
+
+exercicio: ritmo | Pares de colcheias
+instrucao: Toque qualquer tecla. Conte "1 e 2 e 3 e 4 e" e deixe as colcheias iguais, sem correr.
+partitura:
+bpm: 60
+md: B4q B4q B4e B4e B4q | B4e B4e B4e B4e B4h | B4q B4e B4e B4q B4q | B4e B4e B4q B4e B4e B4q | B4w
+fim
+
+exercicio: tocar | Colcheias na direita
+instrucao: Dedo 1 no Dó (C) central. Os pares de colcheias andam em graus; a frase final volta ao Dó.
+partitura:
+bpm: 66
+md: C4q_1 E4q G4e F4e E4q | D4q F4q E4e D4e C4q | E4e F4e G4e F4e E4q C4q | D4e E4e D4e C4e D4h | G4q E4q C4e D4e E4q | F4e E4e D4e C4e D4q E4q | D4e E4e D4e C4e D4h | C4w
+fim
+
+exercicio: tocar | Colcheias na esquerda
+instrucao: Dedo 5 no Dó. Mesma ideia na clave de fá: conte o "e" e mantenha o pulso firme.
+partitura:
+clave: fa
+bpm: 66
+me: C3q_5 E3e D3e C3q E3q | G3q_1 F3e E3e D3q C3q | E3e F3e G3e F3e E3q C3q | D3e E3e D3e C3e D3h | C3q E3q G3e F3e E3q | D3e E3e F3e E3e D3q C3q | D3e E3e D3e C3e D3h | C3w
+fim
+
+licao: 5.2 | Semínima pontuada e colcheia
+
+pagina: A semínima pontuada
+p: O ponto soma metade do valor. A **semínima pontuada** vale 1 tempo e meio, e quase sempre vem seguida de uma colcheia, que completa dois tempos.
+p: Para contar, use "1 – 2 e": a nota longa entra no 1 e dura até o "e"; a colcheia cai nesse "e".
+ponte: É o balanço de muitos hinos: uma nota mais longa e uma curta que empurra a melodia para a frente.
+partitura: Semínima pontuada e colcheia, no fim das duas frases da Ode à Alegria.
+bpm: 66
+md: E4q. D4e D4h | D4q. C4e C4h
+fim
+
+pagina: Em 3/4 e em sequência
+p: O mesmo par funciona em qualquer compasso. Em 3/4, a semínima pontuada e a colcheia ocupam dois tempos, e uma semínima fecha o compasso.
+dica: Não antecipe a colcheia. Ela é curta, mas entra tarde: só no "e".
+partitura: Em 3/4: semínima pontuada, colcheia e semínima.
+compasso: 3/4
+bpm: 66
+md: C4q. D4e E4q | G4q. F4e E4q | D4q. E4e C4q | C4h.
+fim
+
+exercicio: quiz | Semínima pontuada
+instrucao: Responda às perguntas.
+pergunta: Quanto vale a semínima pontuada?
+certa: 1 tempo e meio
+errada: 1 tempo
+errada: 2 tempos
+pergunta: Quanto vale uma semínima pontuada somada a uma colcheia?
+certa: 2 tempos
+errada: 1 tempo e meio
+errada: 3 tempos
+pergunta: Quantos tempos tem o compasso abaixo?
+partitura:
+bpm: 60
+md: G4q. F4e E4h
+fim
+certa: 4 tempos
+errada: 3 tempos
+errada: 5 tempos
+pergunta: Em "1 – 2 e", em que momento cai a colcheia?
+certa: No "e", depois do 2
+errada: No número 1
+errada: No número 2
+
+exercicio: ritmo | Pontuada e colcheia
+instrucao: Toque qualquer tecla. A nota longa entra na batida; a curta entra no "e".
+partitura:
+bpm: 60
+md: B4q. B4e B4h | B4q. B4e B4q B4q | B4h B4q. B4e | B4q. B4e B4q. B4e | B4q B4q B4q. B4e | B4w
+fim
+
+exercicio: tocar | Ode à Alegria
+instrucao: Tema de Beethoven, de domínio público, agora com o ritmo completo. Dedo 3 no Mi (E), dedo 5 no Sol (G). Nos compassos 4 e 8, a semínima pontuada espera o "e".
+partitura:
+bpm: 72
+md: E4q_3 E4q F4q G4q_5 | G4q F4q E4q D4q | C4q_1 C4q D4q E4q_3 | E4q. D4e D4h | E4q E4q F4q G4q | G4q F4q E4q D4q | C4q C4q D4q E4q | D4q. C4e C4h
+fim
+
+exercicio: tocar | Hino em graus
+instrucao: Original, com o mesmo balanço. Dedo 1 no Dó central; em cada compasso, a nota longa cai na batida e a curta no "e".
+partitura:
+bpm: 66
+md: C4q._1 D4e E4q E4q | F4q. E4e D4h | E4q. F4e G4q G4q | G4q. F4e E4h | C4q. D4e E4q C4q | D4q. E4e F4q D4q | E4q. D4e C4q D4q | C4w
+fim
+
+licao: 5.3 | Pausa de colcheia e contratempo
+
+pagina: A pausa de colcheia
+p: A **pausa de colcheia** vale meio tempo. Quando ela abre o tempo, a colcheia seguinte cai no "e".
+p: Esse efeito é o **contratempo**: a nota entra entre as batidas do pulso, nunca em cima delas.
+ponte: É o acorde que você toca no "e" da batida, o off-beat dos arranjos pop e de worship. O pé marca o número; a mão toca o "e".
+partitura: Só nos "e": o pé bate nas batidas, a nota entra entre elas.
+bpm: 60
+md: re E4e re E4e re E4e re E4e | E4w
+fim
+
+pagina: Sentir o contratempo
+p: Misturar notas na batida e no contratempo é a base de grande parte do pop. O compasso fica "andando" para a frente.
+dica: Bata o pé nas batidas e toque entre elas. O erro mais comum é puxar a nota para a batida.
+partitura: Uma nota na batida, uma no contratempo.
+bpm: 60
+md: C4q re D4e E4q re E4e | G4q re F4e E4h
+fim
+
+exercicio: quiz | Contratempo
+instrucao: Responda às perguntas.
+pergunta: Quanto vale a pausa de colcheia?
+certa: Meio tempo
+errada: 1 tempo
+errada: 2 tempos
+pergunta: Onde cai a nota que vem logo depois de uma pausa de colcheia no início do tempo?
+partitura:
+bpm: 60
+md: re E4e E4q E4h
+fim
+certa: No "e", entre as batidas
+errada: Na batida, junto com o pé
+errada: Dois tempos depois
+pergunta: Como se chama a nota que entra entre as batidas do pulso?
+certa: Contratempo
+errada: Pulso
+errada: Ligadura
+
+exercicio: ritmo | Só nos "e"
+instrucao: Toque qualquer tecla somente nas colcheias. Mantenha o pé constante nas batidas.
+partitura:
+bpm: 60
+md: re B4e re B4e re B4e re B4e | B4q re B4e B4q re B4e | re B4e B4q re B4e B4q | B4e re B4e re B4q B4q | re B4e re B4e B4h | B4w
+fim
+
+exercicio: tocar | Melodia em contratempo
+instrucao: Dedo 3 no Mi. Bata o pé nas batidas (1 2 3 4) e toque só nos "e". Ao fim, volte à batida e termine no Dó.
+partitura:
+bpm: 66
+md: re E4e_3 re E4e re F4e re G4e | G4q re F4e E4q re D4e | re E4e re E4e re F4e re G4e | G4h E4h | re C4e re D4e re E4e re F4e | G4q re F4e E4q re D4e | re E4e re D4e re C4e re D4e | C4w
+fim
+
+exercicio: tocar | Baixo no contratempo
+instrucao: Mão esquerda: dedo 5 no Dó e dedo 1 no Sol. O baixo cai na batida e o "e" repica a quinta, como numa cifra de C, F e G.
+partitura:
+clave: fa
+bpm: 66
+me: "C" C3q_5 re G3e_1 C3q_5 re G3e_1 | C3q re G3e C3q re G3e | "F" F3q_2 re C3e_5 F3q_2 re C3e_5 | "G" G3q_1 re F3e E3q re D3e | "C" C3q_5 re G3e_1 C3q_5 re G3e_1 | "F" F3q_2 re C3e_5 F3q_2 re C3e_5 | "G" G3q_1 re F3e E3q re D3e | "C" C3w
+fim
+
+licao: 5.4 | O compasso de 6/8
+
+pagina: Seis colcheias, dois pulsos
+p: Em **6/8** há seis colcheias por compasso, agrupadas de três em três. Isso dá dois grandes tempos, e o pulso é a **semínima pontuada**.
+p: Conte "1 2 3 4 5 6", com apoio no 1 e no 4. A semínima pontuada dura três colcheias e a mínima pontuada preenche o compasso.
+ponte: O 6/8 é o balanço de muitas baladas e hinos lentos, em que os acordes "rolam" de três em três. Você já sente isso tocando de ouvido.
+partitura: Em 6/8: grupos de três colcheias, semínimas pontuadas e uma mínima pontuada.
+compasso: 6/8
+bpm: 72
+md: C4e D4e E4e G4e F4e E4e | D4q. G4q. | E4q F4e D4q. | C4h.
+fim
+
+pagina: Como o 6/8 se escreve
+p: Os grupos de três colcheias são ligados por uma só barra. Uma semínima seguida de uma colcheia também vale três colcheias.
+dica: Ao ler, procure os dois blocos de três. Se o compasso tem dois blocos, está certo.
+partitura: Dois pulsos por compasso, de três colcheias cada.
+compasso: 6/8
+bpm: 72
+md: G4q. E4q. | F4e E4e D4e C4q. | D4q F4e E4q. | C4h.
+fim
+
+exercicio: quiz | Compasso de 6/8
+instrucao: Responda às perguntas.
+pergunta: Quantas colcheias há em um compasso de 6/8?
+certa: Seis
+errada: Três
+errada: Oito
+pergunta: Qual figura marca o pulso em 6/8?
+certa: A semínima pontuada
+errada: A semínima
+errada: A colcheia
+pergunta: Como as colcheias se agrupam em 6/8?
+certa: De três em três
+errada: De duas em duas
+errada: De seis em seis
+pergunta: Quantos pulsos tem o compasso abaixo?
+partitura:
+compasso: 6/8
+bpm: 72
+md: C4q. E4q.
+fim
+certa: Dois
+errada: Três
+errada: Seis
+
+exercicio: ritmo | Seis colcheias
+instrucao: Toque qualquer tecla. Conte "1 2 3 4 5 6" e acentue o 1 e o 4.
+partitura:
+compasso: 6/8
+bpm: 72
+md: B4q. B4q. | B4e B4e B4e B4q. | B4q B4e B4q B4e | B4q. B4e B4e B4e | B4h.
+fim
+
+exercicio: tocar | Balanço de seis
+instrucao: Dedo 1 no Dó central e dedo 5 no Sol. Em cada compasso, dois blocos de três colcheias; acentue o início de cada bloco.
+partitura:
+compasso: 6/8
+bpm: 72
+md: C4q._1 E4q. | G4e F4e E4e D4q. | E4q. G4q. | F4e E4e D4e C4q. | C4e D4e E4e G4q. | F4q. E4q. | D4q. D4e E4e D4e | C4h.
+fim
+
+exercicio: leitura | Leitura nova: ritmos com colcheias
+instrucao: Música inédita, gerada na hora. Antes de começar, confira o compasso e procure o ritmo mais difícil.
+nivel: 3

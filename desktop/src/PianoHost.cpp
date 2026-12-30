@@ -29,7 +29,10 @@ void CALLBACK midiInProc(HMIDIIN, UINT msg, DWORD_PTR instance, DWORD_PTR param1
     if (msg != MIM_DATA) return;
     const uint8_t status = param1 & 0xFF;
     if (status < 0x80 || status >= 0xF0) return;  // so mensagens de canal (sem clock/SysEx)
-    reinterpret_cast<PianoHost*>(instance)->sendMidi(status, (param1 >> 8) & 0x7F, (param1 >> 16) & 0x7F);
+    auto* host = reinterpret_cast<PianoHost*>(instance);
+    const uint8_t d1 = (param1 >> 8) & 0x7F, d2 = (param1 >> 16) & 0x7F;
+    host->sendMidi(status, d1, d2);
+    if (host->onMidi) host->onMidi(status, d1, d2);
 }
 
 void audioCallback(ma_device* device, void* out, const void*, ma_uint32 frames) {
@@ -166,7 +169,10 @@ void PianoHost::onAudio(float* out, uint32_t frames) {
         windowStartNs_ = now;
         windowMaxNs_ = 0;
     }
+    const float rate = static_cast<float>(audio_->device.sampleRate);
+    if (beforeRender) beforeRender(frames, rate);
     engine.render(out, static_cast<int>(frames));
+    if (afterRender) afterRender(out, frames, rate);
 }
 
 void PianoHost::waitForCallbacks() {

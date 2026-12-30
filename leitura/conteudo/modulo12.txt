@@ -1,0 +1,283 @@
+modulo: 12 | Swing e repertório | Colcheias com swing, síncope de jazz e dois temas originais para tocar do começo ao fim.
+
+licao: 12.1 | Colcheia com swing
+pagina: Escreve igual, toca desigual
+p: No jazz, as colcheias são escritas iguais, mas tocadas em pares de longa e curta. A primeira dura cerca do dobro da segunda. O que indica isso é a palavra swing no início da peça.
+p: O efeito é o das tercinas que você já conhece: a colcheia longa é como duas notas da tercina ligadas, e a curta é a última.
+ponte: É o balanço de uma balada em 12/8, com três colcheias por tempo, só que escrito de um jeito mais simples. Você já sente a pulsação, só falta ler.
+partitura: Colcheias escritas iguais, tocadas com swing
+clave: sol
+swing: sim
+compasso: 4/4
+bpm: 96
+md: "Dm7" D4e_1 F4e A4e C5e D5q C5q | "G7" B4e A4e G4e F4e D4h
+fim
+pagina: Acentos e respiro
+p: Em cada par, a primeira colcheia é mais forte e a segunda é mais leve e mais curta. Se tocar as duas iguais, o swing some.
+p: Escute o exemplo e tente imitar antes de ler. Depois leia a partitura sem mudar o balanço.
+dica: Conte "tri-pi-la, tri-pi-la" e toque em "tri" e "la". O "pi" fica em silêncio.
+partitura: Escala de Dó com swing
+clave: sol
+swing: sim
+compasso: 4/4
+bpm: 96
+md: C4e_1 D4e E4e F4e G4e A4e G4e F4e | E4e D4e C4e D4e E4q C4q
+fim
+
+exercicio: quiz | O que é swing?
+instrucao: Responda e depois compare ouvindo a partitura.
+pergunta: Como se escreve uma colcheia com swing?
+certa: Colcheias iguais, com a indicação swing
+errada: Com tercinas escritas
+errada: Com semicolcheias
+pergunta: Num par de colcheias com swing, qual é mais longa?
+certa: A primeira
+errada: A segunda
+errada: As duas são iguais
+pergunta: A que ritmo escrito o swing se parece?
+certa: Duas das três notas de uma tercina
+errada: Duas semicolcheias
+errada: Uma colcheia pontuada e uma semínima
+
+exercicio: ritmo | Balanço com colcheias
+instrucao: Bata em qualquer tecla, com swing. A segunda colcheia de cada par é mais curta e mais leve.
+partitura: Ritmo com colcheias em swing
+clave: sol
+swing: sim
+compasso: 4/4
+bpm: 96
+md: B4e B4e B4e B4e B4q B4q | B4q B4e B4e B4e B4e B4q
+md: B4e B4e B4e B4e B4e B4e B4e B4e | B4q B4q B4h
+fim
+
+exercicio: tocar | Linha em swing
+instrucao: Mão direita. Toque as colcheias em pares longa e curta. Os acordes mostram para onde a frase vai.
+partitura: Frase original sobre ii–V–I em Dó
+clave: sol
+swing: sim
+compasso: 4/4
+bpm: 96
+md: "Dm7" D4e_1 F4e A4e C5e D5q C5q | "G7" B4e A4e G4e F4e D4h | "Cmaj7" E4e G4e B4e C5e E5q C5q | "Cmaj7" B4e A4e G4e E4e C4h
+md: "Am7" A4e C5e E5e G5e A5q G5q | "D7" F#5e E5e D5e C5e A4h | "Dm7" F5e E5e D5e C5e "G7" B4q G4q | "Cmaj7" C5w
+fim
+
+licao: 12.2 | Síncope de jazz: antecipação e Charleston
+pagina: Charleston
+p: O Charleston é um padrão de dois golpes: um no tempo 1 e outro no "e" do tempo 2. Escreve-se com semínima pontuada, colcheia e pausa de mínima. Depois do segundo golpe, o compasso fica em silêncio.
+p: É o ritmo clássico para tocar acordes na esquerda enquanto a melodia segue na direita.
+ponte: É a mesma ideia da síncope do módulo 9, agora com swing e acorde de jazz. O acorde cai no "e" do tempo 2, como um empurrão.
+partitura: Charleston em shells de Dm7 e G7
+clave: fa
+swing: sim
+compasso: 4/4
+bpm: 100
+me: "Dm7" F3+C4q. F3+C4e rh | "G7" F3+B3q. F3+B3e rh
+fim
+pagina: Antecipação
+p: Antecipar é tocar uma nota meio tempo antes de onde o acorde muda. Ela aparece como uma colcheia no fim do compasso, ligada à nota do compasso seguinte.
+p: A cifra vale no compasso novo, mas você ouve o acorde chegar primeiro. É isso que dá o ar de conversa ao jazz.
+dica: Conte "1 e 2 e 3 e 4 e". A antecipação cai no último "e" e segue segurada pela ligadura.
+partitura: A nota Sol antecipa o G7
+clave: sol
+swing: sim
+compasso: 4/4
+bpm: 100
+md: "Dm7" F4q_1 A4q D5q C5e G4e~ | "G7" G4h B4q D5q
+fim
+
+exercicio: quiz | Charleston e antecipação
+instrucao: Responda sem tocar.
+pergunta: Em que posições cai o Charleston?
+certa: No tempo 1 e no "e" do tempo 2
+errada: Nos tempos 1 e 3
+errada: Nos tempos 2 e 4
+pergunta: O que é uma antecipação?
+certa: Tocar uma nota meio tempo antes do tempo em que o acorde muda
+errada: Tocar uma nota meio tempo depois do acorde
+errada: Tocar o acorde duas vezes mais forte
+pergunta: Como a antecipação costuma ser escrita?
+certa: Colcheia no fim do compasso, ligada à nota seguinte
+errada: Semínima pontuada isolada
+errada: Pausa de colcheia seguida de tercina
+
+exercicio: ritmo | Charleston e antecipação no pulso
+instrucao: Bata em qualquer tecla, com swing. Segure a nota ligada, sem repetir a pancada.
+partitura: Ritmos de jazz
+clave: sol
+swing: sim
+compasso: 4/4
+bpm: 100
+md: B4q. B4e rh | B4q. B4e rq B4q | B4q B4q B4q B4e B4e~ | B4h rh
+fim
+
+exercicio: tocar | Charleston com melodia
+instrucao: Esquerda no Charleston, direita na melodia. Faça cada mão separada antes de juntar.
+partitura: Peça original em Dó
+clave: duas
+swing: sim
+compasso: 4/4
+bpm: 100
+md: "Cmaj7" G4e_1 B4e C5q E5h | "A7" E5q C#5q A4h | "Dm7" D5e F5e A5q F5h | "G7" D5q B4q G4h
+md: "Cmaj7" G4e B4e C5q E5h | "A7" E5q C#5q A4q C#5q | "Dm7" F5q D5q "G7" B4q G4q | "Cmaj7" C5w
+me: E3+B3q. E3+B3e rh | G3+C#4q. G3+C#4e rh | F3+C4q. F3+C4e rh | F3+B3q. F3+B3e rh
+me: E3+B3q. E3+B3e rh | G3+C#4q. G3+C#4e rh | F3+C4q. F3+C4e F3+B3q. F3+B3e | E3+B3w
+fim
+
+exercicio: tocar | Antecipações na melodia
+instrucao: Esquerda com shells em semibreves, direita com antecipações. Segure as ligaduras entre compassos.
+partitura: Melodia original com notas antecipadas
+clave: duas
+swing: sim
+compasso: 4/4
+bpm: 100
+md: "Dm7" F4q_1 A4q D5q C5e G4e~ | "G7" G4h B4q D5q | "Cmaj7" E5q C5q B4q E4e A4e~ | "Am7" A4h C5q E5q
+md: "Dm7" F5q D5q A4q F4e D4e~ | "G7" D4h G4q B4q | "Cmaj7" C5q E5q G5q E5q | "Cmaj7" C5w
+me: F3+C4w | F3+B3w | E3+B3w | G3+C4w
+me: F3+C4w | F3+B3w | E3+B3w | E3+B3w
+fim
+
+licao: 12.3 | Blues em Fá
+pagina: Doze compassos
+p: O blues básico tem doze compassos e três acordes: o I7, o IV7 e o V7. Em Fá, são F7, Bb7 e C7. A forma é: quatro compassos de F7, dois de Bb7, dois de F7, depois C7, Bb7 e dois de F7.
+p: O tema usa um riff de dois compassos: ele sobe, desce e se repete mais agudo ou mais grave conforme o acorde. Todo blues tem notas "azuis": aqui, o Lá bemol sobre F7.
+ponte: Você já toca esse blues por cifra. A forma é a mesma; o que muda é que o riff e o baixo agora estão escritos.
+partitura: Riff do blues sobre F7
+clave: sol
+tom: F
+swing: sim
+compasso: 4/4
+bpm: 100
+md: "F7" F4e_1 Ab4e A4e C5e Eb5q C5q | "F7" A4e C5e A4e F4e F4h
+fim
+pagina: Walking bass
+p: Na esquerda, uma nota por tempo em semínimas. Siga o desenho: fundamental, terça, quinta e sexta. A última nota do compasso aproxima a primeira do seguinte.
+p: Em F7: Fá, Lá, Dó, Ré. Nas trocas de acorde, a última nota costuma ficar a meio tom da primeira do compasso seguinte, como o Si natural antes do Si bemol.
+dica: Cuide para que as quatro semínimas tenham o mesmo peso e o mesmo toque. O walking bass não pode correr nem arrastar.
+partitura: Walking bass em F7 e Bb7
+clave: fa
+tom: F
+swing: sim
+compasso: 4/4
+bpm: 100
+me: "F7" F2q_5 A2q C3q D3q | "F7" Eb3q D3q C3q A2q | "Bb7" Bb2q D3q F3q G3q | "Bb7" Ab3q G3q F3q D3q
+fim
+
+exercicio: quiz | Blues em Fá
+instrucao: Pense na forma do blues.
+pergunta: Quantos compassos tem o blues básico?
+certa: Doze
+errada: Oito
+errada: Dezesseis
+pergunta: Quais são os três acordes do blues em Fá?
+certa: F7, Bb7 e C7
+errada: F7, Bb7 e G7
+errada: Fmaj7, Bbmaj7 e Cmaj7
+errada: F, G e C
+pergunta: Num walking bass, as notas normalmente são...
+certa: Semínimas, uma por tempo
+errada: Mínimas
+errada: Colcheias com ponto
+
+exercicio: tocar | Walking bass em Fá
+instrucao: Esquerda sozinha, com swing. Mantenha as semínimas iguais e leia sempre o compasso seguinte.
+partitura: Oito compassos de walking bass
+clave: fa
+tom: F
+swing: sim
+compasso: 4/4
+bpm: 100
+me: "F7" F2q_5 A2q C3q D3q | "F7" Eb3q D3q C3q A2q | "F7" F2q A2q C3q D3q | "F7" F2q A2q C3q B2q
+me: "Bb7" Bb2q D3q F3q G3q | "Bb7" Ab3q G3q F3q D3q | "F7" F2q A2q C3q D3q | "F7" F2q A2q C3q Db3q
+fim
+
+exercicio: tocar | Blues da Chuva Miúda
+instrucao: Tema original em doze compassos. Direita no riff, esquerda no walking bass. Estude as mãos separadas antes de juntar.
+partitura: Blues original em Fá com riff e walking bass
+clave: duas
+tom: F
+swing: sim
+compasso: 4/4
+bpm: 100
+md: "F7" F4e_1 Ab4e A4e C5e Eb5q C5q | "F7" A4e C5e A4e F4e F4h | "F7" F4e Ab4e A4e C5e Eb5q C5q | "F7" A4q F4q F4h
+md: "Bb7" Bb4e Db5e D5e F5e Ab5q F5q | "Bb7" D5e F5e D5e Bb4e Bb4h | "F7" F4e Ab4e A4e C5e Eb5q C5q | "F7" A4q F4q F4h
+md: "C7" C4e Eb4e E4e G4e Bb4q G4q | "Bb7" D5e F5e D5e Bb4e Bb4h | "F7" F4e Ab4e A4e C5e Eb5q C5q | "F7" A4q F4q F4h
+me: F2q_5 A2q C3q D3q | Eb3q D3q C3q A2q | F2q A2q C3q D3q | F2q A2q C3q B2q
+me: Bb2q D3q F3q G3q | Ab3q G3q F3q D3q | F2q A2q C3q D3q | F2q A2q C3q Db3q
+me: C3q E3q G3q Bb3q | Bb2q D3q F3q G3q | F2q A2q C3q D3q | C3q A2q F2h
+fim
+
+licao: 12.4 | Lead sheet completo
+pagina: Tema de 16 compassos
+p: Um lead sheet reúne melodia e cifra. Aqui o tema "Retrato de Domingo" tem 16 compassos no estilo standard: oito de apresentação, oito de resposta.
+p: Você toca a melodia com a direita e shells com a esquerda. O tema usa os mesmos ii–V–I, o ii–V menor e o swing que estudou.
+ponte: É como tocar uma música por cifra, só que agora a melodia e as duas notas da esquerda estão escritas.
+partitura: Primeiros quatro compassos do tema
+clave: duas
+swing: sim
+compasso: 4/4
+bpm: 100
+md: "Cmaj7" E5q_1 D5e C5e B4q G4q | "Am7" A4e C5e E5q D5q C5q | "Dm7" F5q D5e A4e C5h | "G7" B4e D5e G5e F5e D5h
+me: E3+B3w | G3+C4w | F3+C4w | F3+B3w
+fim
+pagina: Como estudar o tema
+p: Primeiro os shells sozinhos, para decorar o caminho da esquerda. Depois a melodia sozinha, em swing. Só então as duas juntas, devagar.
+p: Repare que Dm7 e G7 voltam três vezes: nos compassos 3, 7 e 13. Quem reconhece o ii–V não precisa ler de novo as notas da esquerda.
+dica: Se o tema ficar pesado, divida em quatro frases de quatro compassos. Cada uma termina numa cadência.
+partitura: Cadência final do tema
+clave: duas
+swing: sim
+compasso: 4/4
+bpm: 100
+md: "Dm7" F5q D5e C5e A4h | "G7" B4q D5e F5e G5q D5q | "Cmaj7" E5q G5e E5e C5h | "Cmaj7" C5w
+me: C3+F3w | B2+F3w | B2+E3w | B2+E3w
+fim
+
+exercicio: quiz | Lendo o lead sheet
+instrucao: Responda com base no tema e na harmonia.
+pergunta: O que é um lead sheet?
+certa: Melodia com cifras
+errada: Partitura completa para duas mãos, sem cifras
+errada: Só uma lista de acordes, sem melodia
+pergunta: Bm7b5, E7 e Am7 formam que tipo de sequência?
+certa: ii–V–i em Lá menor
+errada: ii–V–I em Dó maior
+errada: ii–V–I em Fá maior
+errada: Um blues em Si
+pergunta: O que os shells da esquerda dizem sobre cada acorde?
+certa: A terça e a sétima
+errada: A fundamental e a quinta
+errada: Só a fundamental
+
+exercicio: tocar | Shells do tema
+instrucao: Esquerda sozinha. Os acordes mudam por meio tom entre os shells. Antes de tocar, procure a nota que desce.
+partitura: Shells de Retrato de Domingo
+clave: fa
+swing: sim
+compasso: 4/4
+bpm: 80
+me: "Cmaj7" E3+B3w | "Am7" G3+C4w | "Dm7" F3+C4w | "G7" F3+B3w
+me: "Em7" G3+D4w | "A7" G3+C#4w | "Dm7" F3+C4w | "G7" F3+B3w
+me: "Fmaj7" E3+A3w | "Bm7b5" D3+A3w | "E7" D3+G#3w | "Am7" C3+G3w
+me: "Dm7" C3+F3w | "G7" B2+F3w | "Cmaj7" B2+E3w | "Cmaj7" B2+E3w
+fim
+
+exercicio: tocar | Retrato de Domingo
+instrucao: Tema completo: melodia na direita, shells na esquerda, com swing. Mantenha a pulsação e leia sempre um compasso à frente.
+partitura: Tema original de 16 compassos
+clave: duas
+swing: sim
+compasso: 4/4
+bpm: 100
+md: "Cmaj7" E5q_1 D5e C5e B4q G4q | "Am7" A4e C5e E5q D5q C5q | "Dm7" F5q D5e A4e C5h | "G7" B4e D5e G5e F5e D5h
+md: "Em7" E5q B4e D5e G4h | "A7" A4e C#5e E5e G5e E5q C#5q | "Dm7" D5q C5e A4e F4h | "G7" D4q F4e G4e B4h
+md: "Fmaj7" A4q C5e E5e F5e E5e C5q | "Bm7b5" B4q D5e F5e A5q F5q | "E7" G#5q E5e D5e B4q G#4q | "Am7" C5q E5e G5e A5h
+md: "Dm7" F5q D5e C5e A4h | "G7" B4q D5e F5e G5q D5q | "Cmaj7" E5q G5e E5e C5h | "Cmaj7" C5w
+me: E3+B3w | G3+C4w | F3+C4w | F3+B3w
+me: G3+D4w | G3+C#4w | F3+C4w | F3+B3w
+me: E3+A3w | D3+A3w | D3+G#3w | C3+G3w
+me: C3+F3w | B2+F3w | B2+E3w | B2+E3w
+fim
+
+exercicio: leitura | Leitura nova, nível 8
+instrucao: Música inédita no nível mais alto. Faça o roteiro de 30 segundos, escolha um andamento seguro e toque do início ao fim.
+nivel: 8
