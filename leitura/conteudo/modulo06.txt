@@ -5,7 +5,7 @@ modulo: 6 | Acidentes e armaduras | Sustenidos, bemóis e bequadros, as armadura
 licao: 6.1 | Sustenido, bemol e bequadro
 
 pagina: Sustenido e bemol
-p: Entre muitas teclas brancas há uma tecla preta. O **sustenido** (♯) sobe a nota meio tom, para a tecla seguinte à direita. O **bemol** (♭) desce meio tom, para a tecla à esquerda.
+p: Entre muitas teclas brancas há uma tecla preta. O **sustenido** sobe a nota meio tom, para a tecla seguinte à direita. O **bemol** desce meio tom, para a tecla à esquerda.
 p: Assim, o Fá (F) sustenido e o Sol (G) bemol são a mesma tecla preta. O sinal vem **antes** da nota e na mesma altura dela.
 ponte: Na cifra você já usa esses sinais: F#m, Bb, C#dim. Na pauta, o mesmo símbolo aparece colado antes da nota.
 partitura: Fá sustenido e Si (B) bemol: o sinal vem antes da nota.
@@ -14,7 +14,7 @@ md: E4q F#4q G4h | A4q Bb4q A4q G4q
 fim
 
 pagina: Bequadro e a regra do compasso
-p: O **bequadro** (♮) cancela um sustenido ou um bemol e devolve a nota natural.
+p: O **bequadro** cancela um sustenido ou um bemol e devolve a nota natural.
 p: Um acidente vale **até o fim do compasso**, só para a nota daquela altura. O mesmo nome em outra oitava não é afetado. Na barra seguinte, tudo volta ao normal.
 dica: Quando uma nota aparece com sinal, repare nas notas iguais que vêm depois no mesmo compasso: elas herdam o sinal, mesmo sem ele escrito.
 partitura: Compasso 1: um só sustenido vale para as duas notas. Compasso 2: o bequadro devolve o Fá natural.
@@ -37,7 +37,7 @@ bpm: 60
 md: F#4w
 fim
 certa: Fá sustenido: a tecla preta logo à direita do Fá
-errada: Fá bemol: a tecla preta logo à esquerda do Fá
+errada: Sol sustenido: a tecla preta logo à direita do Sol
 errada: Fá natural: a tecla branca
 pergunta: E esta?
 partitura:
@@ -45,7 +45,7 @@ bpm: 60
 md: Bb4w
 fim
 certa: Si bemol: a tecla preta logo à esquerda do Si
-errada: Si sustenido: a tecla preta logo à direita do Si
+errada: Dó sustenido: a tecla preta logo à direita do Dó
 errada: Si natural: a tecla branca
 pergunta: Até quando vale um sustenido escrito no meio do compasso?
 certa: Até o fim do compasso, para a nota daquela altura

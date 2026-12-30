@@ -152,8 +152,7 @@ licao: 4.3 | A clave de sol inteira
 pagina: Notas-guia
 p: Contar linhas desde a primeira é lento. Quem lê bem memoriza algumas **notas-guia** e conta a partir delas.
 item: **Sol** na 2ª linha: onde a clave se enrola.
-item: **Dó** no 3º espaço: uma oitava acima do Dó central.
-item: **Sol** no espaço acima da pauta: uma oitava acima do Sol da clave.
+item: **Dó** no 3º espaço e **Sol** no espaço acima da pauta: uma oitava acima do Dó central e do Sol da clave.
 ponte: Na cifra, G e C são o 5º grau e a fundamental do acorde de C. São dois pontos de apoio que você já conhece pelo ouvido.
 partitura: As três guias: Sol, Dó agudo e Sol agudo.
 bpm: 60

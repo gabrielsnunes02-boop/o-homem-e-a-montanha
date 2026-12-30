@@ -234,6 +234,10 @@ pagina: Como ler uma melodia
 p: Antes de tocar, faça três coisas: olhe a primeira nota e o dedo, veja o desenho geral e procure os saltos. Depois toque devagar, contando os tempos.
 dica: Se errar, não volte ao começo. Retome no compasso seguinte e mantenha o pulso: tocar no tempo vale mais do que tocar sem erro.
 ponte: Cada compasso aqui é uma unidade como um acorde da cifra: você toma uma decisão por compasso, e não por nota.
+partitura: Dedo 1 no Dó central, a melodia sobe em degraus, depois desce em saltos curtos.
+bpm: 60
+md: C4q_1 D4q E4q F4q | G4h E4h | D4h C4h
+fim
 
 exercicio: sorteio | Cinco notas, leitura mista
 instrucao: Aquecimento: leia cada cartão e toque a tecla sem pensar no nome.
