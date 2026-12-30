@@ -156,8 +156,8 @@ licao: 2.3 | Lá, Si e Dó: chegando ao Dó central
 pagina: Subindo a partir do Sol
 p: O **Lá (A)** fica na 5ª linha, a de cima. O **Si (B)** fica no espaço logo acima da pauta. O Dó fica numa linha suplementar acima.
 p: Esse Dó é o Dó central, a mesma tecla que na clave de sol ficava abaixo da pauta.
-ponte: O acorde de F, com F, A e C, ocupa linhas seguidas: a 4ª, a 5ª e a suplementar. Quando você vê três linhas seguidas na esquerda, pense em F.
-partitura: O acorde de F aberto: Fá, Lá e Dó em linhas seguidas.
+ponte: O acorde de F, com F, A e C, ocupa linhas seguidas: a 4ª, a 5ª e a suplementar. Esse é o desenho do acorde de F na esquerda.
+partitura: O acorde de F em arpejo: Fá, Lá e Dó em linhas seguidas.
 clave: fa
 bpm: 60
 me: F3q_5 A3q_3 C4h_1 | C4q A3q F3h

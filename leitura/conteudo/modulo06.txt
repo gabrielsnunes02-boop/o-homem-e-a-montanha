@@ -45,7 +45,7 @@ bpm: 60
 md: Bb4w
 fim
 certa: Si bemol: a tecla preta logo à esquerda do Si
-errada: Dó sustenido: a tecla preta logo à direita do Dó
+errada: Dó (C) sustenido: a tecla preta logo à direita do Dó
 errada: Si natural: a tecla branca
 pergunta: Até quando vale um sustenido escrito no meio do compasso?
 certa: Até o fim do compasso, para a nota daquela altura

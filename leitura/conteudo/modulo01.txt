@@ -213,7 +213,7 @@ itens: C4 D4 E4 F4 G4
 quantidade: 20
 
 exercicio: tocar | Subindo até o Sol
-instrucao: Polegar no Dó central. A melodia sobe em saltos de uma nota e desce em passos; termine no Dó.
+instrucao: Polegar no Dó central. A melodia sobe pulando uma nota (Dó, Mi, Sol), desce em passos e termina no Dó.
 partitura:
 bpm: 60
 md: C4q_1 E4q G4q E4q | F4q D4q E4h | C4q E4q G4q E4q | F4q E4q D4h | G4q F4q E4q D4q | C4w

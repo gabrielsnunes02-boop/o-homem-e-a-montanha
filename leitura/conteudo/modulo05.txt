@@ -176,7 +176,7 @@ md: re B4e re B4e re B4e re B4e | B4q re B4e B4q re B4e | re B4e B4q re B4e B4q 
 fim
 
 exercicio: tocar | Melodia em contratempo
-instrucao: Dedo 3 no Mi. Bata o pé nas batidas (1 2 3 4) e toque só nos "e". Ao fim, volte à batida e termine no Dó.
+instrucao: Dedo 3 no Mi. Bata o pé nas batidas (1 2 3 4). Depois de cada pausa de colcheia, a nota entra no "e"; as semínimas e mínimas caem nas batidas. Termine no Dó.
 partitura:
 bpm: 66
 md: re E4e_3 re E4e re F4e re G4e | G4q re F4e E4q re D4e | re E4e re E4e re F4e re G4e | G4h E4h | re C4e re D4e re E4e re F4e | G4q re F4e E4q re D4e | re E4e re D4e re C4e re D4e | C4w
@@ -187,7 +187,7 @@ instrucao: Mão esquerda: dedo 5 no Dó e dedo 1 no Sol. O baixo cai na batida e
 partitura:
 clave: fa
 bpm: 66
-me: "C" C3q_5 re G3e_1 C3q_5 re G3e_1 | C3q re G3e C3q re G3e | "F" F3q_2 re C3e_5 F3q_2 re C3e_5 | "G" G3q_1 re F3e E3q re D3e | "C" C3q_5 re G3e_1 C3q_5 re G3e_1 | "F" F3q_2 re C3e_5 F3q_2 re C3e_5 | "G" G3q_1 re F3e E3q re D3e | "C" C3w
+me: "C" C3q_5 re G3e_1 C3q_5 re G3e_1 | C3q re G3e C3q re G3e | "F" F3q_2 re C3e_5 F3q_2 re C3e_5 | "G" G3q_1 re D3e G3q_1 re D3e | "C" C3q_5 re G3e_1 C3q_5 re G3e_1 | "F" F3q_2 re C3e_5 F3q_2 re C3e_5 | "G" G3q_1 re D3e G3q_1 re D3e | "C" C3w
 fim
 
 licao: 5.4 | O compasso de 6/8
