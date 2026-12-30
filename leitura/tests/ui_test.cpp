@@ -30,6 +30,8 @@ struct FakeBackend : Backend {
     double outputDelay() override { return 0.01; }
     std::string midiStatus() override { return "Samson Carbon61"; }
     std::string audioStatus() override { return "Alto-falantes, 5 ms"; }
+    std::string trouble;
+    std::string problem() override { return trouble; }
     bool soundLoading() override { return false; }
     std::vector<std::string> outputs() override { return {"Alto-falantes", "Fones"}; }
     void setAudio(const std::string&, int, bool) override {}
@@ -124,6 +126,7 @@ int main(int argc, char** argv) {
         app.go(App::Screen::Trail); frame(app); frame(app, "trilha2");
         app.go(App::Screen::Free); frame(app); frame(app, "livre");
         app.go(App::Screen::Stats); frame(app); frame(app, "progresso");
+        io.trouble = "Samson Carbon61 está em uso por outro programa. Feche o Piano MIDI ou o outro programa que usa o teclado: ele volta sozinho.";
         app.go(App::Screen::Settings); frame(app); frame(app, "ajustes");
     }
     Progress p;

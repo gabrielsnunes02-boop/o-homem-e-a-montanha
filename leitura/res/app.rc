@@ -3,8 +3,8 @@ APPICON ICON "icon.ico"
 1 24 "app.manifest"
 
 1 VERSIONINFO
-FILEVERSION 0,1,1,0
-PRODUCTVERSION 0,1,1,0
+FILEVERSION 0,1,2,0
+PRODUCTVERSION 0,1,2,0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
 BEGIN
@@ -13,11 +13,11 @@ BEGIN
     BLOCK "041604B0"
     BEGIN
       VALUE "FileDescription", "Partitura MIDI - leitura de partitura com teclado MIDI"
-      VALUE "FileVersion", "0.1.1"
+      VALUE "FileVersion", "0.1.2"
       VALUE "InternalName", "PartituraMIDI"
       VALUE "OriginalFilename", "PartituraMIDI.exe"
       VALUE "ProductName", "Partitura MIDI"
-      VALUE "ProductVersion", "0.1.1"
+      VALUE "ProductVersion", "0.1.2"
     END
   END
   BLOCK "VarFileInfo"

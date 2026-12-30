@@ -502,6 +502,16 @@ void App::topBar() {
     const ImVec2 p = ImGui::GetCursorScreenPos();
     ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(p.x - px(12), p.y + px(17)), px(5), ok ? kGreen : kRed);
     ImGui::TextColored(v4(kSoft), "%s", status.c_str());
+    // Luz de sinal: acende a cada tecla que chega, em qualquer tela.
+    if (io_.now() - lastKey_ < 0.25) ImGui::GetWindowDrawList()->AddCircle(ImVec2(p.x - px(12), p.y + px(17)), px(9), kBlue, 0, px(3));
+    const std::string trouble = io_.problem();
+    if (!trouble.empty()) {
+        const float w2 = ImGui::GetContentRegionAvail().x;
+        const ImVec2 o = ImGui::GetCursorScreenPos();
+        ImGui::GetWindowDrawList()->AddRectFilled(o, ImVec2(o.x + w2, o.y + px(36)), kRed, px(8));
+        ImGui::GetWindowDrawList()->AddText(ImVec2(o.x + px(14), o.y + px(7)), kPaper, trouble.c_str());
+        ImGui::Dummy(ImVec2(w2, px(36)));
+    }
     ImGui::Dummy(ImVec2(0, px(4)));
 }
 

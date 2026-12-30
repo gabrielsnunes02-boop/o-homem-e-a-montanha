@@ -21,6 +21,7 @@ struct Backend {
     virtual double outputDelay() = 0;                 // segundos entre agendar e ouvir
     virtual std::string midiStatus() = 0;             // "" = nenhum teclado
     virtual std::string audioStatus() = 0;            // "" = sem som
+    virtual std::string problem() = 0;                // o que impede som ou teclado, em palavras ("" = nada)
     virtual bool soundLoading() = 0;
     virtual std::vector<std::string> outputs() = 0;
     virtual void setAudio(const std::string& device, int bufferMs, bool exclusive) = 0;

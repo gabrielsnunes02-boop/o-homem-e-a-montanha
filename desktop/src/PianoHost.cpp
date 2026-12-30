@@ -192,6 +192,7 @@ void PianoHost::sendMidi(uint8_t status, uint8_t d1, uint8_t d2) {
 void PianoHost::closeMidi() {
     std::lock_guard<std::mutex> lock(midiMutex_);
     for (void* h : midiHandles_) {
+        if (!h) continue;
         auto in = static_cast<HMIDIIN>(h);
         midiInStop(in);
         midiInReset(in);
@@ -208,28 +209,45 @@ void PianoHost::scanMidi() {
         MIDIINCAPSW caps{};
         names.push_back(midiInGetDevCapsW(i, &caps, sizeof(caps)) == MMSYSERR_NOERROR ? narrow(caps.szPname) : "?");
     }
+    auto open = [this](UINT i) -> void* {
+        HMIDIIN in = nullptr;
+        if (midiInOpen(&in, i, reinterpret_cast<DWORD_PTR>(&midiInProc), reinterpret_cast<DWORD_PTR>(this),
+                       CALLBACK_FUNCTION) != MMSYSERR_NOERROR)
+            return nullptr;
+        if (midiInStart(in) != MMSYSERR_NOERROR) { midiInClose(in); return nullptr; }
+        return in;
+    };
     {
         std::lock_guard<std::mutex> lock(midiMutex_);
-        if (names == midiNames_) return;  // nada mudou
+        if (names == midiNames_) {
+            // Nada mudou: so tenta de novo as entradas que estavam em uso por outro programa.
+            for (UINT i = 0; i < midiHandles_.size(); ++i)
+                if (!midiHandles_[i]) midiHandles_[i] = open(i);
+            return;
+        }
     }
     // Teclado conectado ou removido: os indices do winmm mudam, entao reabre tudo.
     closeMidi();
     std::lock_guard<std::mutex> lock(midiMutex_);
-    for (UINT i = 0; i < n; ++i) {
-        HMIDIIN in = nullptr;
-        if (midiInOpen(&in, i, reinterpret_cast<DWORD_PTR>(&midiInProc), reinterpret_cast<DWORD_PTR>(this),
-                       CALLBACK_FUNCTION) != MMSYSERR_NOERROR)
-            continue;
-        midiInStart(in);
-        midiHandles_.push_back(in);
-    }
+    for (UINT i = 0; i < n; ++i) midiHandles_.push_back(open(i));
     midiNames_ = names;
     sendMidi(0xB0, 123, 0);  // solta notas que possam ter ficado presas
 }
 
 std::vector<std::string> PianoHost::midiInputs() {
     std::lock_guard<std::mutex> lock(midiMutex_);
-    return midiNames_;
+    std::vector<std::string> r;
+    for (size_t i = 0; i < midiNames_.size() && i < midiHandles_.size(); ++i)
+        if (midiHandles_[i]) r.push_back(midiNames_[i]);
+    return r;
+}
+
+std::vector<std::string> PianoHost::midiBusy() {
+    std::lock_guard<std::mutex> lock(midiMutex_);
+    std::vector<std::string> r;
+    for (size_t i = 0; i < midiNames_.size() && i < midiHandles_.size(); ++i)
+        if (!midiHandles_[i]) r.push_back(midiNames_[i]);
+    return r;
 }
 
 // ---------------------------------------------------------------------------

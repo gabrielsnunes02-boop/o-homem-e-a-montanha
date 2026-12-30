@@ -61,6 +61,7 @@ public:
     // MIDI: abre todas as entradas; chame periodicamente para detectar teclados conectados.
     void scanMidi();
     std::vector<std::string> midiInputs();
+    std::vector<std::string> midiBusy();  // conectados, mas que o Windows nao deixou abrir (em uso por outro programa)
 
     // Thread-safe (UI, callbacks do winmm).
     void sendMidi(uint8_t status, uint8_t d1, uint8_t d2);
@@ -98,7 +99,7 @@ private:
 
     std::mutex midiSendMutex_;  // a fila do motor aceita um produtor por vez
     std::mutex midiMutex_;
-    std::vector<void*> midiHandles_;  // HMIDIIN
+    std::vector<void*> midiHandles_;  // HMIDIIN por entrada; nullptr = nao abriu
     std::vector<std::string> midiNames_;
 
     std::thread loader_;

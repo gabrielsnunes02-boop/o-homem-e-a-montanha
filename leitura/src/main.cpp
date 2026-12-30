@@ -66,11 +66,27 @@ public:
     std::string audioStatus() override { return status_; }
     bool soundLoading() override { return host.loadState() == 1; }
     std::vector<std::string> outputs() override { return host.outputDevices(); }
+    std::string problem() override {
+        if (!audioError_.empty()) return "Sem som: " + audioError_ + ". Feche outros programas de áudio ou troque a saída em Ajustes.";
+        if (host.loadState() == 3) return "Sem som: faltam os arquivos do piano. Extraia o zip inteiro de novo.";
+        const auto busy = host.midiBusy();
+        if (!busy.empty() && host.midiInputs().empty())
+            return busy[0] + " está em uso por outro programa. Feche o Piano MIDI ou o outro programa que usa o teclado: ele volta sozinho.";
+        return "";
+    }
+    void tick() {  // a cada 2 s: teclado conectado/liberado e saida de audio que voltou
+        host.scanMidi();
+        if (!host.audioStats().running) setAudio(device_, bufferMs_, exclusive_);
+    }
     void setAudio(const std::string& device, int bufferMs, bool exclusive) override {
+        device_ = device;
+        bufferMs_ = bufferMs;
+        exclusive_ = exclusive;
         host.startAudio(device, exclusive, bufferMs);
         const AudioStats a = host.audioStats();
         status_.clear();
         delay_ = 0;
+        audioError_ = a.running ? "" : a.error.empty() ? "a saída de áudio não abriu" : a.error;
         if (!a.running || !a.sampleRate) return;
         delay_ = static_cast<double>(a.periodFrames) * a.periods / a.sampleRate;
         char t[64];
@@ -90,7 +106,9 @@ private:
     }
     std::mutex mutex_;
     std::vector<KeyEvent> queue_;
-    std::string status_;
+    std::string status_, audioError_, device_;
+    int bufferMs_ = 5;
+    bool exclusive_ = false;
     double delay_ = 0;
 
 public:
@@ -343,7 +361,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
                 gResizeW = gResizeH = 0;
                 createTarget();
             }
-            if (GetTickCount() - lastScan > 2000) { io.host.scanMidi(); lastScan = GetTickCount(); }  // teclado conectado/removido
+            if (GetTickCount() - lastScan > 2000) { io.tick(); lastScan = GetTickCount(); }  // teclado conectado/removido
             demo.step(app, io);
             ImGui_ImplDX11_NewFrame();
             ImGui_ImplWin32_NewFrame();
