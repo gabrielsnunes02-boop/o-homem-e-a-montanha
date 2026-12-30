@@ -45,10 +45,18 @@ jobs:
         with:
           name: PartituraMIDI-Windows
 
-      - name: Autoteste no Windows
+      - name: Exame do Microsoft Defender
         shell: pwsh
         run: |
           Expand-Archive PartituraMIDI-Windows.zip -DestinationPath .
+          $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          & $mp -SignatureUpdate
+          & $mp -Scan -ScanType 3 -File "$PWD\PartituraMIDI" -DisableRemediation
+          if ($LASTEXITCODE -ne 0) { throw "o Defender acusou o programa ou nao conseguiu examinar (codigo $LASTEXITCODE)" }
+
+      - name: Autoteste no Windows
+        shell: pwsh
+        run: |
           $p = Start-Process .\PartituraMIDI\PartituraMIDI.exe -ArgumentList '--selftest' -Wait -PassThru
           Get-Content .\PartituraMIDI\selftest.log
           if ($p.ExitCode -ne 0) { throw "autoteste falhou (codigo $($p.ExitCode))" }

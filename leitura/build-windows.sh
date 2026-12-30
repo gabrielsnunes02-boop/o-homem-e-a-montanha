@@ -8,7 +8,7 @@ DESK=../desktop
 OUT=build-win
 P=x86_64-w64-mingw32
 rm -rf "$OUT" dist && mkdir -p "$OUT"
-FLAGS="-g -O2 -std=c++17 -DNDEBUG -DUNICODE -D_UNICODE -D_WIN32_WINNT=0x0A00"
+FLAGS="-g -O2 -std=c++17 -DNDEBUG -DUNICODE -D_UNICODE -D_WIN32_WINNT=0x0A00 -DIMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS"
 
 pids=()
 compile() { "$1" $2 -c "$3" -o "$OUT/$(basename "${3%.*}").o" & pids+=($!); }
