@@ -74,6 +74,27 @@ private:
     int offsetCount_ = 0;
 };
 
+// Modo "play": a musica anda no andamento, para em cada nota do aluno e segue quando ele a toca.
+class FollowSession {
+public:
+    FollowSession(const Score& s, double bpm, double startTime, int hands = 3);
+    enum class Press { Right, Wrong, Early };  // Early: a musica ainda nao chegou na nota (nao conta)
+    Press noteOn(int midi, double now);
+    double gate() const;                 // segundo da musica em que ela para (infinito: nao falta nota)
+    double songTime(double now) const;   // segundos desde o inicio da musica (negativo na contagem)
+    double position(double now) const;   // tick do cursor
+    bool holding(double now) const { return now - origin >= gate(); }
+    bool done(double now) const;
+
+    WaitSession wait;
+    double origin;                       // instante do segundo 0; avanca a cada espera
+    int holds = 0;                       // vezes em que a musica precisou esperar
+
+private:
+    const Score* score_;
+    double bpm_;
+};
+
 struct NoteStat { int seen = 0, wrong = 0; double seconds = 0; };  // media movel do tempo
 struct ExerciseStat { int best = -1, attempts = 0; };
 

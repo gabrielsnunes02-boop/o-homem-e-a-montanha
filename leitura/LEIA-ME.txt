@@ -7,7 +7,9 @@ PARTITURA MIDI - aprenda a ler partitura tocando
 
 COMO ESTUDAR
 - Trilha: 12 modulos, do zero ate jazz. "Continuar" abre a proxima licao.
-- Tocar sem pressa: a musica espera voce acertar cada nota.
+- Play: a musica anda e para em cada nota sua; quando voce acerta, ela segue.
+  Com "So a direita" ou "So a esquerda", o programa toca a outra mao.
+- Sem pressa: sem relogio, so acertar cada nota no seu ritmo.
 - Tocar no tempo: conta um compasso e anda sozinha. Verde = certo, amarelo = fora do
   tempo, vermelho = perdida. "Correcao ao vivo" liga e desliga as cores.
 - Uma licao fica dominada com 80% ou mais.

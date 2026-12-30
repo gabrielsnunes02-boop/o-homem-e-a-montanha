@@ -20,13 +20,14 @@ public:
     void frame();  // uma tela, dentro de NewFrame/Render
 
     enum class Screen { Trail, Lesson, Free, Stats, Settings };
-    enum class Run { Idle, Listen, Wait, Tempo, Done };
+    enum class Run { Idle, Listen, Wait, Tempo, Follow, Done };
     // Navegacao (tambem usada nos testes).
     void openLesson(int module, int lesson, int page);
     void openFree(const musica::Page& page);
     void go(Screen s);
     void startWait();
     void startTempo();
+    void startFollow();          // play: anda sozinha e espera nas notas do aluno
     const musica::Score& score() const { return score_; }
     Run run() const { return run_; }
     double startTime() const { return start_; }
@@ -69,6 +70,9 @@ private:
     void openPage(int page);
     void prepare();              // monta a partitura do exercicio
     void listen();
+    std::vector<Click> clickTrack(int countTicks) const;  // tempos em segundos da musica
+    int countIn() const;         // ticks de contagem antes do inicio
+    void feedFollow();           // manda ao som o trecho ate a proxima espera
     void finish(int percent, bool tempo);
     void stopRun();
     void handleKeys();
@@ -107,9 +111,14 @@ private:
     musica::Score score_;
     ScoreView view_;
     Run run_ = Run::Idle;
-    bool lastTempo_ = false;
+    bool lastTempo_ = false, lastFollow_ = false;
     std::unique_ptr<musica::WaitSession> wait_;
     std::unique_ptr<musica::TempoSession> tempo_;
+    std::unique_ptr<musica::FollowSession> follow_;
+    std::vector<Cue> songCues_;  // acompanhamento do play, em segundos da musica
+    std::vector<Click> songClicks_;
+    double fed_ = 0;             // ate onde ja foi mandado ao som
+    bool early_ = false;         // a ultima tecla veio antes da hora
     double start_ = 0, bpm_ = 80;
     int speed_ = 100, hands_ = 3, percent_ = 0, errorsHere_ = 0, lastWrong_ = -1;
     bool toTop_ = false;

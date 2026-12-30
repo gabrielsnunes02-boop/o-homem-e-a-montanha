@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -142,6 +143,34 @@ int TempoSession::percent() const {
 }
 
 double TempoSession::averageOffsetMs() const { return offsetCount_ ? offsetSum_ / offsetCount_ * 1000.0 : 0.0; }
+
+// ---- Play com espera ----
+
+FollowSession::FollowSession(const Score& s, double bpm, double startTime, int hands)
+    : wait(s, hands), origin(startTime), score_(&s), bpm_(bpm) {}
+
+double FollowSession::gate() const {
+    return wait.done() ? std::numeric_limits<double>::infinity() : tickSeconds(*score_, wait.steps[wait.current()].tick, bpm_);
+}
+FollowSession::Press FollowSession::noteOn(int midi, double now) {
+    constexpr double kEarly = 0.3;  // quem adianta um pouco nao precisa tocar de novo
+    const double g = gate(), late = now - origin - g;
+    if (wait.done() || late < -kEarly) return Press::Early;
+    const int before = wait.current();
+    if (!wait.noteOn(midi, now)) return Press::Wrong;
+    if (wait.current() != before && late > 0) {
+        origin = now - g;  // retoma daqui
+        holds += late > kWindow;
+    }
+    return Press::Right;
+}
+double FollowSession::songTime(double now) const { return std::min(now - origin, gate()); }
+double FollowSession::position(double now) const {
+    return holding(now) ? wait.steps[wait.current()].tick : songTime(now) * bpm_ / 60.0 * kTicks;
+}
+bool FollowSession::done(double now) const {
+    return wait.done() && now - origin > tickSeconds(*score_, score_->totalTicks(), bpm_);
+}
 
 // ---- Progresso ----
 

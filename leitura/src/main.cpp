@@ -57,6 +57,7 @@ public:
         push({midi, on, steadyNow()});
     }
     void play(std::vector<Cue> cues, std::vector<Click> clicks) override { player.play(std::move(cues), std::move(clicks)); }
+    void add(std::vector<Cue> cues, std::vector<Click> clicks) override { player.add(cues, clicks); }
     void stop() override { player.stop(); }
     double outputDelay() override { return delay_; }
     std::string midiStatus() override {

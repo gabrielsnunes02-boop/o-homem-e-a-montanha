@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <set>
 
+#include "../src/Player.h"
 #include "../core/Practice.h"
 
 using namespace musica;
@@ -100,6 +101,40 @@ int main() {
         }
         std::printf("nivel %d: %zu musicas diferentes em 400\n", level, different.size());
         CHECK(different.size() > 200);
+    }
+
+    // Play com espera: para na nota, ignora teclas adiantadas e retoma dali
+    {
+        std::vector<Module> ms; std::vector<std::string> er;
+        parseLessons("t", "modulo: 1 | a | b\nlicao: 1.1 | a\nexercicio: tocar | a\ninstrucao: a\npartitura:\nbpm: 60\nmd: C4q D4q E4h\nfim\n", ms, er);
+        CHECK(!ms.empty() && !ms[0].lessons.empty());
+        const Score& s = ms[0].lessons[0].pages[0].score;
+        using P = FollowSession::Press;
+        FollowSession f(s, 60, 10);
+        CHECK(f.noteOn(60, 9) == P::Early && f.songTime(9) == -1);
+        CHECK(f.noteOn(60, 9.9) == P::Right && f.origin == 10);       // pouco adiantado: nao para
+        CHECK(!f.holding(10.5) && f.position(10.5) == kTicks / 2);
+        CHECK(f.noteOn(62, 10.3) == P::Early);
+        CHECK(f.holding(15) && f.songTime(15) == 1 && f.position(15) == kTicks);
+        CHECK(f.noteOn(61, 15) == P::Wrong && f.noteOn(62, 16) == P::Right);
+        CHECK(f.origin == 15 && f.holds == 1 && f.songTime(16.5) == 1.5);
+        CHECK(f.noteOn(64, 17) == P::Right && f.holds == 1);
+        CHECK(!f.done(18.9) && f.done(19.1) && f.wait.percent() == 67);
+    }
+    // O trecho seguinte entra sem cortar o que soa nem perder o que falta
+    {
+        struct Fake { std::vector<int> got; void handleMidi(int st, int k, int) { got.push_back((st == 0x90 ? 1 : -1) * k); } } e;
+        Player p;
+        p.play({{1, 0x90, 60, 80}, {3, 0x80, 60, 0}}, {});
+        p.before(e, 1, 0.1);
+        p.add({{2, 0x90, 64, 80}}, {});
+        p.before(e, 2, 0.1);
+        CHECK((e.got == std::vector<int>{60, 64}));
+        p.before(e, 3, 0.1);
+        CHECK((e.got == std::vector<int>{60, 64, -60}));
+        p.stop();
+        p.before(e, 4, 0.1);
+        CHECK(e.got.back() == -64);
     }
 
     // Progresso

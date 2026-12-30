@@ -12,9 +12,7 @@
 class Player {
 public:
     void play(std::vector<Cue> cues, std::vector<Click> clicks) {
-        std::sort(cues.begin(), cues.end(), [](const Cue& a, const Cue& b) {
-            return a.time != b.time ? a.time < b.time : a.status < b.status;  // note-off antes de note-on
-        });
+        sort(cues);
         std::lock_guard<std::mutex> lock(mutex_);
         cues_ = std::move(cues);
         clicks_ = std::move(clicks);
@@ -22,6 +20,16 @@ public:
         release_ = true;
     }
     void stop() { play({}, {}); }
+    // Acrescenta eventos sem cortar o que esta soando nem o que ainda falta tocar.
+    void add(const std::vector<Cue>& cues, const std::vector<Click>& clicks) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        cues_.erase(cues_.begin(), cues_.begin() + static_cast<long>(nextCue_));
+        clicks_.erase(clicks_.begin(), clicks_.begin() + static_cast<long>(nextClick_));
+        cues_.insert(cues_.end(), cues.begin(), cues.end());
+        clicks_.insert(clicks_.end(), clicks.begin(), clicks.end());
+        sort(cues_);
+        nextCue_ = nextClick_ = 0;
+    }
 
     // Thread de audio, antes de renderizar o bloco que comeca em 'start'.
     template <typename Engine>
@@ -59,6 +67,11 @@ public:
     }
 
 private:
+    static void sort(std::vector<Cue>& cues) {
+        std::sort(cues.begin(), cues.end(), [](const Cue& a, const Cue& b) {
+            return a.time != b.time ? a.time < b.time : a.status < b.status;  // note-off antes de note-on
+        });
+    }
     std::mutex mutex_;
     std::vector<Cue> cues_;
     std::vector<Click> clicks_;

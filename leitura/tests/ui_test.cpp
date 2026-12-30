@@ -26,6 +26,7 @@ struct FakeBackend : Backend {
     }
     void press(int, bool) override {}
     void play(std::vector<Cue> c, std::vector<Click> k) override { cues = c; clicks = k; }
+    void add(std::vector<Cue> c, std::vector<Click> k) override { cues.insert(cues.end(), c.begin(), c.end()); clicks.insert(clicks.end(), k.begin(), k.end()); }
     void stop() override { cues.clear(); clicks.clear(); }
     double outputDelay() override { return 0.01; }
     std::string midiStatus() override { return "Samson Carbon61"; }
@@ -67,11 +68,11 @@ int main(int argc, char** argv) {
     const std::string file = out + "/progresso.txt";
     std::remove(file.c_str());
     FakeBackend io;
-    int plays = 0, waits = 0;
+    int plays = 0, waits = 0, follows = 0;
     {
         App app(io, mods, file, fonts, 1);
         frame(app); frame(app, "trilha");
-        bool shotLive = false, shotDrill = false, shotDone = false, shotExplain = false, shotQuiz = false;
+        bool shotLive = false, shotDrill = false, shotDone = false, shotExplain = false, shotQuiz = false, shotFollow = false;
         for (size_t m = 0; m < mods.size(); ++m)
             for (size_t l = 0; l < mods[m].lessons.size(); ++l)
                 for (size_t p = 0; p < mods[m].lessons[l].pages.size(); ++p) {
@@ -94,6 +95,32 @@ int main(int argc, char** argv) {
                         CHECK(app.run() == App::Run::Done);
                         CHECK(app.lastPercent() >= 90);
                         ++waits;
+                    }
+                    if (pg.kind != PageKind::Drill && !app.score().rhythm) {  // play: demora em toda 3a nota e a musica espera
+                        app.startFollow();
+                        const auto run = [&](double sec) { for (double e = io.t + sec; io.t < e;) { io.t += 0.01; frame(app); } };
+                        while (io.t < app.startTime() - 0.02) run(0.01);
+                        double extra = 0;
+                        for (size_t i = 0; i < steps.size(); ++i) {
+                            const double at = app.startTime() + extra + tickSeconds(app.score(), steps[i].tick, app.bpm());
+                            if (at > io.t) run(at - io.t);
+                            if (i % 3 == 2) {
+                                run(0.8);
+                                const double t0 = io.t;
+                                for (const auto& c : io.cues) CHECK(c.time < t0);    // nada soa enquanto espera
+                                for (const auto& c : io.clicks) CHECK(c.time < t0);
+                                if (!shotFollow && m >= 1 && app.score().staves == 2 && i > 7) { frame(app, "play"); shotFollow = true; }
+                            }
+                            const double t0 = io.t;
+                            extra += std::max(0.0, t0 - at);
+                            for (int k : steps[i].midi) io.queue.push_back({k, true, t0});
+                            for (int k : steps[i].midi) io.queue.push_back({k, false, t0});
+                            frame(app);
+                        }
+                        run(tickSeconds(app.score(), app.score().totalTicks() - steps.back().tick, app.bpm()) + 0.1);
+                        CHECK(app.run() == App::Run::Done && app.lastPercent() == 100);
+                        if (follows == 0) frame(app, "playfim");
+                        ++follows;
                     }
                     if (pg.kind != PageKind::Drill) {  // no tempo: 10 ms atrasado, exceto na foto
                         app.startTempo();
@@ -132,6 +159,6 @@ int main(int argc, char** argv) {
     Progress p;
     p.load(file);
     CHECK(p.exercises.size() > 0 && p.notes.size() > 0);
-    std::printf("%d exercicios no tempo, %d sem pressa\n%s\n", plays, waits, failures ? "HA FALHAS" : "INTERFACE OK");
+    std::printf("%d exercicios no tempo, %d sem pressa, %d com play\n%s\n", plays, waits, follows, failures ? "HA FALHAS" : "INTERFACE OK");
     return failures != 0;
 }

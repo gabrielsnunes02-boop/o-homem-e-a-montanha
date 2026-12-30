@@ -17,6 +17,7 @@ struct Backend {
     virtual std::vector<KeyEvent> events() = 0;       // teclas desde a ultima chamada
     virtual void press(int midi, bool on) = 0;        // tecla clicada na tela
     virtual void play(std::vector<Cue> cues, std::vector<Click> clicks) = 0;
+    virtual void add(std::vector<Cue> cues, std::vector<Click> clicks) = 0;  // continua o que ja esta tocando
     virtual void stop() = 0;
     virtual double outputDelay() = 0;                 // segundos entre agendar e ouvir
     virtual std::string midiStatus() = 0;             // "" = nenhum teclado

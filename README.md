@@ -135,7 +135,7 @@ Programa separado, em `leitura/`, com o mesmo motor de som e a mesma entrada MID
 
 - Trilha de 12 módulos (48 lições), da pauta e do Dó central até swing, blues e ii–V–I.
 - Correção ao vivo, que pode ser desligada: verde (nota e tempo certos), amarelo (fora do tempo), vermelho (perdida).
-- "Tocar sem pressa" espera cada nota certa; "Tocar no tempo" usa contagem, metrônomo e cursor.
+- "Play" anda no andamento e para em cada nota sua até você acertar; "Sem pressa" não tem relógio; "Tocar no tempo" usa contagem, metrônomo e cursor.
 - Mão direita, esquerda ou as duas (o programa toca a outra), andamento de 50% a 130%.
 - Treino livre: leitura à primeira vista gerada na hora (8 níveis) e notas sorteadas que insistem nas mais erradas.
 

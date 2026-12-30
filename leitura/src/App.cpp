@@ -172,6 +172,8 @@ void App::stopRun() {
     run_ = Run::Idle;
     wait_.reset();
     tempo_.reset();
+    follow_.reset();
+    early_ = false;
     errorsHere_ = 0;
     lastWrong_ = -1;
     exampleId_ = -1;
@@ -201,22 +203,58 @@ void App::startWait() {
     stopRun();
     wait_ = std::make_unique<WaitSession>(score_, hands());
     run_ = Run::Wait;
-    lastTempo_ = false;
+    lastTempo_ = lastFollow_ = false;
     counted_ = hands() == 3;
+}
+
+// Contagem: um compasso inteiro (com anacruse, o que falta para completa-lo).
+int App::countIn() const { return score_.measureTicks() + (score_.pickup ? score_.measureTicks() - score_.pickup : 0); }
+
+std::vector<Click> App::clickTrack(int count) const {
+    std::vector<Click> clicks;
+    for (int t = -count; t < (opt.metronome ? score_.totalTicks() : 0); t += pulseTicks(score_)) {
+        const int fromBar = score_.pickup ? t - score_.pickup : t;
+        clicks.push_back({t / static_cast<double>(kTicks) * 60.0 / bpm_, ((fromBar % score_.measureTicks()) + score_.measureTicks()) % score_.measureTicks() == 0});
+    }
+    return clicks;
+}
+
+void App::startFollow() {
+    stopRun();
+    bpm_ = score_.bpm * speed_ / 100.0;
+    start_ = io_.now() + 0.4 + countIn() / static_cast<double>(kTicks) * 60.0 / bpm_ + io_.outputDelay();
+    songClicks_ = clickTrack(countIn());
+    songCues_.clear();
+    if (opt.guide) addCues(score_, 0, bpm_, 3, 72, songCues_);
+    else if (hands() != 3) addCues(score_, 0, bpm_, 3 - hands(), 72, songCues_);  // o app faz a outra mao
+    follow_ = std::make_unique<FollowSession>(score_, bpm_, start_, hands());
+    fed_ = -1e9;
+    run_ = Run::Follow;
+    lastTempo_ = false;
+    lastFollow_ = true;
+    counted_ = hands() == 3;
+    feedFollow();
+}
+
+void App::feedFollow() {
+    // O que cai junto com a nota do aluno espera por ela; o resto do trecho ja pode ser agendado.
+    const double until = follow_->gate() - 1e-6;
+    if (until <= fed_) return;
+    const double base = follow_->origin - io_.outputDelay();
+    std::vector<Cue> cues;
+    std::vector<Click> clicks;
+    for (Cue c : songCues_) if (c.time >= fed_ && c.time < until) { c.time += base; cues.push_back(c); }
+    for (Click c : songClicks_) if (c.time >= fed_ && c.time < until) { c.time += base; clicks.push_back(c); }
+    fed_ = until;
+    io_.add(std::move(cues), std::move(clicks));
 }
 
 void App::startTempo() {
     stopRun();
     bpm_ = score_.bpm * speed_ / 100.0;
-    const int pulse = pulseTicks(score_);
-    // Contagem: um compasso inteiro (com anacruse, o que falta para completa-lo).
-    const int count = score_.measureTicks() + (score_.pickup ? score_.measureTicks() - score_.pickup : 0);
-    start_ = io_.now() + 0.4 + count / static_cast<double>(kTicks) * 60.0 / bpm_;
-    std::vector<Click> clicks;
-    for (int t = -count; t < (opt.metronome ? score_.totalTicks() : 0); t += pulse) {
-        const int fromBar = score_.pickup ? t - score_.pickup : t;
-        clicks.push_back({start_ + t / static_cast<double>(kTicks) * 60.0 / bpm_, ((fromBar % score_.measureTicks()) + score_.measureTicks()) % score_.measureTicks() == 0});
-    }
+    start_ = io_.now() + 0.4 + countIn() / static_cast<double>(kTicks) * 60.0 / bpm_;
+    std::vector<Click> clicks = clickTrack(countIn());
+    for (Click& c : clicks) c.time += start_;
     std::vector<Cue> cues;
     if (opt.guide) addCues(score_, start_, bpm_, 3, 72, cues);
     else if (hands() != 3) addCues(score_, start_, bpm_, 3 - hands(), 72, cues);  // o app faz a outra mao
@@ -226,6 +264,7 @@ void App::startTempo() {
     io_.play(std::move(cues), std::move(clicks));
     run_ = Run::Tempo;
     lastTempo_ = true;
+    lastFollow_ = false;
     counted_ = hands() == 3 && speed_ >= 75;
 }
 
@@ -273,8 +312,16 @@ void App::handleKeys() {
             if (wait_->done()) { progress.learn(score_, *wait_); finish(wait_->percent(), false); }
         } else if (run_ == Run::Tempo && tempo_) {
             lastWrong_ = tempo_->noteOn(e.midi, e.time) ? -1 : e.midi;
+        } else if (run_ == Run::Follow && follow_) {
+            const int before = follow_->wait.current();
+            const auto r = follow_->noteOn(e.midi, e.time);
+            early_ = r == FollowSession::Press::Early && !follow_->wait.done();
+            lastWrong_ = r == FollowSession::Press::Wrong ? e.midi : -1;
+            errorsHere_ = follow_->wait.current() != before ? 0 : errorsHere_ + (r == FollowSession::Press::Wrong);
+            feedFollow();
         }
     }
+    if (run_ == Run::Follow && follow_ && follow_->done(now)) finish(follow_->wait.percent(), false);
     if (run_ == Run::Tempo && tempo_) {
         tempo_->update(now);
         if (tempo_->done(now)) finish(tempo_->percent(), true);
@@ -285,7 +332,7 @@ void App::handleKeys() {
     // Tempo de estudo: enquanto toca ou responde.
     const double dt = std::clamp(now - lastFrame_, 0.0, 1.0);
     lastFrame_ = now;
-    if (now - lastKey_ < 15 || run_ == Run::Tempo || run_ == Run::Listen) { progress.addPractice(today(), dt); unsaved_ += dt; }
+    if (now - lastKey_ < 15 || run_ == Run::Tempo || run_ == Run::Listen || (run_ == Run::Follow && !follow_->holding(now))) { progress.addPractice(today(), dt); unsaved_ += dt; }
     if (unsaved_ > 30) { progress.save(); unsaved_ = 0; }
 }
 
@@ -420,13 +467,15 @@ void App::card(const Block& b, float width) {
 void App::keyboard(float height) {
     constexpr int kFirst = 36, kLast = 96;  // 61 teclas, como o controlador
     auto black = [](int n) { return n % 12 == 1 || n % 12 == 3 || n % 12 == 6 || n % 12 == 8 || n % 12 == 10; };
-    const bool showHint = run_ == Run::Wait && wait_ && (opt.hint == 2 || page().help || (opt.hint == 1 && errorsHere_ > 0));
+    const WaitSession* w8 = run_ == Run::Wait ? wait_.get() : run_ == Run::Follow && follow_ && follow_->holding(io_.now()) ? &follow_->wait : nullptr;
+    const bool showHint = w8 && (opt.hint == 2 || page().help || (opt.hint == 1 && errorsHere_ > 0));
     auto color = [&](int n, ImU32 normal) {
         if (down_[n]) {
-            if (run_ == Run::Wait || (run_ == Run::Tempo && opt.live)) return n == lastWrong_ ? kRed : kGreen;
+            if (run_ == Run::Follow && early_) return kBlue;
+            if (run_ == Run::Wait || ((run_ == Run::Tempo || run_ == Run::Follow) && opt.live)) return n == lastWrong_ ? kRed : kGreen;
             return kBlue;
         }
-        if (showHint && wait_->pending(n)) return IM_COL32(150, 180, 255, 255);
+        if (showHint && w8->pending(n)) return IM_COL32(150, 180, 255, 255);
         return normal;
     };
     ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -694,17 +743,23 @@ void App::exercise(const Page& p) {
     richText(p.instruction, ImGui::GetContentRegionAvail().x, kSoft);
 
     // Controles
-    const bool running = run_ == Run::Wait || run_ == Run::Tempo || run_ == Run::Listen;
+    const bool running = run_ != Run::Idle && run_ != Run::Done;
     if (running) { if (button("Parar", true)) stopRun(); }
     else {
-        if (play && button(run_ == Run::Done && lastTempo_ ? "Tocar de novo no tempo" : "Tocar no tempo", true)) startTempo();
+        if (play && !score_.rhythm) {
+            if (button("Play", true, ImVec2(px(92), 0))) startFollow();
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("A música toca e para em cada nota sua.\nQuando você acerta, ela segue.");
+            ImGui::SameLine();
+        }
+        if (play && button(run_ == Run::Done && lastTempo_ ? "De novo no tempo" : "Tocar no tempo", score_.rhythm)) startTempo();
+        if (play && ImGui::IsItemHovered()) ImGui::SetTooltip("A música não espera: vale nota certa na hora certa.");
         if (play) ImGui::SameLine();
         if (!score_.rhythm) {
-            if (button(play ? "Tocar sem pressa" : run_ == Run::Done ? "Outra rodada" : "Começar", !play)) {
+            if (button(play ? "Sem pressa" : run_ == Run::Done ? "Outra rodada" : "Começar", !play)) {
                 if (!play && run_ == Run::Done) prepare();
                 startWait();
             }
-            if (play && ImGui::IsItemHovered()) ImGui::SetTooltip("A música espera você acertar cada nota");
+            if (play && ImGui::IsItemHovered()) ImGui::SetTooltip("Sem relógio: só acertar cada nota, no seu ritmo");
             ImGui::SameLine();
         }
         if (play && button("Ouvir")) listen();
@@ -750,8 +805,9 @@ void App::exercise(const Page& p) {
     double tick = -1;
     if (run_ == Run::Wait && wait_ && !wait_->done()) tick = wait_->steps[wait_->current()].tick;
     if (run_ == Run::Tempo || run_ == Run::Listen) tick = (io_.now() - start_) * bpm_ / 60 * kTicks;
+    if (run_ == Run::Follow && follow_) tick = follow_->position(io_.now());
     if (tick >= 0) {
-        view_.drawCursor(dl, o, tick, run_ == Run::Wait && errorsHere_ ? IM_COL32(210, 52, 52, 40) : kBlueSoft);
+        view_.drawCursor(dl, o, tick, (run_ == Run::Wait || run_ == Run::Follow) && errorsHere_ ? IM_COL32(210, 52, 52, 40) : kBlueSoft);
         // Mantem o sistema atual visivel (e o seguinte, se couber).
         float top, bottom;
         view_.systemSpan(tick, top, bottom);
@@ -759,8 +815,8 @@ void App::exercise(const Page& p) {
         const float want = top < s || bottom > s + view ? std::max(0.f, top - px(6)) : s;
         if (want != s) ImGui::SetScrollY(want);
     }
-    const auto& marks = tempo_ ? tempo_->marks : wait_ ? wait_->marks : std::vector<Mark>();
-    const bool show = run_ == Run::Done || (run_ == Run::Wait) || (run_ == Run::Tempo && opt.live);
+    const auto& marks = tempo_ ? tempo_->marks : follow_ ? follow_->wait.marks : wait_ ? wait_->marks : std::vector<Mark>();
+    const bool show = run_ == Run::Done || (run_ == Run::Wait) || ((run_ == Run::Tempo || run_ == Run::Follow) && opt.live);
     const int mask = hands();
     view_.draw(dl, o, {}, [&](int i, int) -> ImU32 {
         if (!(mask >> score_.notes[i].staff & 1)) return IM_COL32(150, 160, 175, 255);  // a mao que o app toca
@@ -775,7 +831,12 @@ void App::exercise(const Page& p) {
     ImGui::BeginChild("situacao", ImVec2(0, status));
     ImGui::AlignTextToFramePadding();
     if (run_ == Run::Done) result(p);
-    else if (run_ == Run::Tempo) {
+    else if (run_ == Run::Follow && follow_ && tick >= 0) {
+        if (lastWrong_ >= 0 && opt.live) ImGui::TextColored(v4(kRed), "Você tocou %s. A música está esperando a nota do cursor.", name(lastWrong_).c_str());
+        else if (follow_->holding(io_.now())) { ImGui::PushFont(fonts_.bold); ImGui::TextColored(v4(kBlue), "Sua vez: toque a nota do cursor"); ImGui::PopFont(); }
+        else if (early_) ImGui::TextColored(v4(kAmber), "Cedo demais: espere o cursor chegar na nota.");
+        else ImGui::TextColored(v4(kSoft), "%d de %d", follow_->wait.current(), static_cast<int>(follow_->wait.steps.size()));
+    } else if (run_ == Run::Tempo || run_ == Run::Follow) {
         if (tick < 0) {
             const int beats = static_cast<int>(std::ceil(-tick / pulseTicks(score_)));
             ImGui::PushFont(fonts_.bold);
@@ -795,7 +856,7 @@ void App::exercise(const Page& p) {
         const int t = bestOf(p, true), w = bestOf(p, false);
         std::string s;
         if (play && t >= 0) s += "Melhor no tempo: " + std::to_string(t) + "%   ";
-        if (w >= 0) s += (play ? "Sem pressa: " : "Melhor: ") + std::to_string(w) + "%";
+        if (w >= 0) s += (play ? "Com espera: " : "Melhor: ") + std::to_string(w) + "%";
         ImGui::TextColored(v4(kSoft), "%s", s.empty() ? (play ? "Para dominar: 80%% ou mais no tempo." : "Para dominar: 80%% ou mais.") : s.c_str());
     }
     ImGui::EndChild();
@@ -818,6 +879,10 @@ void App::result(const Page& p) {
         else if (tempo_->extras > 3) msg = "Várias teclas a mais. Reveja a posição da mão antes de começar.";
         else msg = good ? "Notas e tempo no lugar." : "Quase lá. Repita os compassos em amarelo e vermelho.";
         if (!counted_) msg += speed_ < 75 ? " (Abaixo de 75% do andamento não conta como dominado.)" : " (Uma mão só: treino, não conta como dominado.)";
+    } else if (follow_) {
+        const int h = follow_->holds;
+        msg = h == 0 ? "A música não precisou esperar. " : "A música esperou você " + std::to_string(h) + (h == 1 ? " vez. " : " vezes. ");
+        msg += !good ? "Repita com calma, olhando a nota seguinte." : h * 5 <= static_cast<int>(follow_->wait.steps.size()) ? "Pronto para \"Tocar no tempo\"." : "Repita até ela quase não parar.";
     } else if (wait_) {
         char t[96];
         std::snprintf(t, sizeof(t), "Média de %.1f s por nota. ", wait_->averageSeconds());
