@@ -147,3 +147,19 @@ As lições são texto: `leitura/conteudo/moduloNN.txt` (formato em `FORMATO.md`
 ```
 
 Notação: fonte Bravura (Steinberg, SIL OFL 1.1). Texto: IBM Plex Sans (SIL OFL 1.1).
+
+## Voz no Tom (Android): aprender a cantar afinado
+
+App separado, em `vocal/`, para quem está começando a cantar.
+
+- Escuta ao vivo: a voz vira uma linha sobre as notas, com "suba" e "desça". Análise no próprio aparelho; o app não tem permissão de internet.
+- Mede a extensão da voz e põe os exercícios no tom da pessoa. Perfis separados.
+- "Play" espera cada nota ser cantada afinada; "No tempo" não espera. Aquecimento que sobe de meio em meio tom.
+- Dois módulos (8 lições): respiração e primeira nota; afinar uma nota.
+
+O código das telas e da lógica fica em `vocal/comum` e roda também no computador:
+
+```
+./gradlew -p vocal/pc run --args="/tmp/telas"   # cantor simulado faz o curso inteiro e grava as telas
+./gradlew -p vocal assembleRelease              # APK (precisa do SDK do Android)
+```
