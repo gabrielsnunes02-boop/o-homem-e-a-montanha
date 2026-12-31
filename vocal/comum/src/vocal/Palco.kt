@@ -81,6 +81,7 @@ fun PalcoNotas(app: App) {
         for (m in h.menor.toInt()..h.maior.toInt()) drawLine(GRADE, Offset(0f, h.y(m.toFloat())), Offset(size.width, h.y(m.toFloat())), 1f)
         val espessura = (size.height / (h.maior - h.menor) * 1.1f).coerceIn(16.dp.toPx(), 34.dp.toPx())
         val vez = s?.nota() ?: -1
+        val graus = t.alvos.any { it.letra == "dó" }
         t.alvos.forEachIndexed { i, a ->
             val x0 = x(a.ini) + 2; val x1 = x(a.fim) - 3
             if (x1 < 0 || x0 > size.width) return@forEachIndexed
@@ -92,7 +93,7 @@ fun PalcoNotas(app: App) {
             if (i == vez && s is SessaoEspera && s.feito > 0)
                 drawRoundRect(V_CERTO, Offset(x0, y - espessura / 2), Size((x1 - x0) * (s.feito / s.preciso()).coerceAtMost(1.0).toFloat(), espessura), r)
             if (x1 - x0 > 36.dp.toPx()) escrever(tm, a.letra, x0 + 8.dp.toPx(), y, LUZ, 14)
-            if ((i == 0 || t.alvos[i - 1].midi != a.midi)) escrever(tm, nomeCurto(a.midi, app.p.nomes), x0 + 4.dp.toPx(), y - espessura / 2 - 10.dp.toPx(), APAGADO, 12)
+            if ((i == 0 || t.alvos[i - 1].midi != a.midi)) escrever(tm, nomeCurto(a.midi, if (graus) 2 else app.p.nomes), x0 + 4.dp.toPx(), y - espessura / 2 - 10.dp.toPx(), APAGADO, 12)
         }
         if (parado) return@Canvas
         drawLine(LUZ.copy(alpha = 0.5f), Offset(cursor, 0f), Offset(cursor, size.height), 2.dp.toPx())

@@ -54,7 +54,9 @@ jobs:
         with:
           api-level: ${{ matrix.api }}
           arch: x86_64
-          target: google_apis
+          target: ${{ matrix.api == 29 && 'default' || 'google_apis' }}
+          ram-size: 4096M
+          heap-size: 512M
           profile: pixel_4
           disable-animations: true
           script: python3 vocal/pc/emulador.py app-release.apk telas-${{ matrix.api }}

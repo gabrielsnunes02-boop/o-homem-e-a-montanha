@@ -363,7 +363,11 @@ private fun aviso(app: App): String {
         else -> {}
     }
     val alvo = alvoAtual(app) ?: return ""
-    if (v == null) return "Cante: ${nomeNota(alvo, app.p.nomes)}"
+    if (v == null) {
+        val s = app.sessao
+        val letra = s?.trecho?.alvos?.getOrNull(s.nota())?.letra ?: ""
+        return if (ehGrau(letra) && s!!.trecho.alvos.any { it.letra == "dó" }) "Cante: $letra" else "Cante: ${nomeNota(alvo, app.p.nomes)}"
+    }
     val d = desvio(v.midi, alvo) * 100
     val t = app.p.tolerancia
     return when { d < -200 -> "Suba bastante"; d < -t -> "Suba um pouco"; d > 200 -> "Desça bastante"; d > t -> "Desça um pouco"; else -> "Isso, segure" }

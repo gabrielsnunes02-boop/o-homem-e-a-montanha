@@ -86,6 +86,8 @@ fun nomeNota(midi: Int, modo: Int): String {
     return when (modo) { 0 -> "${SOLFEJO[i]} (${CIFRA[i]})"; 1 -> SOLFEJO[i]; else -> CIFRA[i] }
 }
 fun nomeCurto(midi: Int, modo: Int) = nomeNota(midi, if (modo == 2) 2 else 1)
+/** A letra é um grau cantado (dó, ré, mi do tom da pessoa)? Então o nome fixo da nota só confundiria. */
+fun ehGrau(letra: String) = letra in setOf("dó", "ré", "mi", "fá", "sol", "lá", "si")
 /** Com oitava, para a extensão da voz: Lá2 (A2). O dó central é o 4. */
 fun nomeOitava(midi: Int): String {
     val o = Math.floorDiv(midi, 12) - 1

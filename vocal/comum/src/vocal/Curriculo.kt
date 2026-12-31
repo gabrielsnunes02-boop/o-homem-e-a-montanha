@@ -124,7 +124,7 @@ val CURRICULO = listOf(
         Licao("2.4", "Três notas que viram melodia", listOf(
             texto("Dó, ré, mi", """
                 As três primeiras notas da escala são **dó, ré, mi**. Com elas já dá para cantar melodias inteiras.
-                Aqui "dó" é a primeira nota do **seu** tom: o app escolhe a altura que cabe na sua voz. O desenho entre as notas é sempre o mesmo.
+                Aqui "dó" é a primeira nota do **seu** tom: o app escolhe a altura que cabe na sua voz. O desenho entre as notas é sempre o mesmo. A letra em cima de cada bloco é a nota real na cifra.
                 > Cante o nome das notas. Isso liga o som ao lugar dele na escala, e vai ajudar muito quando você for ler partitura.
             """),
             Pagina(Tipo.CANTAR, "Degraus", "Suba e desça, uma nota por vez.", notas("0:1:dó 2:1:ré 4:2:mi 4:1:mi 2:1:ré 0:2:dó 0:1:dó 2:1:ré 4:1:mi 2:1:ré 0:4:dó"), 72),
